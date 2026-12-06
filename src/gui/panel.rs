@@ -53,5 +53,4 @@ pub fn show(ui: &mut Ui, recordings: &[&Recording], picked: &mut Vec<u32>) {
     ui.heading("Averages");
     table(ui, &found);
     picker(ui, recordings, picked);
-    ui.separator();
 }

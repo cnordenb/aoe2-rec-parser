@@ -2,15 +2,19 @@
 
 mod detail;
 mod dialogs {
+    pub mod open;
     pub mod options;
     pub mod profile;
+    pub mod report;
 }
 mod list;
 mod loader;
 mod panel;
+mod steam_ids;
 mod window;
 
 use aoe2_rec_parser::TITLE;
+use winit::event_loop::{DeviceEvents, EventLoop};
 
 fn main() -> eframe::Result {
     let viewport = eframe::egui::ViewportBuilder::default()
@@ -18,5 +22,10 @@ fn main() -> eframe::Result {
         .with_inner_size([1280.0, 720.0])
         .with_drag_and_drop(true);
     let options = eframe::NativeOptions { viewport, persist_window: true, ..Default::default() };
-    eframe::run_native(TITLE, options, Box::new(|cc| Ok(Box::new(window::Window::new(cc)))))
+    let event_loop = EventLoop::<eframe::UserEvent>::with_user_event().build()?;
+    event_loop.listen_device_events(DeviceEvents::Never);
+    let mut app =
+        eframe::create_native(TITLE, options, Box::new(|cc| Ok(Box::new(window::Window::new(cc)))), &event_loop);
+    event_loop.run_app(&mut app)?;
+    Ok(())
 }

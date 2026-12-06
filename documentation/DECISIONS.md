@@ -69,6 +69,20 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Ranked games** (Requirement 59). A ranked game hides only the settings of Requirements 46 to 58; the date played,
   the length, the players and the chat are still shown. A treaty length of 0 is shown as "None".
   [2026-12-06 02:41:39](DEVLOG/DEVLOG1.md#024139-every-requirement-built-the-parser-reading-players-settings-and-chat)
+- **Footer bar** (Requirements 106 to 108). Every row of the recording list counts as a match, shown as "n matches",
+  or "1 match" for one. The bar shows only the count; the progress stays above the list.
+  [2026-12-06 12:19:34](DEVLOG/DEVLOG1.md#121934-a-footer-bar-that-counts-the-matches)
+- **Ticked recordings** (Requirements 109 to 114). The checkbox column has no heading, no sorting and no "tick all";
+  each row keeps its "Remove". The button's label stays "Remove selected"; in the code and documents the rows are
+  ticked, as "selected" already means the row shown in the detail pane (Requirement 36).
+  [2026-12-06 12:38:15](DEVLOG/DEVLOG1.md#123815-ticked-recordings-a-choice-of-where-to-open-from-and-the-selected-player)
+- **Where to open from** (Requirements 115 to 123). Ctrl+O shows the same choice as "Open". Of several savegame
+  folders, the one holding the newest file is used. "Previous downloads" makes `downloads` when it is missing.
+  [2026-12-06 12:38:15](DEVLOG/DEVLOG1.md#123815-ticked-recordings-a-choice-of-where-to-open-from-and-the-selected-player)
+- **Selected player** (Requirements 124 to 128). Clicking a player's name in the player table selects them; their
+  card is shown under the table. The Steam ID is asked of aoe2companion on the first click, kept for the rest of the
+  run, and is "N/A" for an AI player, a player not on Steam, or a failed request.
+  [2026-12-06 12:38:15](DEVLOG/DEVLOG1.md#123815-ticked-recordings-a-choice-of-where-to-open-from-and-the-selected-player)
 
 ## Fetching
 
@@ -94,6 +108,59 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
 - **Only deflate.** A downloaded zip file is read for its first entry, which must be packed with deflate.
   [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+
+- **Limit of 500, none for a streak.** At most 500 recordings are held (Requirements 6 to 8); a fetch by "Current win
+  streak" has no limit. Replaced: a limit of 100.
+  [2026-12-06 13:01:45](DEVLOG/DEVLOG1.md#130145-the-questions-on-how-many-to-fetch-answered-and-the-draft-brought-in-line)
+  [2026-12-06 13:06:50](DEVLOG/DEVLOG1.md#130650-the-win-streaks-last-questions-answered)
+- **Number of matches to fetch.** From 1 to 100, 50 when none is saved, kept between runs; a number typed outside
+  the range is set to the nearest end.
+  [2026-12-06 13:01:45](DEVLOG/DEVLOG1.md#130145-the-questions-on-how-many-to-fetch-answered-and-the-draft-brought-in-line)
+- **The current win streak.** As ageofempires.com shows it for ranked 1v1, which is taken to be aoe2companion's
+  `rm_1v1`. Every match that started from the oldest to the newest win of the streak is fetched, both included.
+  Without a current streak, the user is told that fetching by win streak is unavailable; the streak's wins are the
+  latest `currentWinStreak` wins of `GetMatchList`, by time. A match the player lost within the streak, by
+  aoe2companion's `won`, is named, and the user asked to check ageofempires.com; the streak is fetched still.
+  Replaced: a fallback to the most recent win streak.
+  [2026-12-06 13:01:45](DEVLOG/DEVLOG1.md#130145-the-questions-on-how-many-to-fetch-answered-and-the-draft-brought-in-line)
+  [2026-12-06 13:06:50](DEVLOG/DEVLOG1.md#130650-the-win-streaks-last-questions-answered)
+  [2026-12-06 13:09:35](DEVLOG/DEVLOG1.md#130935-no-fallback-to-an-earlier-win-streak)
+- **A streak longer than its list.** When `currentWinStreak` is more than the wins `GetMatchList` lists, "Current win
+  streak" stops with a message that says so, rather than fetch part of the streak. Open: question 1 of the section.
+  [2026-12-06 13:29:45](DEVLOG/DEVLOG1.md#132945-the-number-of-matches-to-fetch-and-the-current-win-streak-built)
+- **The fetch window.** The number of matches to fetch is set in one row: a field to type in, "-", "+" and a
+  slider. "Fetch" and "Current win streak" stand side by side, both enabled only when the profile ID is a number.
+  [2026-12-06 13:29:45](DEVLOG/DEVLOG1.md#132945-the-number-of-matches-to-fetch-and-the-current-win-streak-built)
+- **Too many requests.** Only HTTP status 429 stops fetching; the recordings fetched before it are held, and the
+  message names the matches not fetched. Drafted as Requirements 148 to 151.
+  [2026-12-06 14:49:48](DEVLOG/DEVLOG1.md#144948-requirements-drafted-for-too-many-requests-a-player-bar-and-the-winner)
+  [2026-12-06 14:55:41](DEVLOG/DEVLOG1.md#145541-the-questions-on-too-many-requests-the-player-card-and-the-winner-answered)
+- **The player card.** Above the recording list, right of the averages panel, it shows the selected player, who
+  stays selected across recordings and is set by a fetch by profile ID; a fetched player's name is ageofempires.com's
+  `user.userName`; with no selected player it reads "No player selected". Drafted as Requirements 152 to 160.
+  Replaced: a player bar below the menu bar.
+  [2026-12-06 14:55:41](DEVLOG/DEVLOG1.md#145541-the-questions-on-too-many-requests-the-player-card-and-the-winner-answered)
+- **The winner.** "Winner", after "Ranked", shows the player's name when the recorded winner is a team of one, "Team
+  n" when of more, and "N/A" with no recorded winner. Drafted as Requirements 161 to 164.
+  [2026-12-06 14:49:48](DEVLOG/DEVLOG1.md#144948-requirements-drafted-for-too-many-requests-a-player-bar-and-the-winner)
+  [2026-12-06 14:55:41](DEVLOG/DEVLOG1.md#145541-the-questions-on-too-many-requests-the-player-card-and-the-winner-answered)
+- **Report player.** A button to the right of the player card reports the selected player, if it has a profile ID,
+  from the recordings held in which that player played: "Elo deflation" takes ranked matches under 00:10:00 that
+  the player lost, "Disconnect abuse" those with no recorded winner. With none, "no violating matches found" and no
+  report. The folder, in `reports`, is named after the name and profile ID; `report.txt` names the player, profile
+  ID and Steam ID before the matches; a report made again replaces the files. Drafted as Requirements 165 to 188.
+  [2026-12-06 15:22:31](DEVLOG/DEVLOG1.md#152231-requirements-drafted-for-reporting-a-player)
+  [2026-12-06 15:28:03](DEVLOG/DEVLOG1.md#152803-the-questions-on-reporting-a-player-answered)
+- **The support form left empty.** The form a report opens is not filled in, as it cannot be from its address; the
+  user fills it in from `report.txt` and attaches `replay_files.zip`.
+  [2026-12-06 15:32:17](DEVLOG/DEVLOG1.md#153217-the-support-form-is-not-filled-in)
+- **The text of a report.** A disconnect abuse report speaks of the current win streak, if "Current win streak" read
+  one since the application started, as "at least n" ranked games and a "win rate" of 100%: w/n, n being the matches
+  included, then only those within the streak; without one it says nothing of a streak. Each of its matches' lines
+  has the match ID, date, time and file name. No field is "N/A": one not known is left out. "Elo deflation" is
+  unchanged. Drafted as Requirements 189 to 203.
+  [2026-12-06 15:56:28](DEVLOG/DEVLOG1.md#155628-requirements-drafted-for-the-text-of-a-report)
+  [2026-12-06 16:02:48](DEVLOG/DEVLOG1.md#160248-the-questions-on-the-text-of-a-report-answered)
 
 ## Code and files
 
@@ -138,6 +205,43 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The network passed in.** `fetch` is given the function that downloads; `getter` in `src/fetch/http.rs` is the
   real one, and the tests give a made-up server.
   [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+- **Fetching apart from the limit.** The number of matches to fetch is not the limit of recordings held; each has its
+  own constant.
+  [2026-12-06 13:09:35](DEVLOG/DEVLOG1.md#130935-no-fallback-to-an-earlier-win-streak)
+- **Requests with a body.** The function passed in takes a `Request`, an address with a JSON body or none: with a
+  body it is sent by POST, as ageofempires.com's statistics need, otherwise by GET.
+  [2026-12-06 13:29:45](DEVLOG/DEVLOG1.md#132945-the-number-of-matches-to-fetch-and-the-current-win-streak-built)
+- **A batch for every job.** Every job ends in a `Batch`: the recordings, warnings to show, and whether the limit of
+  500 held applies. `Collection::take` applies it, in place of `Collection::accept`; a win streak fetch has none.
+  [2026-12-06 13:29:45](DEVLOG/DEVLOG1.md#132945-the-number-of-matches-to-fetch-and-the-current-win-streak-built)
+- **The streak's match list read in pages.** aoe2companion is read 100 matches a page, until a page reaches back past
+  the streak's oldest win, at most 100 pages.
+  [2026-12-06 13:29:45](DEVLOG/DEVLOG1.md#132945-the-number-of-matches-to-fetch-and-the-current-win-streak-built)
+- **The selected player in the collection.** `Selected`, a name and a profile ID, is kept in `Collection` with the
+  selected recording, and set by a fetch's `Batch`, so that the rules for it can be tested outside the window.
+  [2026-12-06 15:07:25](DEVLOG/DEVLOG1.md#150725-too-many-requests-the-player-card-and-the-winner-built)
+- **Match details built by the library.** `Recording::match_rows` gives the detail pane's match details, "Winner"
+  among them, so that where a row stands can be tested.
+  [2026-12-06 15:07:25](DEVLOG/DEVLOG1.md#150725-too-many-requests-the-player-card-and-the-winner-built)
+- **Only 429 stops a fetch.** `status_failure` in `src/fetch/http.rs` maps a status to a `Failure`; a 429 ends
+  `fetch_all`, every other failure stays the error of its match.
+  [2026-12-06 15:07:25](DEVLOG/DEVLOG1.md#150725-too-many-requests-the-player-card-and-the-winner-built)
+- **Reports in a folder of their own.** The report's code is `src/report/`, `violations.rs` choosing the matches and
+  writing the text, `writing.rs` writing the folder; the window only opens what was written.
+  [2026-12-06 15:43:13](DEVLOG/DEVLOG1.md#154313-reporting-a-player-built)
+- **A stored zip.** `replay_files.zip` holds its recordings without compression, so that no compressor is needed;
+  each recording is read from the path kept in `Held`.
+  [2026-12-06 15:43:13](DEVLOG/DEVLOG1.md#154313-reporting-a-player-built)
+- **Opened by explorer.** The report's folder and the support form are opened by Windows' `explorer`, which opens an
+  address in the default browser, so that no crate is added.
+  [2026-12-06 15:43:13](DEVLOG/DEVLOG1.md#154313-reporting-a-player-built)
+- **A Steam ID not yet known.** "Make report" waits until the Steam ID is looked up; one that cannot be found is
+  written as "N/A".
+  [2026-12-06 15:43:13](DEVLOG/DEVLOG1.md#154313-reporting-a-player-built)
+- **No raw mouse motion.** `src/gui/main.rs` builds the event loop, with `winit` as a dependency of its own, and
+  asks for no device events, so that a jittering mouse does not make the window redraw without end; the window's own
+  pointer events are kept. The cure was measured, not tested, as no honest automatic test of it was found.
+  [2026-12-06 13:44:17](DEVLOG/DEVLOG1.md#134417-no-redraws-while-the-window-is-left-alone)
 
 ## Tests
 
@@ -151,5 +255,9 @@ an earlier one, the earlier one is named after it, with its own link.
   so that it runs where its numbers belong: the tests of fetching are `recordings_fetched`, between `recordings` and
   `rules`.
   [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+
+- **Three-digit test numbers.** A test's name starts with its number in three digits, `test_001_`, so that the
+  order of names within a file is the order of numbers.
+  [2026-12-06 12:38:15](DEVLOG/DEVLOG1.md#123815-ticked-recordings-a-choice-of-where-to-open-from-and-the-selected-player)
 
 ## Documents

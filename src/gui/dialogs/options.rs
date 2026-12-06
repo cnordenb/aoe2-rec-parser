@@ -1,10 +1,12 @@
-use aoe2_rec_parser::Mode;
+use aoe2_rec_parser::{FetchCount, Mode};
 use eframe::egui::{self, Context};
 use serde::{Deserialize, Serialize};
 
 #[derive(Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Options {
     pub mode: Mode,
+    pub fetch_count: FetchCount,
 }
 
 pub fn show(ctx: &Context, open: &mut bool, options: &mut Options) {

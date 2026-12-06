@@ -83,45 +83,102 @@ Functional completeness & correctness tests:
 - [Test 52](#test-52): a taunt is shown as its text
 - [Test 53](#test-53): chat before the game started is left out
 - [Test 54](#test-54): notices written by the game are left out
-- [Test 55](#test-55): the first sample gives its date and length
-- [Test 56](#test-56): the second sample gives its date and length
-- [Test 57](#test-57): the third sample gives its date and length
-- [Test 58](#test-58): date played is read from the recording
-- [Test 59](#test-59): date played is shown as ISO date and time in UTC
-- [Test 60](#test-60): game length is the in-game time of every sync
-- [Test 61](#test-61): game length is shown as hh:mm:ss
-- [Test 62](#test-62): a file that fails is named with the reason
-- [Test 63](#test-63): the valid files of a drop load when others fail
-- [Test 64](#test-64): a drop that loads nothing keeps the recordings held
-- [Test 65](#test-65): a recording that ends in a postgame block gives its length
-- [Test 66](#test-66): several recordings load together
-- [Test 67](#test-67): at most 50 recordings are held
-- [Test 68](#test-68): skipped recordings are named
-- [Test 69](#test-69): new recordings can be added
-- [Test 70](#test-70): new recordings replace by default
-- [Test 71](#test-71): loading shows its progress
-- [Test 72](#test-72): the window has its title
-- [Test 73](#test-73): Clear removes every recording
-- [Test 74](#test-74): the recording list has its columns
-- [Test 75](#test-75): Drop/Disconnect without a recorded winner
-- [Test 76](#test-76): a column heading sorts the list
-- [Test 77](#test-77): the same heading again reverses the sort
-- [Test 78](#test-78): Remove takes one recording away
-- [Test 79](#test-79): the match list asked for is that of ranked 1v1 Random Map
-- [Test 80](#test-80): the latest 50 matches are fetched
-- [Test 81](#test-81): matches of other leaderboards are left out
-- [Test 82](#test-82): matches with no recorded winner are fetched
-- [Test 83](#test-83): another player's recording when the player's is missing
-- [Test 84](#test-84): a match with no recording is named
-- [Test 85](#test-85): fetching shows its progress
-- [Test 86](#test-86): an unreadable match list says why
-- [Test 87](#test-87): an empty match list says so
-- [Test 88](#test-88): each recording fetched is saved in downloads
+- [Test 55](#test-55): the selected player's name is shown
+- [Test 56](#test-56): the selected player's profile ID is shown
+- [Test 57](#test-57): the selected player's Steam ID is shown
+- [Test 58](#test-58): a Steam ID not found is N/A
+- [Test 59](#test-59): the player card with no player says so
+- [Test 60](#test-60): "Winner" is shown after "Ranked"
+- [Test 61](#test-61): a winning team of one shows the player
+- [Test 62](#test-62): a winning team of more shows its number
+- [Test 63](#test-63): no recorded winner is "N/A"
+- [Test 64](#test-64): the first sample gives its date and length
+- [Test 65](#test-65): the second sample gives its date and length
+- [Test 66](#test-66): the third sample gives its date and length
+- [Test 67](#test-67): date played is read from the recording
+- [Test 68](#test-68): date played is shown as ISO date and time in UTC
+- [Test 69](#test-69): game length is the in-game time of every sync
+- [Test 70](#test-70): game length is shown as hh:mm:ss
+- [Test 71](#test-71): a file that fails is named with the reason
+- [Test 72](#test-72): the valid files of a drop load when others fail
+- [Test 73](#test-73): a drop that loads nothing keeps the recordings held
+- [Test 74](#test-74): a recording that ends in a postgame block gives its length
+- [Test 75](#test-75): several recordings load together
+- [Test 76](#test-76): at most 500 recordings are held
+- [Test 77](#test-77): skipped recordings are named
+- [Test 78](#test-78): new recordings can be added
+- [Test 79](#test-79): new recordings replace by default
+- [Test 80](#test-80): loading shows its progress
+- [Test 81](#test-81): the window has its title
+- [Test 82](#test-82): Clear removes every recording
+- [Test 83](#test-83): the recording list has its columns
+- [Test 84](#test-84): Drop/Disconnect without a recorded winner
+- [Test 85](#test-85): a column heading sorts the list
+- [Test 86](#test-86): the same heading again reverses the sort
+- [Test 87](#test-87): Remove takes one recording away
+- [Test 88](#test-88): the footer bar shows the number of matches
+- [Test 89](#test-89): the footer bar shows one match in the singular
+- [Test 90](#test-90): an unticked checkbox ticks
+- [Test 91](#test-91): a ticked checkbox unticks
+- [Test 92](#test-92): Remove selected removes the ticked recordings
+- [Test 93](#test-93): Remove selected is disabled while nothing is ticked
+- [Test 94](#test-94): the savegame folder is found
+- [Test 95](#test-95): the selected player stays selected
+- [Test 96](#test-96): the match list asked for is that of ranked 1v1 Random Map
+- [Test 97](#test-97): as many matches as the number to fetch
+- [Test 98](#test-98): matches of other leaderboards are left out
+- [Test 99](#test-99): matches with no recorded winner are fetched
+- [Test 100](#test-100): another player's recording when the player's is missing
+- [Test 101](#test-101): a match with no recording is named
+- [Test 102](#test-102): fetching shows its progress
+- [Test 103](#test-103): an unreadable match list says why
+- [Test 104](#test-104): an empty match list says so
+- [Test 105](#test-105): each recording fetched is saved in downloads
+- [Test 106](#test-106): the number to fetch is 50 at first
+- [Test 107](#test-107): the number to fetch is at least 1
+- [Test 108](#test-108): the number to fetch is at most 100
+- [Test 109](#test-109): a number typed below 1 is 1
+- [Test 110](#test-110): a number typed above 100 is 100
+- [Test 111](#test-111): "+" raises the number by 1
+- [Test 112](#test-112): "-" lowers the number by 1
+- [Test 113](#test-113): the number to fetch is kept as saved
+- [Test 114](#test-114): too many requests stops the fetch
+- [Test 115](#test-115): too many requests says so
+- [Test 116](#test-116): recordings before a 429 are kept
+- [Test 117](#test-117): a 429 names the matches not fetched
+- [Test 118](#test-118): a fetch selects the profile ID's player
+- [Test 119](#test-119): a fetched player's name is ageofempires.com's
+- [Test 120](#test-120): no name on ageofempires.com is "N/A"
+- [Test 121](#test-121): HTTP status 429 is too many requests
+- [Test 122](#test-122): the streak is as long as ageofempires.com says
+- [Test 123](#test-123): every match of the streak is fetched
+- [Test 124](#test-124): no win streak is told
+- [Test 125](#test-125): a streak is held beyond the limit
+- [Test 126](#test-126): a loss within the streak is named
+- [Test 127](#test-127): a loss within the streak asks for a check
+- [Test 128](#test-128): a loss within the streak does not stop it
+- [Test 129](#test-129): a report takes only the player's recordings
+- [Test 130](#test-130): Elo deflation takes ranked matches only
+- [Test 131](#test-131): Elo deflation takes matches under 10 minutes
+- [Test 132](#test-132): Elo deflation takes the player's losses only
+- [Test 133](#test-133): Disconnect abuse takes matches with no winner
+- [Test 134](#test-134): no violating match says so
+- [Test 135](#test-135): the folder is named after name and profile ID
+- [Test 136](#test-136): a player with no name gives the profile ID
+- [Test 137](#test-137): forbidden characters become "_"
+- [Test 138](#test-138): the folder holds report.txt
+- [Test 139](#test-139): report.txt starts with the subject
+- [Test 140](#test-140): the body names the reported player
+- [Test 141](#test-141): the body has a line for each match
+- [Test 142](#test-142): each match's line is its date played
+- [Test 143](#test-143): the matches are listed oldest first
+- [Test 144](#test-144): replay_files.zip holds each recording
+- [Test 145](#test-145): a report made again replaces the files
 
 Maintainability tests:
 
-- [Test 89](#test-89): no function is longer than 60 lines
-- [Test 90](#test-90): the code has no comments
+- [Test 146](#test-146): no function is longer than 60 lines
+- [Test 147](#test-147): the code has no comments
 
 ## Test 1
 
@@ -258,7 +315,7 @@ One win and one game without a recorded winner give a win rate of 1.0.
 ## Test 13
 
 ### File residence:
-`tests/exporting.rs`, lines 10-13
+`tests/exporting.rs`, lines 15-18
 
 ### Purpose:
 Verify that "Export recordings" writes one row for each recording held (Req. 89).
@@ -269,7 +326,7 @@ Two recordings give 3 lines: the headings and 2 rows.
 ## Test 14
 
 ### File residence:
-`tests/exporting.rs`, lines 15-18
+`tests/exporting.rs`, lines 20-23
 
 ### Purpose:
 Verify that "Export players" writes one row for each player in each recording held (Req. 90).
@@ -280,7 +337,7 @@ Two recordings of 2 players each give 5 lines: the headings and 4 rows.
 ## Test 15
 
 ### File residence:
-`tests/exporting.rs`, lines 20-24
+`tests/exporting.rs`, lines 25-29
 
 ### Purpose:
 Verify that an exported CSV file separates values with commas (Req. 92).
@@ -291,7 +348,7 @@ The row is `"a,b",1970-01-01 00:00:00 UTC,Arabia,00:00:01,1v1,RM,Unranked,Yes`, 
 ## Test 16
 
 ### File residence:
-`tests/exporting.rs`, lines 26-29
+`tests/exporting.rs`, lines 31-34
 
 ### Purpose:
 Verify that an exported CSV file is UTF-8 with a byte order mark (Req. 93).
@@ -720,6 +777,105 @@ An age-up notice holding `<player_id,` gives no chat messages.
 ## Test 55
 
 ### File residence:
+`tests/players_and_chat.rs`, lines 122-126
+
+### Purpose:
+Verify that the selected player's name is shown, in the player card too (Req. 125, 153).
+
+### Assertion expectation:
+The first line of the player's card is `Name` and the player's name, `Alice`.
+
+## Test 56
+
+### File residence:
+`tests/players_and_chat.rs`, lines 128-131
+
+### Purpose:
+Verify that the selected player's profile ID is shown, in the player card too (Req. 126, 154).
+
+### Assertion expectation:
+The second line of the player's card is `Profile ID` and `1001`.
+
+## Test 57
+
+### File residence:
+`tests/players_and_chat.rs`, lines 133-137
+
+### Purpose:
+Verify that the selected player's Steam ID is shown, as aoe2companion gives it, in the player card too (Req. 127, 155).
+
+### Assertion expectation:
+With a profile whose `steamId` is 76561198016676609, the card's third line is `Steam ID` and that number.
+
+## Test 58
+
+### File residence:
+`tests/players_and_chat.rs`, lines 139-143
+
+### Purpose:
+Verify that a Steam ID that cannot be found is shown as "N/A" (Req. 128).
+
+### Assertion expectation:
+With the profile's request answered 404, the card's third line is `Steam ID` and `N/A`.
+
+## Test 59
+
+### File residence:
+`tests/players_and_chat.rs`, lines 145-148
+
+### Purpose:
+Verify that the player card shows "No player selected" when there is no selected player (Req. 156).
+
+### Assertion expectation:
+The card's only row reads `No player selected`.
+
+## Test 60
+
+### File residence:
+`tests/players_and_chat.rs`, lines 161-166
+
+### Purpose:
+Verify that the detail pane shows "Winner" after "Ranked" (Req. 161).
+
+### Assertion expectation:
+The row after `Ranked` is `Winner`.
+
+## Test 61
+
+### File residence:
+`tests/players_and_chat.rs`, lines 168-171
+
+### Purpose:
+Verify that a recorded winner of one player is shown by the player's name (Req. 162).
+
+### Assertion expectation:
+With Bob resigned, "Winner" is `Alice`.
+
+## Test 62
+
+### File residence:
+`tests/players_and_chat.rs`, lines 173-176
+
+### Purpose:
+Verify that a recorded winner of more than one player is shown as "Team n" (Req. 163).
+
+### Assertion expectation:
+In a 2v2 with player 3 resigned, "Winner" is `Team 1`.
+
+## Test 63
+
+### File residence:
+`tests/players_and_chat.rs`, lines 178-181
+
+### Purpose:
+Verify that "Winner" shows "N/A" for a recording with no recorded winner (Req. 164).
+
+### Assertion expectation:
+With no resignation, "Winner" is `N/A`.
+
+## Test 64
+
+### File residence:
 `tests/real_sample.rs`, lines 10-14
 
 ### Purpose:
@@ -728,7 +884,7 @@ Verify that a real recording's date played and length are read, against `temp/sa
 ### Assertion expectation:
 Shown together, they are `2026-10-17 17:09:15 UTC 00:27:36`. Ignored unless run with `cargo test -- --ignored`.
 
-## Test 56
+## Test 65
 
 ### File residence:
 `tests/real_sample.rs`, lines 16-20
@@ -739,7 +895,7 @@ Verify that a real recording's date played and length are read, against `temp/sa
 ### Assertion expectation:
 Shown together, they are `2026-11-29 00:07:51 UTC 01:04:59`. Ignored unless run with `cargo test -- --ignored`.
 
-## Test 57
+## Test 66
 
 ### File residence:
 `tests/real_sample.rs`, lines 22-26
@@ -750,10 +906,10 @@ Verify that a real recording's date played and length are read, against `temp/sa
 ### Assertion expectation:
 Shown together, they are `2026-11-20 17:40:04 UTC 01:09:26`. Ignored unless run with `cargo test -- --ignored`.
 
-## Test 58
+## Test 67
 
 ### File residence:
-`tests/recordings.rs`, lines 9-13
+`tests/recordings.rs`, lines 12-16
 
 ### Purpose:
 Verify that the date played is the timestamp stored in the recording's header (Req. 37).
@@ -761,10 +917,10 @@ Verify that the date played is the timestamp stored in the recording's header (R
 ### Assertion expectation:
 A synthetic recording with the timestamp 1792256955 gives `PlayedAt::from_unix(1_792_256_955)`.
 
-## Test 59
+## Test 68
 
 ### File residence:
-`tests/recordings.rs`, lines 15-18
+`tests/recordings.rs`, lines 18-21
 
 ### Purpose:
 Verify that a date played is shown as YYYY-MM-DD hh:mm:ss followed by UTC (Req. 38).
@@ -772,10 +928,10 @@ Verify that a date played is shown as YYYY-MM-DD hh:mm:ss followed by UTC (Req. 
 ### Assertion expectation:
 The timestamp 951782400 is shown as `2000-02-29 00:00:00 UTC`.
 
-## Test 60
+## Test 69
 
 ### File residence:
-`tests/recordings.rs`, lines 20-24
+`tests/recordings.rs`, lines 23-27
 
 ### Purpose:
 Verify that the game length is the in-game time of every sync, past every other kind of operation (Req. 39).
@@ -783,10 +939,10 @@ Verify that the game length is the in-game time of every sync, past every other 
 ### Assertion expectation:
 Syncs of 104, 13 (with checksums) and 883 ms between a view lock, an action and a chat give 1000 ms.
 
-## Test 61
+## Test 70
 
 ### File residence:
-`tests/recordings.rs`, lines 26-29
+`tests/recordings.rs`, lines 29-32
 
 ### Purpose:
 Verify that a game length is shown as hh:mm:ss (Req. 40).
@@ -794,10 +950,10 @@ Verify that a game length is shown as hh:mm:ss (Req. 40).
 ### Assertion expectation:
 3725999 ms is shown as `01:02:05`.
 
-## Test 62
+## Test 71
 
 ### File residence:
-`tests/recordings.rs`, lines 59-64
+`tests/recordings.rs`, lines 62-67
 
 ### Purpose:
 Verify that a file that cannot be loaded is named, with why it failed (Req. 9).
@@ -805,10 +961,10 @@ Verify that a file that cannot be loaded is named, with why it failed (Req. 9).
 ### Assertion expectation:
 A file of text gives the error `broken.aoe2record: the file is not a recording`.
 
-## Test 63
+## Test 72
 
 ### File residence:
-`tests/recordings.rs`, lines 66-71
+`tests/recordings.rs`, lines 69-74
 
 ### Purpose:
 Verify that the valid files of a drop load when other files of it fail (Req. 10).
@@ -816,10 +972,10 @@ Verify that the valid files of a drop load when other files of it fail (Req. 10)
 ### Assertion expectation:
 Opening a broken and a valid file holds 1 recording.
 
-## Test 64
+## Test 73
 
 ### File residence:
-`tests/recordings.rs`, lines 73-79
+`tests/recordings.rs`, lines 76-82
 
 ### Purpose:
 Verify that a drop of which no file loads keeps the recordings held before it (Req. 11).
@@ -827,10 +983,10 @@ Verify that a drop of which no file loads keeps the recordings held before it (R
 ### Assertion expectation:
 After a valid file and then a broken one are opened, 1 recording is still held.
 
-## Test 65
+## Test 74
 
 ### File residence:
-`tests/recordings.rs`, lines 81-85
+`tests/recordings.rs`, lines 84-88
 
 ### Purpose:
 Prevent again the failure on the postgame block that ends a recording's body (Req. 39).
@@ -838,10 +994,10 @@ Prevent again the failure on the postgame block that ends a recording's body (Re
 ### Assertion expectation:
 A sync of 1000 ms followed by a postgame block gives 1000 ms.
 
-## Test 66
+## Test 75
 
 ### File residence:
-`tests/recordings.rs`, lines 87-92
+`tests/recordings.rs`, lines 90-95
 
 ### Purpose:
 Verify that several recordings opened together are all loaded (Req. 2, 4).
@@ -849,32 +1005,32 @@ Verify that several recordings opened together are all loaded (Req. 2, 4).
 ### Assertion expectation:
 Opening 3 recordings holds 3.
 
-## Test 67
+## Test 76
 
 ### File residence:
-`tests/recordings.rs`, lines 94-99
+`tests/recordings.rs`, lines 97-102
 
 ### Purpose:
-Verify that at most 50 recordings are held, and that loading stops at 50 (Req. 6, 7).
+Verify that at most 500 recordings are held, and that loading stops at 500 (Req. 6, 7).
 
 ### Assertion expectation:
-Opening 52 recordings holds 50.
+Opening 502 recordings holds 500.
 
-## Test 68
+## Test 77
 
 ### File residence:
-`tests/recordings.rs`, lines 101-106
+`tests/recordings.rs`, lines 104-109
 
 ### Purpose:
-Verify that the recordings skipped for the limit of 50 are named (Req. 8).
+Verify that the recordings skipped for the limit of 500 are named (Req. 8).
 
 ### Assertion expectation:
-Opening 52 recordings names `51.aoe2record` and `52.aoe2record` as skipped.
+Opening 502 recordings names `501.aoe2record` and `502.aoe2record` as skipped.
 
-## Test 69
+## Test 78
 
 ### File residence:
-`tests/recordings.rs`, lines 108-114
+`tests/recordings.rs`, lines 111-117
 
 ### Purpose:
 Verify that new recordings can be added to those held, as the setting allows (Req. 12).
@@ -882,10 +1038,10 @@ Verify that new recordings can be added to those held, as the setting allows (Re
 ### Assertion expectation:
 Opening one recording, then another with `Mode::Add`, holds both.
 
-## Test 70
+## Test 79
 
 ### File residence:
-`tests/recordings.rs`, lines 116-122
+`tests/recordings.rs`, lines 119-125
 
 ### Purpose:
 Verify that new recordings replace those held when no setting has been saved (Req. 13).
@@ -893,10 +1049,10 @@ Verify that new recordings replace those held when no setting has been saved (Re
 ### Assertion expectation:
 Opening two recordings one after the other with the default mode holds only the second.
 
-## Test 71
+## Test 80
 
 ### File residence:
-`tests/recordings.rs`, lines 124-127
+`tests/recordings.rs`, lines 127-130
 
 ### Purpose:
 Verify that the progress of loading is shown as "Parsing n/m" (Req. 14).
@@ -904,10 +1060,10 @@ Verify that the progress of loading is shown as "Parsing n/m" (Req. 14).
 ### Assertion expectation:
 Progress 2 of 5 is shown as `Parsing 2/5`.
 
-## Test 72
+## Test 81
 
 ### File residence:
-`tests/recordings.rs`, lines 129-132
+`tests/recordings.rs`, lines 132-135
 
 ### Purpose:
 Verify that the window's title is "AoE2 Rec Parser" (Req. 16).
@@ -915,10 +1071,10 @@ Verify that the window's title is "AoE2 Rec Parser" (Req. 16).
 ### Assertion expectation:
 `TITLE` is `AoE2 Rec Parser`.
 
-## Test 73
+## Test 82
 
 ### File residence:
-`tests/recordings.rs`, lines 134-140
+`tests/recordings.rs`, lines 137-143
 
 ### Purpose:
 Verify that "Clear" removes every recording held (Req. 22).
@@ -926,10 +1082,10 @@ Verify that "Clear" removes every recording held (Req. 22).
 ### Assertion expectation:
 After two recordings are opened and cleared, none is held.
 
-## Test 74
+## Test 83
 
 ### File residence:
-`tests/recordings.rs`, lines 142-147
+`tests/recordings.rs`, lines 145-150
 
 ### Purpose:
 Verify that the recording list has the columns of Requirements 25 to 31 (Req. 25-31).
@@ -937,10 +1093,10 @@ Verify that the recording list has the columns of Requirements 25 to 31 (Req. 25
 ### Assertion expectation:
 The headings are Date played, Map, Length, Team format, Game type, Ranked and Drop/Disconnect.
 
-## Test 75
+## Test 84
 
 ### File residence:
-`tests/recordings.rs`, lines 149-153
+`tests/recordings.rs`, lines 152-156
 
 ### Purpose:
 Verify that "Drop/Disconnect" is true for a recording that has no recorded winner (Req. 32).
@@ -948,10 +1104,10 @@ Verify that "Drop/Disconnect" is true for a recording that has no recorded winne
 ### Assertion expectation:
 A game in which nobody resigned shows `Yes`.
 
-## Test 76
+## Test 85
 
 ### File residence:
-`tests/recordings.rs`, lines 155-161
+`tests/recordings.rs`, lines 158-164
 
 ### Purpose:
 Verify that clicking a column's heading sorts the recording list by that column (Req. 33).
@@ -959,10 +1115,10 @@ Verify that clicking a column's heading sorts the recording list by that column 
 ### Assertion expectation:
 Sorting by Length orders lengths 3, 1, 2 as 1, 2, 3.
 
-## Test 77
+## Test 86
 
 ### File residence:
-`tests/recordings.rs`, lines 163-170
+`tests/recordings.rs`, lines 166-173
 
 ### Purpose:
 Verify that clicking the same column's heading again reverses the sort (Req. 34).
@@ -970,10 +1126,10 @@ Verify that clicking the same column's heading again reverses the sort (Req. 34)
 ### Assertion expectation:
 Sorting by Length twice orders lengths 3, 1, 2 as 3, 2, 1.
 
-## Test 78
+## Test 87
 
 ### File residence:
-`tests/recordings.rs`, lines 172-178
+`tests/recordings.rs`, lines 175-181
 
 ### Purpose:
 Verify that a row's "Remove" removes that recording (Req. 35).
@@ -981,10 +1137,98 @@ Verify that a row's "Remove" removes that recording (Req. 35).
 ### Assertion expectation:
 Removing the second of lengths 1, 2, 3 leaves 1 and 3.
 
-## Test 79
+## Test 88
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 69-76
+`tests/recordings.rs`, lines 183-188
+
+### Purpose:
+Verify that the footer bar shows the number of rows in the recording list as "n matches" (Req. 107).
+
+### Assertion expectation:
+With 12 recordings held, the footer bar reads `12 matches`.
+
+## Test 89
+
+### File residence:
+`tests/recordings.rs`, lines 190-195
+
+### Purpose:
+Verify that the footer bar shows "1 match" when the recording list has one row (Req. 108).
+
+### Assertion expectation:
+With 1 recording held, the footer bar reads `1 match`.
+
+## Test 90
+
+### File residence:
+`tests/recordings.rs`, lines 201-207
+
+### Purpose:
+Verify that clicking an unticked checkbox ticks it (Req. 110).
+
+### Assertion expectation:
+Toggling the second of three recordings ticks only that one: `false, true, false`.
+
+## Test 91
+
+### File residence:
+`tests/recordings.rs`, lines 209-217
+
+### Purpose:
+Verify that clicking a ticked checkbox unticks it (Req. 111).
+
+### Assertion expectation:
+Ticking the first and second, then the second again, leaves `true, false, false`.
+
+## Test 92
+
+### File residence:
+`tests/recordings.rs`, lines 219-227
+
+### Purpose:
+Verify that "Remove selected" removes every recording whose checkbox is ticked (Req. 113).
+
+### Assertion expectation:
+With the first and third of lengths 1, 2, 3 ticked, only length 2 is left.
+
+## Test 93
+
+### File residence:
+`tests/recordings.rs`, lines 229-236
+
+### Purpose:
+Verify that "Remove selected" is disabled while no checkbox is ticked (Req. 114).
+
+### Assertion expectation:
+`any_ticked` is false before a checkbox is ticked and true after.
+
+## Test 94
+
+### File residence:
+`tests/recordings.rs`, lines 253-259
+
+### Purpose:
+Verify that the savegame folder is found under Games/Age of Empires 2 DE (Req. 117).
+
+### Assertion expectation:
+Of two accounts' savegame folders, the one whose recording is newest is returned; `logs` is passed over.
+
+## Test 95
+
+### File residence:
+`tests/recordings.rs`, lines 261-269
+
+### Purpose:
+Verify that the selected player stays selected when another recording is selected (Req. 157).
+
+### Assertion expectation:
+Alice, 1001, picked in recording 1, is still the selected player after recording 2 is selected.
+
+## Test 96
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 23-30
 
 ### Purpose:
 Verify that the match list asked for is the profile ID's ranked 1v1 Random Map matches (Req. 96).
@@ -992,21 +1236,21 @@ Verify that the match list asked for is the profile ID's ranked 1v1 Random Map m
 ### Assertion expectation:
 The first address asked for is aoe2companion's, with `profile_ids=8908806`, `leaderboard_ids=rm_1v1`, `per_page=50`.
 
-## Test 80
+## Test 97
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 78-82
+`tests/fetch/fetch_by_profile.rs`, lines 32-36
 
 ### Purpose:
-Verify that the latest 50 matches of the match list are fetched (Req. 96).
+Verify that as many of the latest matches as the number of matches to fetch are fetched (Req. 96).
 
 ### Assertion expectation:
-With 60 matches listed, 50 are fetched.
+With 60 matches listed and 30 to fetch, 30 are fetched.
 
-## Test 81
+## Test 98
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 84-88
+`tests/fetch/fetch_by_profile.rs`, lines 38-42
 
 ### Purpose:
 Verify that only ranked 1v1 Random Map matches are fetched, not Empire Wars nor Death Match (Req. 96).
@@ -1014,10 +1258,10 @@ Verify that only ranked 1v1 Random Map matches are fetched, not Empire Wars nor 
 ### Assertion expectation:
 Of matches listed as `ew_1v1`, `rm_1v1` and `dm_1v1`, one is fetched.
 
-## Test 82
+## Test 99
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 90-94
+`tests/fetch/fetch_by_profile.rs`, lines 44-48
 
 ### Purpose:
 Verify that matches with no recorded winner are fetched (Req. 97).
@@ -1025,10 +1269,10 @@ Verify that matches with no recorded winner are fetched (Req. 97).
 ### Assertion expectation:
 A match whose players have no result is fetched, and its recording has no recorded winner.
 
-## Test 83
+## Test 100
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 96-101
+`tests/fetch/fetch_by_profile.rs`, lines 50-55
 
 ### Purpose:
 Verify that another player's recording is fetched when the player saved none (Req. 98).
@@ -1036,10 +1280,10 @@ Verify that another player's recording is fetched when the player saved none (Re
 ### Assertion expectation:
 With only the opponent's copy on the server, the match loads.
 
-## Test 84
+## Test 101
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 103-109
+`tests/fetch/fetch_by_profile.rs`, lines 57-63
 
 ### Purpose:
 Verify that a match with no recording to fetch is named by its match ID (Req. 99).
@@ -1047,10 +1291,10 @@ Verify that a match with no recording to fetch is named by its match ID (Req. 99
 ### Assertion expectation:
 The error reads `match 525737328: no player's recording of it could be fetched`.
 
-## Test 85
+## Test 102
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 111-114
+`tests/fetch/fetch_by_profile.rs`, lines 65-68
 
 ### Purpose:
 Verify that fetching shows its progress as "Fetching n/m" (Req. 101).
@@ -1058,10 +1302,10 @@ Verify that fetching shows its progress as "Fetching n/m" (Req. 101).
 ### Assertion expectation:
 Progress 3 of 50 while fetching is shown as `Fetching 3/50`.
 
-## Test 86
+## Test 103
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 116-121
+`tests/fetch/fetch_by_profile.rs`, lines 70-75
 
 ### Purpose:
 Verify that a match list that cannot be read gives a message that says why (Req. 103).
@@ -1069,10 +1313,10 @@ Verify that a match list that cannot be read gives a message that says why (Req.
 ### Assertion expectation:
 With the list's request failing with `timed out`, the error reads `Could not read the match list: timed out`.
 
-## Test 87
+## Test 104
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 123-127
+`tests/fetch/fetch_by_profile.rs`, lines 77-81
 
 ### Purpose:
 Verify that an empty match list gives a message that says so (Req. 104).
@@ -1080,10 +1324,10 @@ Verify that an empty match list gives a message that says so (Req. 104).
 ### Assertion expectation:
 The error reads `Profile ID 8908806 has no ranked 1v1 Random Map matches.`
 
-## Test 88
+## Test 105
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 129-133
+`tests/fetch/fetch_by_profile.rs`, lines 83-87
 
 ### Purpose:
 Verify that each recording fetched is saved in the folder `downloads` (Req. 105).
@@ -1091,7 +1335,447 @@ Verify that each recording fetched is saved in the folder `downloads` (Req. 105)
 ### Assertion expectation:
 After fetching match 7, `downloads/AgeIIDE_Replay_7.aoe2record` exists.
 
-## Test 89
+## Test 106
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 89-92
+
+### Purpose:
+Verify that the number of matches to fetch is 50 when no number has been saved (Req. 130).
+
+### Assertion expectation:
+`FetchCount::default()` is 50.
+
+## Test 107
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 94-97
+
+### Purpose:
+Verify that the number of matches to fetch is at least 1 (Req. 132).
+
+### Assertion expectation:
+"-" at 1 leaves 1.
+
+## Test 108
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 99-102
+
+### Purpose:
+Verify that the number of matches to fetch is at most 100 (Req. 133).
+
+### Assertion expectation:
+"+" at 100 leaves 100.
+
+## Test 109
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 104-107
+
+### Purpose:
+Verify that a number typed below 1 is set to 1 (Req. 134).
+
+### Assertion expectation:
+Typing 0 gives 1.
+
+## Test 110
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 109-112
+
+### Purpose:
+Verify that a number typed above 100 is set to 100 (Req. 135).
+
+### Assertion expectation:
+Typing 150 gives 100.
+
+## Test 111
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 114-117
+
+### Purpose:
+Verify that "+" raises the number of matches to fetch by 1 (Req. 137).
+
+### Assertion expectation:
+"+" at 50 gives 51.
+
+## Test 112
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 119-122
+
+### Purpose:
+Verify that "-" lowers the number of matches to fetch by 1 (Req. 138).
+
+### Assertion expectation:
+"-" at 50 gives 49.
+
+## Test 113
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 124-128
+
+### Purpose:
+Verify that the number of matches to fetch is read back as it was saved, so it is kept between runs (Req. 131).
+
+### Assertion expectation:
+30, saved as JSON and read back, is 30.
+
+## Test 114
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 136-141
+
+### Purpose:
+Verify that fetching stops when a server answers with HTTP status 429 (Req. 148).
+
+### Assertion expectation:
+With a 429 for match 2 of 3, match 3 is never asked for.
+
+## Test 115
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 143-147
+
+### Purpose:
+Verify that a 429 is shown as the server having received too many requests (Req. 149).
+
+### Assertion expectation:
+A warning holds `the server received too many requests`.
+
+## Test 116
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 149-153
+
+### Purpose:
+Verify that the recordings fetched before a 429 are held (Req. 150).
+
+### Assertion expectation:
+With a 429 for match 2 of 3, match 1 alone is loaded.
+
+## Test 117
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 155-159
+
+### Purpose:
+Verify that the message of a 429 names the match ID of each match not fetched (Req. 151).
+
+### Assertion expectation:
+A warning holds `Not fetched: 2, 3.`
+
+## Test 118
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 161-167
+
+### Purpose:
+Verify that after a fetch by profile ID, that profile ID's player is the selected player (Req. 158).
+
+### Assertion expectation:
+After the batch is taken, the selected player's profile ID is 8908806.
+
+## Test 119
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 169-174
+
+### Purpose:
+Verify that a player selected by a fetch has the name ageofempires.com shows (Req. 159).
+
+### Assertion expectation:
+With `userName` Hera, the selected player's name is `Hera`.
+
+## Test 120
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 176-180
+
+### Purpose:
+Verify that the player card shows "N/A" as the name when ageofempires.com shows none (Req. 160).
+
+### Assertion expectation:
+With no `userName`, the card's name row is `N/A`.
+
+## Test 121
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 182-185
+
+### Purpose:
+Verify that an answer with HTTP status 429 is read as too many requests (Req. 148).
+
+### Assertion expectation:
+`status_failure(429)` is `Failure::TooMany`.
+
+## Test 122
+
+### File residence:
+`tests/fetch/win_streak.rs`, lines 39-43
+
+### Purpose:
+Verify that the current win streak is as many latest wins as ageofempires.com shows (Req. 141).
+
+### Assertion expectation:
+With a streak of 1 of two wins listed, only match 300, the newer win, is fetched.
+
+## Test 123
+
+### File residence:
+`tests/fetch/win_streak.rs`, lines 45-49
+
+### Purpose:
+Verify that every match from the oldest to the newest win of the streak is fetched (Req. 142).
+
+### Assertion expectation:
+With a streak of 2, matches 100, 200 and 300 are fetched; 50, before it, and 400, after it, are not.
+
+## Test 124
+
+### File residence:
+`tests/fetch/win_streak.rs`, lines 51-56
+
+### Purpose:
+Verify that a profile ID not on a win streak is told that fetching by win streak is unavailable (Req. 143).
+
+### Assertion expectation:
+The error reads `Profile ID 8908806 is currently not on a win streak, so fetching by win streak is unavailable.`
+
+## Test 125
+
+### File residence:
+`tests/fetch/win_streak.rs`, lines 58-66
+
+### Purpose:
+Verify that recordings fetched by "Current win streak" are held beyond the limit (Req. 144).
+
+### Assertion expectation:
+With 500 held, a streak of 3 added makes 503.
+
+## Test 126
+
+### File residence:
+`tests/fetch/win_streak.rs`, lines 68-72
+
+### Purpose:
+Verify that a match the player lost within the win streak is named by its match ID (Req. 145).
+
+### Assertion expectation:
+A warning holds `Match 150 `, the match lost.
+
+## Test 127
+
+### File residence:
+`tests/fetch/win_streak.rs`, lines 74-78
+
+### Purpose:
+Verify that the warning of a loss within the streak asks for a check on ageofempires.com (Req. 146).
+
+### Assertion expectation:
+A warning holds `check the win streak on ageofempires.com`.
+
+## Test 128
+
+### File residence:
+`tests/fetch/win_streak.rs`, lines 80-84
+
+### Purpose:
+Verify that a match lost within the win streak does not stop the fetch (Req. 147).
+
+### Assertion expectation:
+Matches 100, 150 (lost), 200 and 300 are all fetched.
+
+## Test 129
+
+### File residence:
+`tests/report/report_player.rs`, lines 69-74
+
+### Purpose:
+Verify that a report includes only recordings held in which the selected player played (Req. 169).
+
+### Assertion expectation:
+Of two recordings with no recorded winner, only the one with Alice, 1001, is included.
+
+## Test 130
+
+### File residence:
+`tests/report/report_player.rs`, lines 76-80
+
+### Purpose:
+Verify that a report for "Elo deflation" includes only ranked matches (Req. 170).
+
+### Assertion expectation:
+Of two short losses, only the ranked one is included.
+
+## Test 131
+
+### File residence:
+`tests/report/report_player.rs`, lines 82-86
+
+### Purpose:
+Verify that a report for "Elo deflation" includes only matches under 00:10:00 (Req. 171).
+
+### Assertion expectation:
+Of ranked losses of 15 and 1 minutes, only the 1-minute one is included.
+
+## Test 132
+
+### File residence:
+`tests/report/report_player.rs`, lines 88-92
+
+### Purpose:
+Verify that a report for "Elo deflation" includes only matches the selected player lost (Req. 172).
+
+### Assertion expectation:
+Of a short ranked win and a short ranked loss, only the loss is included.
+
+## Test 133
+
+### File residence:
+`tests/report/report_player.rs`, lines 94-98
+
+### Purpose:
+Verify that a report for "Disconnect abuse" includes only matches with no recorded winner (Req. 173).
+
+### Assertion expectation:
+Of a match with no resignation and one with, only the first is included.
+
+## Test 134
+
+### File residence:
+`tests/report/report_player.rs`, lines 100-105
+
+### Purpose:
+Verify that with no match included the message is "no violating matches found" and no report is made (Req. 174, 175).
+
+### Assertion expectation:
+`make_report` gives no report, but the error `no violating matches found`.
+
+## Test 135
+
+### File residence:
+`tests/report/report_player.rs`, lines 107-110
+
+### Purpose:
+Verify that the report's folder is named after the selected player's name and profile ID (Req. 176).
+
+### Assertion expectation:
+The folder is `Alice 1001`.
+
+## Test 136
+
+### File residence:
+`tests/report/report_player.rs`, lines 112-117
+
+### Purpose:
+Verify that with no known name the report's folder is named after the profile ID alone (Req. 177).
+
+### Assertion expectation:
+The folder is `1001`.
+
+## Test 137
+
+### File residence:
+`tests/report/report_player.rs`, lines 119-124
+
+### Purpose:
+Verify that characters Windows forbids in a folder's name become "_" (Req. 178).
+
+### Assertion expectation:
+The name `a?b:c` gives the folder `a_b_c 1001`.
+
+## Test 138
+
+### File residence:
+`tests/report/report_player.rs`, lines 126-130
+
+### Purpose:
+Verify that the report's folder holds `report.txt` (Req. 179).
+
+### Assertion expectation:
+`report.txt` is a file in the folder written.
+
+## Test 139
+
+### File residence:
+`tests/report/report_player.rs`, lines 132-136
+
+### Purpose:
+Verify that the first line of `report.txt` is "Subject: " and the choice (Req. 180).
+
+### Assertion expectation:
+The first line is `Subject: Elo deflation`.
+
+## Test 140
+
+### File residence:
+`tests/report/report_player.rs`, lines 138-143
+
+### Purpose:
+Verify that the body of `report.txt` starts by naming the player, profile ID and Steam ID (Req. 181).
+
+### Assertion expectation:
+The third line is `Reporting player Alice (profile ID 1001, Steam ID 76561198016676609).`
+
+## Test 141
+
+### File residence:
+`tests/report/report_player.rs`, lines 145-149
+
+### Purpose:
+Verify that after the player's line `report.txt` has one line for each match included (Req. 182).
+
+### Assertion expectation:
+With two matches included, two lines follow the player's line.
+
+## Test 142
+
+### File residence:
+`tests/report/report_player.rs`, lines 151-156
+
+### Purpose:
+Verify that each match's line is the date and time it was played, in UTC (Req. 183).
+
+### Assertion expectation:
+A match played at 1761902529 gives `2025-10-31 09:22:09 UTC`.
+
+## Test 143
+
+### File residence:
+`tests/report/report_player.rs`, lines 158-165
+
+### Purpose:
+Verify that the matches' lines are in the order played, the oldest first (Req. 184).
+
+### Assertion expectation:
+Of matches played in 2001 and 2033, given newest first, the 2001 match's line comes first.
+
+## Test 144
+
+### File residence:
+`tests/report/report_player.rs`, lines 167-174
+
+### Purpose:
+Verify that `replay_files.zip` holds the recording of each match included (Req. 185).
+
+### Assertion expectation:
+The zip holds `a.aoe2record` and `b.aoe2record`, each with its file's bytes.
+
+## Test 145
+
+### File residence:
+`tests/report/report_player.rs`, lines 176-183
+
+### Purpose:
+Verify that a report made again in the same folder replaces its files (Req. 186).
+
+### Assertion expectation:
+After an Elo deflation report and then a Disconnect abuse one, `report.txt` starts `Subject: Disconnect abuse`.
+
+## Test 146
 
 ### File residence:
 `tests/rules.rs`, lines 48-54
@@ -1102,7 +1786,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 90
+## Test 147
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

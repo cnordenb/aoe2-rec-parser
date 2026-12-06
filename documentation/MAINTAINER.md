@@ -6,6 +6,7 @@
    - [Diagram](#diagram)
    - [How a recording is laid out](#how-a-recording-is-laid-out)
    - [How recordings are fetched](#how-recordings-are-fetched)
+   - [How a report is made](#how-a-report-is-made)
    - [Tests](#tests)
    - [Rules for changing the code](#rules-for-changing-the-code)
 
@@ -33,7 +34,7 @@ library's `Collection`, so the library can be tested without a window.
 
 | File | What it does |
 | --- | --- |
-| `src/lib.rs` | The data of a recording: `Recording`, `Settings`, `Player`, `ChatMessage`, and how each is shown. |
+| `src/lib.rs` | The data of a recording: `Recording`, `Settings`, `Player`, `ChatMessage`, and how each is shown, the rows of the detail pane's match details with "Winner" among them; and `Selected`, the selected player, with `player_card`, the rows of the player card. |
 | `src/parse.rs` | `parse`, which turns the bytes of a recording into a `Recording`, using the files in `src/parse/`. |
 | `src/parse/header.rs` | Unpacks the header and reads the date played, the settings and the eight player slots. |
 | `src/parse/players.rs` | Reads one player slot, and decides each player's outcome from who resigned. |
@@ -43,15 +44,17 @@ library's `Collection`, so the library can be tested without a window.
 | `src/parse/reader.rs` | `Reader`, which takes bytes from the front of a slice and fails if it ends too early. |
 | `src/names.rs`, `src/names/` | The tables that turn ids into names: maps, civilizations, game types, colours, taunts and settings. |
 | `src/format.rs` | `PlayedAt`, `GameLength`, and `shown`, which writes "N/A" for a value that is not known. |
-| `src/load.rs` | `load`, `Collection` (the recordings held, at most 50), `Column` (the recording list) and `Progress`. |
+| `src/load.rs` | `load`, `Collection` (the recordings held, at most 500 save a win streak, which are ticked, and the footer bar's text), `Column` (the recording list), `Progress`, and `savegame_folder`. |
 | `src/averages.rs` | `averages`, the numbers of the averages panel, and `pickable`, the players the user may pick. |
 | `src/export.rs` | The two CSV exports. |
-| `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs` and `http.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
-| `src/gui/main.rs` | Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. |
-| `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, and where each part is drawn. |
+| `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
+| `src/report/` | Reporting a player: which matches are included and the text, `violations.rs`, and the folder with `report.txt` and `replay_files.zip`, `writing.rs`; see [How a report is made](#how-a-report-is-made). |
+| `src/gui/main.rs` | Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
+| `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the footer bar, and where each part is drawn. |
 | `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
 | `src/gui/list.rs`, `detail.rs`, `panel.rs` | The recording list, the detail pane and the averages panel. |
-| `src/gui/dialogs/` | The Options window, `options.rs`, and the "Fetch by profile ID" window, `profile.rs`. |
+| `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, and the "Report player" window, `report.rs`, which also opens the report's folder and the support form. |
+| `src/gui/steam_ids.rs` | Looks up the selected player's Steam ID on a thread of its own, and keeps each answer until the program closes. |
 
 ### Files and folders
 
@@ -70,7 +73,7 @@ library's `Collection`, so the library can be tested without a window.
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 | `Cargo.toml`, `Cargo.lock` | The package, its dependencies, and the exact versions of them that are used. |
 | `src/` | The code: the library, and in `src/gui/` the window. See [How the code works](#how-the-code-works). |
-| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching. |
+| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports. |
 | `temp/` | Real recordings for trying the program; Git leaves this folder out. |
 | `.github/workflows/release.yml` | Builds the program and publishes it when a tag `v*` is pushed. |
 
@@ -79,11 +82,14 @@ library's `Collection`, so the library can be tested without a window.
 ```mermaid
 flowchart TD
     main[gui/main.rs] --> window[gui/window.rs]
-    window --> parts[gui: list, detail, panel, dialogs]
+    window --> parts[gui: list, detail, panel, dialogs, steam_ids]
     window --> loader[gui/loader.rs]
-    loader --> fetch[fetch/: fetching, sources, zip, http]
+    loader --> fetch[fetch/: fetching, streak, count, sources, zip, http, steam]
+    parts --> fetch
     fetch --> load[load.rs]
     loader --> load
+    parts --> report[report/: violations, writing]
+    report --> lib
     parts --> lib[lib.rs, averages.rs, export.rs]
     load --> parse[parse.rs]
     parse --> files[parse/: header, players, body, chat, postgame]
@@ -124,7 +130,8 @@ the parsing, that error is the place to start: compare a new recording with the 
 
 1. **The match list**, from aoe2companion, which, unlike the game's own site, lists matches with no result:
    `https://data.aoe2companion.com/api/matches?profile_ids=8908806&leaderboard_ids=rm_1v1&page=1&per_page=50`.
-   Only `matchId`, `leaderboardId` and each player's `profileId` are read.
+   `per_page` is the number of matches to fetch, a `FetchCount` in `count.rs`, kept between 1 and 100 and saved
+   with the options. Only `matchId`, `leaderboardId`, `started` and each player's `profileId` and `won` are read.
 2. **Each recording**, from the game's own server, as a zip file that holds one `.aoe2record`:
    `https://api.ageofempires.com/api/GameStats/AgeII/GetMatchReplay/?gameId=1&profileId=8908806&matchId=1`.
    Without `matchId` the server answers 404. Every player uploads their own copy, so when the player's copy is
@@ -133,7 +140,41 @@ the parsing, that error is the place to start: compare a new recording with the 
 `fetching.rs` puts the two together and saves each recording in `downloads` beside the program, then loads it as if
 it had been dropped. It is given the function that downloads, so the tests hand it a made-up server instead of the
 network; `http.rs` is the real one. When fetching stops working, open the two addresses above in a browser: if the
-list's fields have new names, change them in `sources.rs`; if the download address has moved, change `RECORDING`.
+list's fields have new names, change them in `sources.rs`; if the download address has moved, change `GAME_STATS`.
+
+"Current win streak", in `streak.rs`, asks the game's own site twice, by POST with a JSON body built by
+`stats_request` in `sources.rs`: `GetFullStats` for `mpStatList.currentWinStreak`, the length of the streak, and
+`GetMatchList` for `matchList`, whose `dateTime` and `winLoss` give the times of the latest wins. The streak runs from
+the oldest of its wins to the newest. Then aoe2companion's match list is read 100 at a time until it reaches back past
+the oldest win, and every ranked 1v1 Random Map match that started within the streak is fetched, with no limit. A
+match in it that the player lost (`won` false) is fetched too, and gives a warning. `GetMatchList` listed only the
+latest 9 matches when tried; a streak with more wins than it lists stops with "Could not read the current win streak".
+
+Every fetch returns a `Batch`: the recordings, the warnings, and whether the limit of 500 applies, which
+`Collection::take` honours. The tests' made-up server, `tests/fetch/server.rs`, answers all four addresses.
+
+The selected player's Steam ID comes from aoe2companion too, from
+`https://data.aoe2companion.com/api/profiles/8908806`, whose `steamId` is read by `src/fetch/steam.rs`. A player who
+is not on Steam has none, and is shown "N/A".
+
+The selected player is kept in `Collection`, with the selected recording, so that it stays when another recording is
+selected. Each fetch makes the profile ID's player the selected player, by the `selected` of its `Batch`, with the
+name ageofempires.com shows: `user.userName` of `GetFullStats`, read by `player_name` in `streak.rs`.
+
+When a server answers 429, too many requests, `status_failure` in `http.rs` turns it into `Failure::TooMany`, and
+`fetch_all` in `fetching.rs` stops: the recordings fetched before it are kept, and a warning names the matches not
+fetched. Any other answer that fails stays an error of its match, and the fetch goes on.
+
+### How a report is made
+
+"Report player", beside the player card, reports the selected player. `make_report` in
+`src/report/violations.rs` picks, among the recordings held, those in which the player played that break the
+`Violation` chosen: `EloDeflation`, a ranked match under 00:10:00 that the player lost, or `DisconnectAbuse`, a match
+with no recorded winner. It writes the text of `report.txt` and the folder's name, such as `Hera 8908806`.
+`Report::write` in `src/report/writing.rs` then writes the folder in `reports` beside the program, with `report.txt`
+and `replay_files.zip`, whose recordings are stored without compression. Each recording is read from `Held::path`.
+Last, `src/gui/dialogs/report.rs` has Windows' `explorer` open the folder and the support form's address, which
+Windows opens in the default browser. To change the form, change `SUPPORT` there.
 
 ### Tests
 
@@ -154,8 +195,14 @@ rule. A `todo` does not fail: it lists the placeholders, names in double braces,
 
 When you add, change or remove a test, update `TESTS.md`. Real recordings are kept out of Git, as they hold players'
 names, so the tests build made-up recordings with `tests/synthetic/mod.rs`; when you learn a new field of the format,
-teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` tests fetching against a
-made-up server that serves a match list and zipped made-up recordings; no test uses the network.
+teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` and `tests/fetch/win_streak.rs` test
+fetching against a made-up server, `tests/fetch/server.rs`, that serves match lists, a win streak and zipped made-up
+recordings; no test uses the network.
+
+Each test's name starts with its number in three digits, such as `test_042_...`. Within a file the tests run in
+the order of their names, so three digits keep `test_100` after `test_099`. Test files run in the order of their
+names too; a file in a folder of `tests/`, such as `tests/fetch/`, is named in `Cargo.toml` so that it runs in its
+place.
 
 To lay out the code the way it is now, run `cargo fmt -- --config max_width=120,use_small_heuristics=Max`.
 

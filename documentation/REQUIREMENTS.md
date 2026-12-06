@@ -10,9 +10,9 @@
 3. The application will have an "Open" item that shows the Windows file dialog for choosing recordings.
 4. The file dialog will allow several recordings to be chosen at once.
 5. Pressing Ctrl+O will show the same file dialog as the "Open" item.
-6. The application will hold at most 50 recordings at a time.
-7. When more than 50 recordings would be held, the application will load recordings only up to 50.
-8. When recordings are skipped for the limit of 50, the application will show a warning that names each skipped file.
+6. The application will hold at most 500 recordings at a time.
+7. When more than 500 recordings would be held, the application will load recordings only up to 500.
+8. When recordings are skipped for the limit of 500, the application will show a warning that names each skipped file.
 9. When a file cannot be loaded, the application will show a message that names the file and says why it failed.
 10. When some files of a drop cannot be loaded, the application will still load the others.
 11. When no file of a drop can be loaded, the application will keep the recordings it held before the drop.
@@ -127,8 +127,8 @@
 
 94. The "File" menu will have an item "Fetch by profile ID".
 95. "Fetch by profile ID" will show a window with a field for a profile ID and a "Fetch" button.
-96. "Fetch" will fetch the recordings of the latest 50 ranked 1v1 Random Map matches in the match list of the profile
-    ID entered.
+96. "Fetch" will fetch the recordings of the latest ranked 1v1 Random Map matches in the match list of the profile ID
+    entered, as many as the number of matches to fetch.
 97. The matches fetched will include matches that have no recorded winner.
 98. When the player of the profile ID saved no recording of a match, the application will fetch one saved by another
     player of that match.
@@ -139,3 +139,129 @@
 103. When the match list cannot be read, the application will show a message that says why.
 104. When the match list of the profile ID is empty, the application will show a message that says so.
 105. The application will save each recording fetched in a folder "downloads" beside the application's program file.
+
+## Footer bar
+
+106. The window will have a footer bar along its bottom edge.
+107. The footer bar will show the number of rows in the recording list, as "n matches", such as "12 matches".
+108. When the recording list has one row, the footer bar will show "1 match".
+
+## Ticked recordings
+
+109. The recording list will have a column of checkboxes, furthest to the left.
+110. Clicking an unticked checkbox will tick it.
+111. Clicking a ticked checkbox will untick it.
+112. The window will have a "Remove selected" button above the recording list.
+113. "Remove selected" will remove every recording whose checkbox is ticked.
+114. "Remove selected" will be disabled while no checkbox is ticked.
+
+## Where to open from
+
+115. "Open" will show a choice of "Local", "Previous downloads" and "Explore...", before any file dialog.
+116. "Local" will show the file dialog in the savegame folder.
+117. The savegame folder will be the folder "savegame" in a folder under
+     "%USERPROFILE%\Games\Age of Empires 2 DE\".
+118. When no savegame folder can be found, "Local" will show the message "savegame folder cannot be found".
+119. The message of Requirement 118 will have the buttons "Explore..." and "Cancel".
+120. "Explore..." in the message of Requirement 118 will show the file dialog.
+121. "Cancel" in the message of Requirement 118 will close the message without showing a file dialog.
+122. "Previous downloads" will show the file dialog in the folder "downloads" of Requirement 105.
+123. "Explore..." will show the file dialog where Windows last left it.
+
+## Selected player
+
+124. Clicking a player in the detail pane's player table will make that player the selected player.
+125. The application will show the selected player's name.
+126. The application will show the selected player's profile ID.
+127. The application will show the selected player's Steam ID.
+128. When the selected player's Steam ID cannot be found, the application will show "N/A" in its place.
+
+## Number of matches to fetch
+
+129. The "Fetch by profile ID" window will have a number of matches to fetch.
+130. The number of matches to fetch will be 50 when no number has been saved.
+131. The application will keep the number of matches to fetch between runs.
+132. The number of matches to fetch will be at least 1.
+133. The number of matches to fetch will be at most 100.
+134. A number typed below 1 will be set to 1.
+135. A number typed above 100 will be set to 100.
+136. The window will have a field in which the number of matches to fetch can be typed.
+137. The window will have a "+" button that raises the number of matches to fetch by 1.
+138. The window will have a "-" button that lowers the number of matches to fetch by 1.
+139. The window will have a slider that sets the number of matches to fetch.
+
+## Win streak
+
+140. The "Fetch by profile ID" window will have a "Current win streak" button.
+141. The current win streak will be the number of the profile ID's latest ranked 1v1 wins that ageofempires.com shows
+     as its current win streak.
+142. "Current win streak" will fetch the recordings of every ranked 1v1 Random Map match of the profile ID that
+     started from the oldest to the newest win of the current win streak.
+143. When the profile ID has no current win streak, "Current win streak" will show a message that the profile ID is
+     not on a win streak, so that fetching by win streak is unavailable.
+144. Recordings fetched by "Current win streak" will be held even beyond the limit of Requirement 6.
+145. When a match that the profile ID's player lost started within the win streak fetched, the application will show a
+     message that names the match ID.
+146. The message of Requirement 145 will ask the user to check the win streak on ageofempires.com.
+147. When a match that the profile ID's player lost started within the win streak fetched, "Current win streak" will
+     still fetch every match of the win streak.
+
+## Too many requests
+
+148. When a server answers a fetch with HTTP status 429, the application will stop fetching.
+149. When fetching stops for HTTP status 429, the application will show a message that says the server received too
+     many requests.
+150. When fetching stops for HTTP status 429, the application will hold the recordings fetched before it, as the
+     setting of Requirement 12 chooses.
+151. The message of Requirement 149 will name the match ID of each match not fetched.
+
+## Player card
+
+152. The window will have a player card above the recording list, to the right of the averages panel.
+153. The player card will show the selected player's name.
+154. The player card will show the selected player's profile ID.
+155. The player card will show the selected player's Steam ID.
+156. When there is no selected player, the player card will show "No player selected".
+157. The selected player will stay selected when another recording is selected.
+158. When recordings have been fetched by profile ID, the player of that profile ID will be the selected player.
+159. The name of a player made the selected player by a fetch will be the name that ageofempires.com shows for the
+     profile ID.
+160. When ageofempires.com shows no name for the profile ID, the player card will show "N/A" as the name.
+
+## Winner
+
+161. The detail pane will show "Winner" after "Ranked".
+162. When the recorded winner is a team of one player, "Winner" will show that player's name.
+163. When the recorded winner is a team of more than one player, "Winner" will show "Team n", where n is the team's
+     number in the detail pane's player table.
+164. When a recording has no recorded winner, "Winner" will show "N/A".
+
+## Report player
+
+165. The window will have a "Report player" button to the right of the player card.
+166. "Report player" will be disabled while there is no selected player with a profile ID.
+167. "Report player" will show a window with a choice of "Elo deflation" and "Disconnect abuse".
+168. The window will have a "Make report" button.
+169. A report will include only recordings held in which the selected player played.
+170. A report for "Elo deflation" will include only ranked matches.
+171. A report for "Elo deflation" will include only matches whose length is under 00:10:00.
+172. A report for "Elo deflation" will include only matches that the selected player lost.
+173. A report for "Disconnect abuse" will include only matches that have no recorded winner.
+174. When no match is included, "Make report" will show the message "no violating matches found".
+175. When no match is included, "Make report" will make no report.
+176. "Make report" will make a folder in a folder "reports" beside the application's program file, named after the
+     selected player's name and profile ID, such as "Hera 8908806".
+177. When the selected player's name is not known, the folder will be named after the profile ID alone.
+178. A character that Windows does not allow in a folder name will be replaced by "_" in the folder's name.
+179. The folder will hold a text file "report.txt".
+180. The first line of "report.txt" will be "Subject: " followed by the choice of Requirement 167.
+181. The body of "report.txt" will start with "Reporting player name (profile ID n, Steam ID s)." with the selected
+     player's name, profile ID and Steam ID.
+182. After the line of Requirement 181, "report.txt" will have one line for each match included.
+183. Each line of Requirement 182 will be the date and time the match was played, as YYYY-MM-DD hh:mm:ss UTC.
+184. The lines of Requirement 182 will be in the order the matches were played, the oldest first.
+185. The folder will hold a zip file "replay_files.zip" that holds the recording of each match included.
+186. When the folder already exists, "Make report" will replace the files of Requirements 179 and 185 in it.
+187. When the report is made, the application will open its folder in the Windows file manager.
+188. When the report is made, the application will open
+     https://support.ageofempires.com/hc/en-us/requests/new?ticket_form_id=360001706471 in the default web browser.

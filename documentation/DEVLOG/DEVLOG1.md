@@ -319,3 +319,708 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
    the recording from `downloads` when it is there, which saves up to 100 requests a fetch.
 3. **Message for a missing recording.** Requirement 99 is met as "Could not load match 525737328: no player's
    recording of it could be fetched", among the other load errors. Proposal: keep it so.
+
+### 12:16:23: a footer bar asked for, and its requirements drafted
+
+#### What changed
+
+- **Why.** A footer bar was asked for that says how many matches are in the recording list. No requirement covers it,
+  so, as decided at 11:37:26, it is drafted and not yet built.
+- **Requirements drafted.** `documentation/draft_REQUIREMENTS.md` holds Requirements 106 to 108, to be copied into
+  `REQUIREMENTS.md` (Rule 2). They assume the proposals of the questions below.
+- **Tests.** 90, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`, new.
+
+#### Not done
+
+- The footer bar is not built. It needs Requirements 106 to 108, or others, in `REQUIREMENTS.md`.
+
+#### Questions
+
+1. **"Matches" or "recordings".** In `TERMINOLOGY.md` a match is a game played online; a recording opened from disk
+   may be of a game against AI players, which is not a match. Proposal: "n matches", as asked, for every row of the
+   recording list.
+2. **One row.** Proposal: "1 match", not "1 matches" (Requirement 108).
+3. **What is counted.** The recording list holds every recording held, so its rows and the recordings held are the
+   same number. Proposal: count the rows, as Requirement 107 drafts it.
+4. **Anything else in the bar.** The progress ("Parsing n/m", "Fetching n/m") is now shown above the list.
+   Proposal: leave it there, and have the footer bar show only the count.
+
+### 12:19:34: a footer bar that counts the matches
+
+#### What changed
+
+- **Answers.** Of the questions of [12:16:23](#121623-a-footer-bar-asked-for-and-its-requirements-drafted):
+  Requirements 106 to 108 were added to `REQUIREMENTS.md` as drafted, so every row is counted as a match (1), one row
+  is "1 match" (2), and the rows of the recording list are counted (3). Question 4 was not answered; its proposal was
+  carried out, and the progress stays above the list.
+- **Footer bar.** `Collection::footer` in `src/load.rs` gives the text, "n matches" or "1 match". `src/gui/window.rs`
+  draws it in a bottom panel, `footer bar`, added before the detail pane, so that it spans the whole window.
+- **Draft.** `documentation/draft_REQUIREMENTS.md`, now copied into `REQUIREMENTS.md`, was moved to `deletion/`.
+- **Tests.** 92, up from 90. New: Tests 79 and 80 in `tests/recordings.rs`. Tests 79 to 90 became 81 to 92.
+- **Checked.** Tests 79 and 80 were run against a `footer` that gave an empty text, and both failed; then they
+  passed. All 92 tests passed with `cargo test -- --include-ignored`, in the order of their numbers. crapper scores
+  `footer` 3; dryer found no duplication; mutator, on `src/load.rs`, killed all 8 mutants. clippy reported nothing;
+  `check-rules.sh` passed. The program was started and ran for 6 seconds without failing.
+- **Documents.** `TESTS.md`: Tests 79 and 80, and 81 to 92 renumbered. `MAINTAINER.md`: the lines on `src/load.rs` and
+  `src/gui/window.rs`. `TERMINOLOGY.md`: footer bar. `DECISIONS.md`.
+
+#### Not done
+
+- The footer bar was not looked at; Requirement 106 is met in the window's code only, and needs human verification.
+
+### 12:28:59: requirements drafted for ticked recordings, where to open from, and the selected player
+
+#### What changed
+
+- **Why.** Three features were asked for: a checkbox column with a "Remove selected" button; a choice of "Local",
+  "Previous downloads" and "Explore..." before "Open" shows the file dialog; and the name, profile ID and Steam ID
+  of a selected player, with "N/A" for a Steam ID that is not available. No requirement covers them, so, as decided
+  at 11:37:26, they are drafted and not yet built.
+- **Steam ID.** A recording holds no Steam ID: five recordings were searched, in the header and the whole file, for
+  the player's Steam ID as a number of 8 bytes and as text, and it was not found. aoe2companion's
+  `https://data.aoe2companion.com/api/profiles/<profile ID>` gives `steamId`, with `platform` "steam"; a player on
+  another platform has none. So a Steam ID can be shown only by asking aoe2companion, over the network.
+- **Savegame folder.** On the machine where the request was made, `Games\Age of Empires 2 DE\` under the user's
+  folder holds five folders with a `savegame` folder: `0`, `2535414171129373`, and three Steam IDs, holding 49, 32
+  and 6 recordings. So more than one savegame folder can be found.
+- **Requirements drafted.** `documentation/draft_REQUIREMENTS.md` holds Requirements 109 to 128, to be copied into
+  `REQUIREMENTS.md` (Rule 2). They assume the proposals of the questions below.
+- **Tests.** 92, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`, new.
+
+#### Not done
+
+- None of the three features is built.
+- No new terms were added to `TERMINOLOGY.md`; "ticked", "savegame folder" and "selected player" wait for the answers.
+
+#### Questions
+
+1. **"Selected" is taken.** Requirement 36 already calls clicking a row "selecting" it, which shows it in the detail
+   pane. "Remove selected" would remove the ticked rows instead. Proposal: call them ticked recordings in the
+   requirements and the code, and keep the button's label "Remove selected"; or label it "Remove ticked".
+2. **The checkbox column.** Proposal: no heading, not sortable, and no "tick all" box; the "Remove" button of each row
+   (Requirement 35) stays; "Remove selected" is disabled while nothing is ticked (Requirement 114). Should a heading
+   checkbox tick or untick every row?
+3. **"Open" and Ctrl+O.** Requirement 3 says "Open" shows the file dialog, and Requirement 5 that Ctrl+O shows the
+   same dialog. With the choice in between, Requirement 3 needs new words. Proposal: Requirement 3 becomes "The
+   application will have an "Open" item.", and Ctrl+O shows the same choice as "Open" (Requirement 5 then reads as
+   it is, with "choice" in place of "file dialog").
+4. **Which savegame folder.** More than one is found here. Proposal: the one holding the newest recording. Or the
+   Steam ID of the profile ID entered in "Fetch by profile ID"? Or ask the user to choose when there are several?
+5. **No downloads yet.** Before the first fetch, `downloads` does not exist. Proposal: "Previous downloads" then
+   shows the message "downloads folder cannot be found" with "Explore..." and "Cancel", as "Local" does.
+6. **What the selected player is.** The player table already shows each player's name and profile ID (Requirements
+   63 and 66). Proposal: clicking a player in the table selects them, and the name, profile ID and Steam ID are shown
+   under the player table. Or is it the chosen player of the averages panel?
+7. **Where the Steam ID comes from.** Proposal: ask aoe2companion's profile address when a player is selected, one
+   request each, kept in memory for the rest of the run; "N/A" for a player on another platform, an AI player, or when
+   the request fails. Is a network request on a click acceptable, and should "N/A" say why?
+
+### 12:38:15: ticked recordings, a choice of where to open from, and the selected player
+
+#### What changed
+
+- **Answers.** Requirements 109 to 128 were added to `REQUIREMENTS.md` as drafted at
+  [12:28:59](#122859-requirements-drafted-for-ticked-recordings-where-to-open-from-and-the-selected-player). Its
+  questions were not answered, so their proposals were carried out: ticked recordings, with the button's label
+  "Remove selected" (1); the checkbox column has no heading, no sorting and no "tick all", and each row keeps its
+  "Remove" (2); Ctrl+O shows the same choice as "Open" (3); the savegame folder holding the newest recording is used
+  (4); a click on a player looks up the Steam ID from aoe2companion, kept for the rest of the run (6, 7). Question 5
+  was carried out otherwise: "Previous downloads" makes the folder `downloads` when it is missing, and shows the file
+  dialog in it, empty, which meets Requirement 122 without a message that no requirement asks for.
+- **Ticked recordings.** `Held` has `ticked`; `Collection` has `toggle`, `remove_ticked` and `any_ticked`.
+  `src/gui/list.rs` draws a checkbox at the left of each row and "Remove selected" above the list, disabled while
+  nothing is ticked. Ticking a row leaves the detail pane as it was.
+- **Where to open from.** "Open" and Ctrl+O now show a window "Open" with "Local", "Previous downloads" and
+  "Explore...", in `src/gui/dialogs/open.rs`. `savegame_folder` in `src/load.rs` takes the user's folder, from
+  `USERPROFILE`, and returns the `savegame` folder under `Games\Age of Empires 2 DE\` whose newest file is newest.
+  When none is found, a window "Local" says "savegame folder cannot be found", with "Explore..." and "Cancel".
+  `downloads()` moved to `src/gui/loader.rs`, as both fetching and "Previous downloads" use it.
+- **Selected player.** A player's name in the detail pane's player table can be clicked; a part "Selected player"
+  under the table then shows `Player::card`: name, profile ID and Steam ID. `steam_id` in `src/fetch/steam.rs` asks
+  aoe2companion's profile address, added to `sources.rs`, and gives `SteamId::Found`, or `Missing` ("N/A") when the
+  request fails or the profile has no `steamId`. `src/gui/steam_ids.rs` asks on a thread of its own, showing
+  "looking up..." meanwhile, and keeps each answer; an AI player is not looked up. Selecting another recording clears
+  the selected player.
+- **Test names.** Every test's name now starts with its number in three digits, `test_001_` to `test_101_`, because
+  tests within a file run in the order of their names, and `test_100` would otherwise run before `test_091`.
+- **Tests.** 101, up from 92. New: Tests 55 to 58 (selected player) in `tests/players_and_chat.rs`, and Tests 85 to 89
+  (ticked recordings and the savegame folder) in `tests/recordings.rs`. Tests 55 to 80 became 59 to 84, and 81 to 92
+  became 90 to 101. A test that no savegame folder is found was written and removed: it passed against a stand-in that
+  did nothing, so it proved nothing.
+- **Checked.** Before the code, all 9 new tests were run against stand-ins and failed; the test of unticking first
+  passed against a `toggle` that did nothing, and was changed to tick two rows and untick one. All 101 tests passed
+  with `cargo test -- --include-ignored`, in the order of their numbers. The renumbering, the renaming and `TESTS.md`
+  were made by a script outside the project, which reads the order in which `cargo test -- --list` runs the files;
+  the entries of unchanged test files kept their lines. crapper scores every new function of the library under 5;
+  dryer found no duplication; mutator, on `src/load.rs`, `src/lib.rs`, `src/fetch/steam.rs` and
+  `src/fetch/sources.rs`, killed all 25 mutants, none uncovered. clippy reported nothing; `check-rules.sh` passed.
+  The program was started and ran for 6 seconds without failing.
+- **Documents.** `TESTS.md`: Tests 55 to 58 and 85 to 89, and the rest renumbered. `MAINTAINER.md`: the table of code
+  files, the diagram, the Steam ID's address, and the names of tests. `TERMINOLOGY.md`: Steam ID, selected player,
+  ticked and savegame folder. `DECISIONS.md`. The draft of Requirements 109 to 128 was moved to `deletion/` as
+  `draft_REQUIREMENTS_109_128.md`, since `deletion/` held a file `draft_REQUIREMENTS.md` already.
+- **Files.** `src/gui/steam.rs` was named `src/gui/steam_ids.rs`, as `src/fetch/steam.rs` has the same name (Rule 15).
+
+#### Not done
+
+- The window was not looked at. Requirements 109, 112, 115, 116, 118 to 124 are met in the window's code only, and
+  need human verification.
+- crapper scores `choices` in `src/gui/dialogs/open.rs` at 12, with no coverage, as no test reaches the window; the
+  three-way choice was left as it is.
+- No real Steam ID was looked up through the window.
+
+#### Questions
+
+1. **The renumbering script.** Renumbering tests by hand after every new test is slow and easy to get wrong. A short
+   Python script did it here, from outside the project. Proposal: keep it in `.github/scripts/`, beside
+   `check-rules.sh`, and name it in `MAINTAINER.md`.
+2. **Question 5 of 12:28:59.** "Previous downloads" makes `downloads` when it is missing, rather than show a message.
+   Proposal: keep it so.
+
+### 12:55:31: requirements drafted for how many to fetch, and for the current win streak
+
+#### What changed
+
+- **Why.** Two additions to fetching were asked for: the number of matches to fetch, 50 at first and at most 100,
+  set by typing, by "+" and "-" buttons, or by a slider, all three shown; and "Current win streak", which fetches
+  every ranked 1v1 match, disconnects included, from the oldest to the newest win of the current win streak that
+  ageofempires.com shows. No requirement covers them, so, as decided at 11:37:26, they are drafted and not yet built.
+- **The win streak's source.** The stats page of ageofempires.com was read for the addresses it calls. Both are POST
+  requests with a JSON body naming `profileId` and `matchType` 3 (ranked 1v1):
+  - `https://api.ageofempires.com/api/GameStats/AgeII/GetFullStats` gives `mpStatList.currentWinStreak`. For profile
+    ID 8908806 it gave 8, as the page shows.
+  - `https://api.ageofempires.com/api/GameStats/AgeII/GetMatchList` gives the matches with a result, newest first,
+    each with `matchId`, `dateTime` in UTC and `winLoss`. For profile ID 8908806 the first 8 were wins and the 9th a
+    loss. They are not in strict order of time: of the wins, the oldest, 2026-10-18 06:59:46, was 6th.
+  So the streak's wins are the first `currentWinStreak` wins of the list, and their earliest and latest start times
+  bound the matches to fetch.
+- **Size.** aoe2companion lists 96 ranked 1v1 Random Map matches of profile ID 8908806 that started from 2026-10-18
+  06:59:46 to 2026-12-05 17:26:47, 88 of them with no result. That is more than the 50 recordings held at most
+  (Requirement 6).
+- **Requirements drafted.** `documentation/draft_REQUIREMENTS.md` holds Requirements 129 to 140, and new words for
+  Requirements 6, 7, 8 and 96, to be copied into `REQUIREMENTS.md` (Rule 2). They assume the proposals below.
+- **Tests.** 101, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`, new.
+
+#### Not done
+
+- Neither addition is built.
+- The win streak was read for one profile ID only. What `GetMatchList` gives when the streak is longer than its
+  first page was not tried.
+- Neither address of ageofempires.com is documented by its owner; either may change without notice.
+
+#### Questions
+
+1. **The limit of 50.** Fetching 100, or a streak of 96 matches, cannot be held under Requirement 6. Proposal: raise
+   the limit to 100 in Requirements 6 to 8. A streak of more than 100 matches would then load its latest 100 and name
+   the rest as skipped (Requirement 8). Or should a streak have no limit?
+2. **The order of a streak.** Proposal: a streak fetches newest first, so that with a limit, the newest are held.
+3. **The range.** Proposal: 1 to 100, and a number typed outside it is set to the nearest end.
+4. **Kept between runs.** Proposal: the number starts at 50 at every run (Requirement 130); or should it be kept, as
+   the options are (Requirement 19)?
+5. **Which matches count.** `matchType` 3 of ageofempires.com is ranked 1v1, as in the address given; the matches
+   fetched are aoe2companion's `rm_1v1`. Proposal: treat the two as the same, ranked 1v1 Random Map.
+6. **No streak.** When the latest ranked 1v1 game was a loss, the streak is 0. Proposal: the message "Profile ID n
+   has no current win streak." (Requirement 140).
+7. **Both edges included.** Proposal: the oldest and the newest win of the streak are fetched too, and a match that
+   started after the newest win, such as a disconnect after it, is not.
+
+### 13:01:45: the questions on how many to fetch answered, and the draft brought in line
+
+#### What changed
+
+- **Answers.** Of the questions of
+  [12:55:31](#125531-requirements-drafted-for-how-many-to-fetch-and-for-the-current-win-streak):
+  - the limit of recordings held is raised to 100; a fetch by "Current win streak" has no limit (1);
+  - the order of a streak no longer matters, as it has no limit (2);
+  - a number typed outside 1 to 100 is set to the nearest end (3);
+  - the number of matches to fetch is kept between runs (4);
+  - ageofempires.com's ranked 1v1 and aoe2companion's `rm_1v1` are treated as the same (5);
+  - a recorded loss cannot occur within a win streak; if one does, something is wrong (6);
+  - both the oldest and the newest win are fetched, and a match started after the newest win is not (7).
+- **Draft.** In `draft_REQUIREMENTS.md`, Requirements 6 to 8 now say 100; Requirement 130 says 50 when no number has
+  been saved, and Requirement 131 keeps it between runs; Requirements 134 and 135 set a typed number to the nearest
+  end; Requirement 143 lifts the limit for "Current win streak"; Requirement 145 names a match that the player lost
+  within the streak. The draft now holds Requirements 129 to 145.
+- **Tests.** 101, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Neither addition is built; the draft waits to be copied into `REQUIREMENTS.md`.
+
+#### Questions
+
+1. **No streak at all.** Answer 6 covers a loss within a streak, not a profile ID whose latest ranked 1v1 game was a
+   loss, so that its streak is 0. Proposal: the message "Profile ID n has no current win streak." (Requirement 144).
+2. **What follows a loss within the streak.** Proposal: nothing is fetched, and the message names the match lost, as
+   "Match n was lost within the current win streak; nothing was fetched." Or fetch anyway, and warn?
+3. **Where the loss is seen.** Proposal: a match of the span where aoe2companion lists the profile ID's player with
+   `won` false. A match with no result is a disconnect and is fetched.
+4. **Adding beyond the limit.** With more than 100 recordings held after a streak, recordings dropped in "add" mode
+   are all skipped and named (Requirement 8). Proposal: keep it so.
+
+### 13:06:50: the win streak's last questions answered
+
+#### What changed
+
+- **Answers.** Of the questions of
+  [13:01:45](#130145-the-questions-on-how-many-to-fetch-answered-and-the-draft-brought-in-line):
+  - a profile ID that is not on a win streak has its most recent win streak fetched instead (1);
+  - a match lost within the streak does not stop the fetch: the user is told, and asked to check on
+    ageofempires.com that the streak is as found (2);
+  - a match is lost when aoe2companion lists the profile ID's player with `won` false (3);
+  - recordings dropped in "add" mode beyond the limit are skipped and named (4).
+- **The limit.** `REQUIREMENTS.md` now holds at most 500 recordings (Requirements 6 to 8), not 50. The code still
+  holds 50 (`MAX_HELD` in `src/load.rs`), and so does not meet Requirements 6 to 8 until it is changed.
+- **Draft.** `draft_REQUIREMENTS.md` no longer changes Requirements 6 to 8. It now holds Requirements 129 to 149:
+  Requirements 143 and 144 fetch the most recent win streak when there is no current one; Requirement 145 is the
+  message for a profile ID with no ranked 1v1 win at all; Requirements 147 to 149 name a match lost within the streak,
+  ask the user to check ageofempires.com, and fetch the streak still. Requirement 146 keeps a streak beyond the limit.
+- **Tests.** 101, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Neither addition is built, and `MAX_HELD` is still 50.
+
+#### Questions
+
+1. **The most recent win streak.** ageofempires.com gives a count only for the current streak. The most recent one
+   would be read from `GetMatchList`, sorted by time: the losses at its head skipped, then the wins up to the next
+   loss. Proposal: read every streak this way, and use `currentWinStreak` only to check that the two agree.
+2. **The limit for a streak.** With the limit now 500, Requirement 146 still lifts it for a streak, as answered at
+   13:01:45. Proposal: keep it so.
+3. **The limit and fetching.** The code took the 50 of "Fetch" from the limit of recordings held. Proposal: the two
+   become separate, the limit 500 and the number to fetch as Requirements 129 to 135 set it.
+
+### 13:09:35: no fallback to an earlier win streak
+
+#### What changed
+
+- **Answers.** Of the questions of [13:06:50](#130650-the-win-streaks-last-questions-answered):
+  - a profile ID with no current win streak is not given its most recent one; the user is told that the profile ID
+    is not on a win streak, so that fetching by win streak is unavailable. This replaces answer 1 of 13:06:50 (1);
+  - a streak keeps no limit, though the limit of recordings held is now 500 (2);
+  - the limit of recordings held and the number of matches to fetch become separate (3).
+- **Reading the streak.** With only the current streak to read, its wins are the latest `currentWinStreak` wins of
+  `GetMatchList`, sorted by time; their earliest and latest start bound the matches fetched.
+- **Draft.** Requirements 143 to 145 of 13:06:50 (the most recent streak, and no win at all) became one, Requirement
+  143, the message. The rest were renumbered: the draft now holds Requirements 129 to 147.
+- **Replaced.** The fallback to the most recent win streak, of
+  [13:06:50](#130650-the-win-streaks-last-questions-answered).
+- **Tests.** 101, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Neither addition is built, and `MAX_HELD` is still 50.
+
+### 13:29:45: the number of matches to fetch and the current win streak built
+
+#### What changed
+
+- **Why.** Requirements 129 to 147, the changed Requirement 96 and the limit of 500 in Requirements 6 to 8 were
+  added to `REQUIREMENTS.md`, and nothing of them was built.
+- **Limit.** `MAX_HELD` in `src/load.rs` is 500, and is no longer the number of matches to fetch.
+- **Number of matches to fetch.** `FetchCount` in the new `src/fetch/count.rs`: 50 at first, kept between 1 and 100,
+  a number outside that range set to the nearest end, `raise` and `lower` by 1. It is saved with the options, in
+  `fetch_count` of `Options`, which now reads old saved options with `#[serde(default)]`. `fetch` takes it, and asks
+  aoe2companion for that many matches.
+- **Requests with a body.** The function that downloads now takes a `Request`, an address with a JSON body or none;
+  `getter` in `src/fetch/http.rs` sends one with a body by POST.
+- **Batch.** Every job, parsing, "Fetch" and "Current win streak", ends in a `Batch` of the recordings, warnings and
+  whether the limit applies; `Collection::take` holds it. The window shows the warnings as a notice.
+- **Current win streak.** `fetch_streak` in the new `src/fetch/streak.rs` reads `currentWinStreak` from
+  ageofempires.com's `GetFullStats`, the wins' times from `GetMatchList`, then aoe2companion's match list, 100 a
+  page, and fetches every ranked 1v1 Random Map match that started from the oldest to the newest win, with no limit.
+  A match the player lost within the streak is fetched, and named in a warning that asks for a check on
+  ageofempires.com. With no current streak the user is told that fetching by win streak is unavailable.
+  `unix_seconds` in `src/format.rs` turns both sites' dates into seconds.
+- **Fetch window.** `src/gui/dialogs/profile.rs`: a row with a field to type the number, "-", "+" and a slider, and
+  "Current win streak" beside "Fetch".
+- **Tests.** 116, up from 101. Tests 71 and 72 now open 502 recordings and expect 500 held and 501 and 502 skipped.
+  Test 91 fetches 30 of 60 matches listed. New: Tests 100 to 107 of the number of matches to fetch, in
+  `tests/fetch/fetch_by_profile.rs`, and Tests 108 to 114 of the win streak, in the new `tests/fetch/win_streak.rs`,
+  a `[[test]]` named `recordings_streak`. Both use the made-up server, moved to the new `tests/fetch/server.rs`,
+  which now answers the statistics of ageofempires.com too. Tests 100 and 101, of the rules, are now 115 and 116.
+- **Checked.** Every new and changed test failed first against stubs, or against the limit of 50, each for the
+  reason expected; Test 107 also failed with the saved number broken on purpose, which was undone. All 116 tests
+  passed. crapper: every function under CRAP 10, after the fetch window was split into `buttons`, `form` and the
+  methods of `Wanted`. dryer: no duplicates. mutator on `count.rs`, `streak.rs`, `sources.rs` and `fetching.rs`: 31
+  killed, none survived; the one site not covered, saving the number, led to Test 107. Against the real servers,
+  profile ID 8908806: "Fetch" with 5 fetched 5; "Current win streak", a streak of 8, found 96 matches and fetched
+  64 of them, the other 32 with no recording, and gave no warning. The program was started and ran without error.
+  `bash .github/scripts/check-rules.sh` passed.
+- **Documents.** `TESTS.md`: Tests 71, 72 and 91, the new Tests 100 to 114, and the numbers of Tests 115 and 116.
+  `MAINTAINER.md`: the table of files, the diagram, and "How recordings are fetched" and "Tests". `TERMINOLOGY.md`:
+  "held" now 500; "number of matches to fetch", "current win streak", "win streak fetch" and "batch". `DECISIONS.md`.
+
+#### Not done
+
+- The fetch window was not tried by hand: the field, "-", "+", the slider and "Current win streak" were not clicked.
+- While "Current win streak" reads its lists, the progress shows "Fetching 0/0", as the number of matches is not
+  known until they are read.
+- aoe2companion's match list is read at most 100 pages, 10000 matches, for a streak.
+
+#### Questions
+
+1. **A streak longer than its list.** `GetMatchList` listed only 9 matches for profile ID 8908806, whatever
+   `recordCount` or page was asked for. A streak of more wins than it lists has no known oldest win. Meanwhile
+   "Current win streak" stops with "Could not read the current win streak: ageofempires.com lists only n of its m
+   wins". Should it instead take the oldest win from aoe2companion's match list, counting back the streak's wins by
+   `won`? Proposal: yes, with ageofempires.com's count still deciding how many wins the streak has.
+
+### 13:44:17: no redraws while the window is left alone
+
+#### What changed
+
+- **Why.** With the application open, the display's frame rate dropped, everything lagged and the screen flickered.
+- **Cause.** Measured with a probe that wrote egui's repaint causes and input events to a file each frame: with
+  the cursor resting on the window and nothing touched, the window drew 1285 frames in 8 seconds, about 160 a
+  second. Each was caused by raw mouse motion, `MouseMoved` events of one count left, then one right, some 80 a
+  second, from a mouse that jitters while still. eframe repaints for every such event while the cursor is over the
+  window, and egui once more after it. The idle program took 1.33 seconds of processor time in 10 seconds and kept
+  the graphics processor 23% busy.
+- **Cure.** `src/gui/main.rs` now builds the event loop itself, asks it for no device events
+  (`DeviceEvents::Never`), and runs the window on it with `eframe::create_native`, as `run_native` did before.
+  `winit` 0.30.13, already used by eframe, is now a dependency of its own in `Cargo.toml`. The application never
+  used raw mouse motion; the cursor, clicks and the wheel come as the window's own events.
+- **Tests.** 116, unchanged. No honest automatic test was found: it would need a real window and a mouse that sends
+  raw motion. The cure was measured instead.
+- **Checked.** With the cure and the probe, the same idle run drew 9 frames in 14 seconds, and the window still had
+  the pointer's position from its own events. The release build, probe removed, took 0.05 seconds of processor time
+  in 10 seconds and kept no engine of the graphics processor busy. All tests passed; clippy, dryer and
+  `bash .github/scripts/check-rules.sh` passed. The probe was taken out again.
+- **Documents.** `MAINTAINER.md`: the line of `src/gui/main.rs`. `TERMINOLOGY.md`: "raw mouse motion".
+  `DECISIONS.md`.
+
+#### Not done
+
+- The flicker was not seen, only the redraws measured; whether it is gone is for the user to see.
+- The window was not used by hand after the cure: hovering, clicking and dragging were not tried.
+- crapper and mutator were not run: `main` has no branch, and nothing in it for a mutant to change.
+
+### 14:49:48: requirements drafted for too many requests, a player bar and the winner
+
+#### What changed
+
+- **Draft.** `documentation/draft_REQUIREMENTS.md` holds Requirements 148 to 158: fetching stops on HTTP status 429
+  and says why (148 to 150); a player bar below the menu bar shows the selected player's name, profile ID and Steam
+  ID, and a fetch by profile ID makes that profile ID's player the selected player (151 to 155); the detail pane
+  shows "Winner", the names of the recorded winner's players, or "N/A" (156 to 158).
+- **How the request was read.** "Top bar" was read as a bar of its own below the menu bar, the player bar. "For a
+  chosen id (and when fetched)" was read as: the selected player, and after a fetch, the player of the profile ID
+  fetched. "Match info" was read as the detail pane. Each reading is a question below.
+- **Tests.** 116, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `TERMINOLOGY.md`: "player bar". `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built.
+
+#### Questions
+
+1. **Where the player bar is.** A bar of its own below the menu bar, or the player's details in the menu bar
+   itself, to the right of "File" and "Options"? Proposal: a bar of its own, which leaves the menu bar as it is.
+2. **Which player.** Today the selected player is the one clicked in the detail pane, and is forgotten when another
+   recording is selected. Proposal: the player bar keeps the selected player across recordings; clicking a player
+   in the detail pane, or fetching by profile ID, changes it.
+3. **The name of a fetched player.** It can be taken from the newest recording fetched that holds the profile ID,
+   or from aoe2companion's profile, which may differ when the player renamed. Proposal: aoe2companion's name, which
+   is the current one.
+4. **The player bar with no selected player.** Proposal: the bar stays, and reads "No player selected".
+5. **Recordings fetched before a 429.** Proposal: they are held as the replace or add setting chooses
+   (Requirement 150), and the message also names the matches not fetched.
+6. **Other answers that stop fetching.** HTTP status 429 means too many requests. Should a 503 (server busy) stop
+   fetching the same way? Proposal: only 429, as asked; a 503 stays a per-match error.
+7. **Team games.** For a game with teams, "Winner" lists every player of the winning team, separated by commas
+   (Requirement 157). Proposal: so.
+8. **Where "Winner" stands.** Proposal: among the match details, after "Ranked".
+
+### 14:55:41: the questions on too many requests, the player card and the winner answered
+
+#### What changed
+
+- **Answers.** Of the questions of
+  [14:49:48](#144948-requirements-drafted-for-too-many-requests-a-player-bar-and-the-winner):
+  - the player's details stand in the window's centre, above the recording list and to the right of the averages
+    panel, not in a bar below the menu bar; it is called the player card (1);
+  - the selected player stays selected across recordings, and a fetch by profile ID selects that profile ID's
+    player (2);
+  - a fetched player's name is taken from ageofempires.com (3). It is `user.userName` of `GetFullStats`, the address
+    the win streak already reads, as was found by asking it for profile ID 8908806;
+  - with no selected player, the card reads "No player selected" (4);
+  - recordings fetched before a 429 are held, and the message names the matches not fetched (5);
+  - only HTTP status 429 stops fetching (6);
+  - when the recorded winner is a team of more than one player, "Winner" shows "Team n", not the players' names (7);
+  - "Winner" stands after "Ranked" (8).
+- **Draft.** `documentation/draft_REQUIREMENTS.md` now holds Requirements 148 to 164: too many requests (148 to
+  151), the player card (152 to 160) and the winner (161 to 164). Requirement 160 was added: "N/A" for the name when
+  ageofempires.com shows none, as it shows statistics only for a profile ID with ranked 1v1 games.
+- **Replaced.** The player bar of
+  [14:49:48](#144948-requirements-drafted-for-too-many-requests-a-player-bar-and-the-winner), by the player card.
+- **Tests.** 116, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `TERMINOLOGY.md`: "player bar" became "player card". `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built.
+
+### 15:07:25: too many requests, the player card and the winner built
+
+#### What changed
+
+- **Why.** Requirements 148 to 164 were added to `REQUIREMENTS.md`, and nothing of them was built.
+- **Too many requests.** `Failure::TooMany`, "the server received too many requests (HTTP 429)", comes from
+  `status_failure` in `src/fetch/http.rs`, which also maps 404 to `Failure::NotFound`. `download` gives it up at
+  once, and `fetch_all` in `src/fetch/fetching.rs` then stops: the recordings fetched before it are returned, with a
+  warning that names the matches not fetched. A 429 for the match list or the win streak is shown as its error.
+- **Selected player.** `Selected`, a name and a profile ID, in `src/lib.rs`, replaces the player number the window
+  kept. It is kept in `Collection` with the selected recording (`select`, `pick`), so that it stays when another
+  recording is selected. `Collection::take` sets it from a fetch's `Batch`, whose new `selected` holds the profile
+  ID and the name ageofempires.com shows, `user.userName` of `GetFullStats`, read by `player_name` in
+  `src/fetch/streak.rs`. An AI player has no profile ID in `Selected`.
+- **Player card.** `player_card` in `src/lib.rs` gives the card's rows, or "No player selected". `src/gui/window.rs`
+  draws it beside the averages panel, above the recording list; the averages panel's line below it moved below both.
+  The detail pane's "Selected player" uses the same rows. `SteamIds::of` now takes a profile ID.
+- **Winner.** `Recording::match_rows` in `src/lib.rs` now builds the detail pane's match details, which
+  `src/gui/detail.rs` built before, with "Winner" after "Ranked": the player's name for a team of one, "Team n"
+  for a larger team, from `team_name`, which the player table uses too, and "N/A" without a recorded winner.
+- **Tidied.** A line break written into `receive` in `src/gui/window.rs` at 13:29:45 became `"\n"`.
+- **Tests.** 130, up from 116. Tests 55 to 57 now check the player card's rows (Req. 125 to 127, 153 to 155). New:
+  Tests 59 to 63, the card with no player and the winner, in `tests/players_and_chat.rs`; Test 95, the selected
+  player kept, in `tests/recordings.rs`; Tests 114 to 121, too many requests and the fetched player, in
+  `tests/fetch/fetch_by_profile.rs`. The made-up server, `tests/fetch/server.rs`, can now answer 429 for a match
+  and give a name. Every test after Test 58 was renumbered.
+- **Checked.** All 14 new tests failed first against stubs, each for the reason expected, then passed. All 130
+  tests passed, and clippy. crapper: the new library functions are under CRAP 10; the window's functions are not
+  tested, as before. dryer: no duplicates. mutator on `src/lib.rs`, `fetching.rs`, `streak.rs` and `http.rs`: 34
+  killed, none survived, 2 not covered, in `Selected::is`. `bash .github/scripts/check-rules.sh` passed.
+- **Documents.** `TESTS.md`: Tests 55 to 57, the new tests, and the numbers of the rest. `MAINTAINER.md`: the table
+  of files and "How recordings are fetched". `TERMINOLOGY.md`: "Winner". `DECISIONS.md`.
+
+#### Not done
+
+- The window was not looked at: a screenshot taken of it caught another window in front of it. Where the player
+  card stands, and how it looks, are for the user to check.
+- `Selected::is`, which finds the selected player in the shown recording to mark it in the player table, has no
+  test: no requirement covers the mark, and a test for it would be written for its own sake (Rule 25).
+- No real server was made to answer 429; only the made-up one did.
+
+### 15:22:31: requirements drafted for reporting a player
+
+#### What changed
+
+- **Draft.** `documentation/draft_REQUIREMENTS.md` holds Requirements 165 to 183, "Report player": a choice of "Elo
+  deflation" (matches under 00:10:00) or "Disconnect abuse" (matches with no recorded winner), a folder named after
+  the player in `reports` beside the program, holding `report.txt` and `replay_files.zip`, then that folder and
+  the support form of ageofempires.com opened.
+- **How the request was read.** The player reported was read as the selected player, and the matches as the
+  recordings held in which that player played. "Disconnect" was read as Drop/Disconnect being true. Each reading is a
+  question below.
+- **Tests.** 130, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `TERMINOLOGY.md`: "report". `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built.
+
+#### Questions
+
+1. **Where "Report player" is.** Proposal: a button on the player card, reporting the selected player; a File menu
+   item would need a way to choose the player.
+2. **Which matches.** Proposal: only the recordings held in which the selected player played, found by profile ID.
+3. **Ranked only.** Elo is changed only by ranked games. Should "Elo deflation" take only ranked matches? Proposal:
+   yes.
+4. **Who lost.** Elo deflation is losing on purpose. Should it take only the short matches the player lost, or every
+   short match? Proposal: every one, as asked, since a match with no recorded winner has no loser either.
+5. **Disconnect.** Proposal: a match with Drop/Disconnect true, that is, with no recorded winner.
+6. **The text file.** Proposal: `report.txt`, with "Subject: " and the choice on the first line, then a blank line,
+   then one line per match, the oldest first. Should the body also name the player and the profile ID, which the
+   support form asks for? Proposal: yes, on a line before the matches.
+7. **The folder's name.** A name may hold characters Windows forbids, such as `?` or `:`, and two players may share
+   a name. Proposal: forbidden characters become "_", and the folder's name is the name followed by the profile ID,
+   such as `Hera 8908806`. With no name, the profile ID alone.
+8. **A report made twice.** Proposal: the files of the earlier report are replaced (Requirement 181).
+9. **No match to report.** Proposal: a message, and no folder or browser opened (Requirement 172).
+
+### 15:28:03: the questions on reporting a player answered
+
+#### What changed
+
+- **Answers.** Of the questions of [15:22:31](#152231-requirements-drafted-for-reporting-a-player):
+  - "Report player" is a button to the right of the player card (1);
+  - a report takes the recordings held that meet its criteria and in which the reported player played (2);
+  - "Elo deflation" takes ranked matches only (3), and only matches the reported player lost (4);
+  - "Disconnect abuse" takes the matches with no recorded winner (5);
+  - before the matches, `report.txt` says which player is reported, with the name, profile ID and Steam ID (6);
+  - the folder is named after the name and the profile ID, forbidden characters replaced by "_" (7);
+  - a report made again replaces the files of the earlier one (8);
+  - with no match to report, the message "no violating matches found" is shown and no report is made (9).
+- **Draft.** `documentation/draft_REQUIREMENTS.md` now holds Requirements 165 to 188. "Game id" in answer 6 was read
+  as the profile ID. As a selected AI player has no profile ID, "Report player" is disabled for it too (166).
+- **Tests.** 130, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built.
+
+### 15:28:51: filling in the support form looked into
+
+#### What changed
+
+- **Why.** It was asked whether the support form that a report opens could have its fields filled in for the user.
+- **Found.** The form, ticket form 360001706471 on support.ageofempires.com, appears to be a Zendesk help centre,
+  which as a rule fills fields from its address: `tf_subject`, `tf_description`, and `tf_` with a field's
+  number for the form's own fields. Whether this form allows it is not known: its page answered a script with a
+  Cloudflare check, and its field list could not be read. A file cannot be attached through the address, so
+  `replay_files.zip` would still be added by hand.
+- **Tests.** 130, unchanged; no code was changed.
+- **Documents.** None but the log.
+
+#### Questions
+
+1. **Filling in the form.** Does the form fill in from its address? It can be tried in a browser by opening the
+   form's address with `&tf_subject=Test&tf_description=Test` added. If it does, proposal: a requirement that the
+   report opens the form with the subject and the body of `report.txt` filled in. The numbers of other fields,
+   such as the player's profile ID, show in the browser's "Inspect" of each field, as
+   `request[custom_fields][number]`.
+
+### 15:32:17: the support form is not filled in
+
+#### What changed
+
+- **Answers.** Of the questions of [15:28:51](#152851-filling-in-the-support-form-looked-into): the support
+  form cannot be filled in from its address, so a report opens it empty, as Requirement 188 of the draft says (1).
+- **Tests.** 130, unchanged; no code was changed.
+- **Documents.** `DECISIONS.md`.
+
+### 15:43:13: reporting a player built
+
+#### What changed
+
+- **Why.** Requirements 165 to 188, "Report player", were added to `REQUIREMENTS.md`, and nothing of them was built.
+- **Report.** The new folder `src/report/`, declared inline in `src/lib.rs`, as `src/` already held 7 files.
+  `violations.rs`: `Violation`, "Elo deflation" or "Disconnect abuse", and `make_report`, which picks the recordings
+  held in which the selected player played and that break the choice, sorts them oldest first, and writes the
+  text of `report.txt` and the folder's name; with none it gives `NoViolations`, "no violating matches found".
+  `writing.rs`: `Report::write`, which makes the folder, writes `report.txt`, and `replay_files.zip`, its recordings
+  stored without compression. A Steam ID still being looked up is written as "N/A".
+- **Held.** `Held` now keeps the recording's `path`, from which the zip reads it.
+- **Window.** "Report player" stands to the right of the player card, enabled only for a selected player with a
+  profile ID. The new `src/gui/dialogs/report.rs` shows the choice and "Make report", enabled once the Steam ID is no
+  longer being looked up; then it writes the report in `reports` beside the program (`reports` in
+  `src/gui/loader.rs`) and has `explorer` open the folder and the support form's address.
+- **Tests.** 147, up from 130. New: Tests 129 to 145, in the new `tests/report/report_player.rs`, a `[[test]]`
+  named `report`. Tests 130 and 131, of the rules, are now 146 and 147. Test 134 covers Requirements 174 and 175
+  together: with no match included, `make_report` gives the message and no report to write.
+- **Checked.** All 17 new tests failed first against stubs, then passed. All 147 tests passed, the 3 on real
+  recordings included, and clippy. `replay_files.zip` was read by Python's `zipfile`, which found no error. crapper:
+  the report's functions are under CRAP 10; `make` in `report.rs`, at first 30, was made one chain of results.
+  mutator on `src/report/`: 22 killed, none survived. `bash .github/scripts/check-rules.sh` passed.
+- **Documents.** `TESTS.md`: the new tests, and the numbers of Tests 146 and 147. `MAINTAINER.md`: the table of
+  files, the diagram, and "How a report is made". `TERMINOLOGY.md`: "Elo deflation" and "Disconnect abuse".
+  `DECISIONS.md`.
+
+#### Not done
+
+- The window was not tried by hand: the button, the choice, and the opening of the folder and of the support form
+  were not seen to work.
+- dryer found `Stage::label` in `src/load.rs` and `Violation::name` like each other (0.89). They were left: each
+  names its own enum's variants, and joining them would tie loading to reporting.
+- While the program was open, its file could not be rebuilt, so a build was made in `target/alt`. That folder,
+  2.9 GB, is not needed; `cargo clean` or deleting it by hand removes it.
+
+### 15:56:28: requirements drafted for the text of a report
+
+#### What changed
+
+- **Why.** An example of how `report.txt` should read was written by hand into
+  `target/debug/reports/🥲🥲🥲🥲🥲🥲😶 8908806/report.txt`: a paragraph on the win streak, one before the matches,
+  and for each match its match ID, date, time and file name, filled in for the first match only.
+- **Draft.** `documentation/draft_REQUIREMENTS.md` holds Requirements 189 to 199, which would replace Requirements
+  181 and 183. The example's "n" was read as two numbers: the ranked games in the streak's span (n, as in "8/n"), and
+  the matches listed (m). The report the example was written from listed 68 matches with no recorded winner.
+- **Tests.** 147, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built.
+
+#### Questions
+
+1. **Two numbers.** In "spans n ranked games ... 8/n", n is taken to be the ranked 1v1 Random Map matches in the
+   streak's span, 96 for profile ID 8908806, counted from aoe2companion's match list, as "Current win streak"
+   does, not from the recordings held, of which only 64 could be fetched. In "The following n matches", it is taken
+   to be the matches listed, 68 in the example. Proposal: so, as m and n.
+2. **Only within the streak.** "Disconnects within the span of the win streak" suggests that a disconnect abuse
+   report takes only matches inside the current win streak (Requirement 194). Proposal: yes.
+3. **No current win streak.** Proposal: "Make report" for "Disconnect abuse" says that the profile ID is not on a
+   win streak, and makes no report (Requirement 195).
+4. **"100%".** The example has a "win rate" of 100% in quotes, then w/n. Proposal: "100%" is fixed text, the win
+   rate the streak claims, as written.
+5. **"Date" without a colon.** The example has "Date 2026-10-31" but "Time:" and "Replay:". Proposal: "Date:", to
+   match the others. Requirement 196 keeps the example as written until answered.
+6. **The match ID of a local recording.** A fetched recording's name holds its match ID, such as
+   `AgeIIDE_Replay_517632583.aoe2record`; the game's own names, such as `MP Replay v101.103... @2026.10.02 ...`, do
+   not. Whether a recording holds its match ID inside is not known. Proposal: "N/A" for those (Requirement 198).
+7. **Elo deflation's text.** The example is for disconnect abuse. Proposal: "Elo deflation" keeps its body as it is,
+   with the match lines of Requirement 196, until its own text is given.
+8. **Asking ageofempires.com.** A disconnect abuse report then needs the network, to read the win streak and count
+   the matches. Proposal: while it reads them, the progress shows as for a fetch, and a failure says why.
+
+### 16:02:48: the questions on the text of a report answered
+
+#### What changed
+
+- **Answers.** Of the questions of [15:56:28](#155628-requirements-drafted-for-the-text-of-a-report):
+  - n is the number of matches whose recordings the report includes, and the text says "at least n" (1);
+  - with a current win streak, a disconnect abuse report takes only the matches within it (2);
+  - without one, the report is made all the same, with no word of a win streak (3);
+  - the "win rate" reads 100% whatever the numbers, as the streak claims it (4);
+  - "Date:" takes a colon like the other fields (5);
+  - no field of a report is "N/A"; a field not known is left out (6);
+  - "Elo deflation" is left as it is, its lines included (7);
+  - a report asks no server for the win streak: it uses what "Current win streak" read, kept from then (8).
+- **Draft.** `documentation/draft_REQUIREMENTS.md` now holds Requirements 189 to 203. Answer 1 was read as one
+  number for both places the example had n: the matches included, the disconnects whose recordings are in
+  `replay_files.zip`. Answer 6 was read as applying to both choices, so the Steam ID and the name are left out of
+  "Reporting player" when not known (189, 190). The win streak is kept while the application runs (198), which is a
+  question below.
+- **Replaced.** Requirement 183's line for "Disconnect abuse", by Requirement 200; and the "N/A" of a Steam ID not
+  yet known, of [15:43:13](#154313-reporting-a-player-built).
+- **Tests.** 147, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built.
+
+#### Questions
+
+1. **Keeping the win streak.** Read by "Current win streak", it is kept until the application closes. After a
+   restart, recordings opened from "Previous downloads" have no win streak known, and the report says nothing of
+   one. Keeping it between runs would let it go stale: "They currently have" would then be untrue. Proposal: kept
+   while the application runs only (Requirement 198).
+2. **The log over 1000 lines.** With this section, `DEVLOG1.md` has over 1000 lines, all of them the day
+   2026-12-06, so Rule 18 (at most 1000 lines a part) and Rule 22 (a day never split) cannot both be kept; moving the
+   whole day into `DEVLOG2.md` would leave it as long. The day was left whole in `DEVLOG1.md`, and
+   `check-rules.sh` fails on it meanwhile. Proposal: Rule 22 lets a day that alone passes 1000 lines go on in the
+   next part, split between two sections, the next part starting with the day's date again.

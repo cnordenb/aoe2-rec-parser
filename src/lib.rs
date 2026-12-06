@@ -1,26 +1,39 @@
 mod averages;
 mod export;
 mod fetch {
+    pub mod count;
     pub mod fetching;
     pub mod http;
     pub mod sources;
+    pub mod steam;
+    pub mod streak;
     pub mod zip;
 }
 mod format;
 mod load;
 mod names;
+mod report {
+    pub mod violations;
+    pub mod writing;
+}
 mod parse;
 
 use std::fmt;
 
 pub use averages::{Averages, Chosen, averages, pickable};
 pub use export::{players_csv, recordings_csv};
-pub use fetch::fetching::{Failure, FetchError, Loaded, fetch};
-pub use fetch::http::getter;
+pub use fetch::count::FetchCount;
+pub use fetch::fetching::{Ask, Batch, Failure, FetchError, Loaded, Request, fetch};
+pub use fetch::http::{getter, status_failure};
+pub use fetch::steam::{SteamId, steam_id};
+pub use fetch::streak::fetch_streak;
 pub use format::{GameLength, PlayedAt, shown};
-pub use load::{Collection, Column, Held, LoadError, MAX_HELD, Mode, Progress, Stage, load, load_held};
+pub use load::{
+    Collection, Column, Held, LoadError, MAX_HELD, Mode, Progress, Stage, load, load_held, savegame_folder,
+};
 pub use names::Colour;
 pub use parse::parse;
+pub use report::violations::{NoViolations, Report, Violation, make_report};
 
 pub const TITLE: &str = "AoE2 Rec Parser";
 const NO_TEAM: i8 = 1;
@@ -132,6 +145,35 @@ impl fmt::Display for ChatMessage {
     }
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Selected {
+    pub name: Option<String>,
+    pub profile_id: Option<u32>,
+}
+
+impl From<&Player> for Selected {
+    fn from(player: &Player) -> Self {
+        Self { name: Some(player.name.clone()), profile_id: player.profile_id.filter(|_| !player.ai) }
+    }
+}
+
+impl Selected {
+    pub fn is(&self, player: &Player) -> bool {
+        let other = Self::from(player);
+        if self.profile_id.is_some() { self.profile_id == other.profile_id } else { *self == other }
+    }
+}
+
+pub fn player_card(player: Option<&Selected>, steam: &SteamId) -> Vec<(&'static str, String)> {
+    let Some(player) = player else { return vec![("Player", String::from("No player selected"))] };
+    let (name, profile) = (shown(player.name.as_ref()), shown(player.profile_id));
+    vec![("Name", name), ("Profile ID", profile), ("Steam ID", steam.to_string())]
+}
+
+pub fn team_name(index: usize) -> String {
+    format!("Team {}", index + 1)
+}
+
 impl Player {
     fn team_key(&self) -> i32 {
         if self.team <= NO_TEAM { 1000 + i32::from(self.number) } else { i32::from(self.team) }
@@ -174,6 +216,26 @@ impl Recording {
 
     pub fn team_format(&self) -> String {
         self.teams().iter().map(|team| team.len().to_string()).collect::<Vec<_>>().join("v")
+    }
+
+    pub fn match_rows(&self) -> Vec<(&'static str, String)> {
+        let mut rows = vec![
+            ("Date played", self.played_at.to_string()),
+            ("Length", self.length.to_string()),
+            ("Map", shown(self.settings.map)),
+            ("Game type", shown(self.settings.game_type)),
+            ("Team format", self.team_format()),
+            ("Ranked", String::from(self.ranked_text())),
+            ("Winner", shown(self.winner())),
+        ];
+        rows.extend(self.settings_shown());
+        rows
+    }
+
+    fn winner(&self) -> Option<String> {
+        let teams = self.teams();
+        let index = teams.iter().position(|team| team.iter().any(|player| player.outcome == Some(Outcome::Won)))?;
+        Some(if let [only] = teams[index][..] { only.name.clone() } else { team_name(index) })
     }
 
     pub fn has_winner(&self) -> bool {

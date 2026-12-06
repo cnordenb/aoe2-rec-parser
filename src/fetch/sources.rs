@@ -1,10 +1,14 @@
 use serde::Deserialize;
 
-use crate::MAX_HELD;
+use super::count::FetchCount;
+use super::fetching::Request;
+use crate::format::unix_seconds;
 
 const LEADERBOARD: &str = "rm_1v1";
-const LIST: &str = "https://data.aoe2companion.com/api/matches";
-const RECORDING: &str = "https://api.ageofempires.com/api/GameStats/AgeII/GetMatchReplay/";
+const COMPANION: &str = "https://data.aoe2companion.com/api";
+const GAME_STATS: &str = "https://api.ageofempires.com/api/GameStats/AgeII";
+const RANKED_1V1: u32 = 3;
+const PAGE: u32 = 100;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Match {
@@ -22,7 +26,14 @@ struct Page {
 struct Listed {
     match_id: u64,
     leaderboard_id: Option<String>,
+    started: Option<String>,
     teams: Vec<Team>,
+}
+
+pub struct Played {
+    pub game: Match,
+    pub started: Option<i64>,
+    pub lost: bool,
 }
 
 #[derive(Deserialize)]
@@ -34,9 +45,23 @@ struct Team {
 #[serde(rename_all = "camelCase")]
 struct Entry {
     profile_id: Option<u32>,
+    won: Option<bool>,
+}
+
+fn iso_seconds(text: &str) -> Option<i64> {
+    let numbers: Vec<i64> = text.split(|c: char| !c.is_ascii_digit()).filter_map(|n| n.parse().ok()).collect();
+    let [year, month, day, hour, minute, second, ..] = numbers[..] else { return None };
+    Some(unix_seconds(year, month, day, [hour, minute, second]))
 }
 
 impl Listed {
+    fn into_played(self, profile: u32) -> Played {
+        let entries = self.teams.iter().flat_map(|team| &team.players);
+        let lost = entries.filter(|entry| entry.profile_id == Some(profile)).any(|entry| entry.won == Some(false));
+        let started = self.started.as_deref().and_then(iso_seconds);
+        Played { game: self.into_match(profile), started, lost }
+    }
+
     fn into_match(self, profile: u32) -> Match {
         let entries = self.teams.into_iter().flat_map(|team| team.players);
         let others = entries.filter_map(|entry| entry.profile_id).filter(|&id| id != profile);
@@ -44,16 +69,39 @@ impl Listed {
     }
 }
 
-pub fn list_url(profile: u32) -> String {
-    format!("{LIST}?profile_ids={profile}&leaderboard_ids={LEADERBOARD}&page=1&per_page={MAX_HELD}")
+pub fn list_url(profile: u32, count: FetchCount) -> String {
+    let count = count.get();
+    format!("{COMPANION}/matches?profile_ids={profile}&leaderboard_ids={LEADERBOARD}&page=1&per_page={count}")
+}
+
+pub fn profile_url(profile: u32) -> String {
+    format!("{COMPANION}/profiles/{profile}")
 }
 
 pub fn recording_url(id: u64, profile: u32) -> String {
-    format!("{RECORDING}?gameId={id}&profileId={profile}&matchId={id}")
+    format!("{GAME_STATS}/GetMatchReplay/?gameId={id}&profileId={profile}&matchId={id}")
 }
 
-pub fn matches(json: &[u8], profile: u32) -> Result<Vec<Match>, String> {
+pub fn matches(json: &[u8], profile: u32, count: FetchCount) -> Result<Vec<Match>, String> {
     let page: Page = serde_json::from_slice(json).map_err(|error| error.to_string())?;
     let ranked = page.matches.into_iter().filter(|listed| listed.leaderboard_id.as_deref() == Some(LEADERBOARD));
-    Ok(ranked.take(MAX_HELD).map(|listed| listed.into_match(profile)).collect())
+    Ok(ranked.take(count.get() as usize).map(|listed| listed.into_match(profile)).collect())
+}
+
+pub fn streak_list_url(profile: u32, page: u32) -> String {
+    format!("{COMPANION}/matches?profile_ids={profile}&leaderboard_ids={LEADERBOARD}&page={page}&per_page={PAGE}")
+}
+
+pub fn stats_request(profile: u32, what: &str) -> Request {
+    let body = serde_json::json!({
+        "profileId": profile, "matchType": RANKED_1V1, "game": "age", "sortColumn": "dateTime",
+        "sortDirection": "DESC", "page": 1, "recordCount": PAGE,
+    });
+    Request::post(format!("{GAME_STATS}/{what}"), body.to_string())
+}
+
+pub fn page_of(json: &[u8], profile: u32) -> Result<Vec<Played>, String> {
+    let page: Page = serde_json::from_slice(json).map_err(|error| error.to_string())?;
+    let ranked = page.matches.into_iter().filter(|listed| listed.leaderboard_id.as_deref() == Some(LEADERBOARD));
+    Ok(ranked.map(|listed| listed.into_played(profile)).collect())
 }

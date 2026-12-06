@@ -29,6 +29,16 @@ fn civil_date(days: i64) -> (i64, i64, i64) {
     (year, month, day)
 }
 
+pub(crate) fn unix_seconds(year: i64, month: i64, day: i64, clock: [i64; 3]) -> i64 {
+    let year = year - i64::from(month <= 2);
+    let era = year.div_euclid(400);
+    let year_of_era = year.rem_euclid(400);
+    let day_of_year = (153 * (month + if month > 2 { -3 } else { 9 }) + 2) / 5 + day - 1;
+    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+    let days = era * 146_097 + day_of_era - 719_468;
+    days * i64::from(SECONDS_PER_DAY) + clock[0] * 3600 + clock[1] * 60 + clock[2]
+}
+
 impl fmt::Display for PlayedAt {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let (year, month, day) = civil_date(i64::from(self.0 / SECONDS_PER_DAY));

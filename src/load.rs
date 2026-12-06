@@ -1,12 +1,13 @@
 use std::cmp::Ordering;
 use std::fmt;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
 
 use crate::{Recording, parse};
 
-pub const MAX_HELD: usize = 50;
+pub const MAX_HELD: usize = 500;
 
 #[derive(Debug)]
 pub struct LoadError {
@@ -37,13 +38,15 @@ pub fn load(path: &Path) -> Result<Recording, LoadError> {
 }
 
 pub fn load_held(path: &Path) -> Result<Held, LoadError> {
-    load(path).map(|recording| Held { file: file_name(path), recording })
+    load(path).map(|recording| Held { file: file_name(path), path: path.to_path_buf(), recording, ticked: false })
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Held {
     pub file: String,
+    pub path: PathBuf,
     pub recording: Recording,
+    pub ticked: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -142,6 +145,8 @@ pub struct Collection {
     pub errors: Vec<LoadError>,
     pub skipped: Vec<String>,
     sorted: Option<(Column, bool)>,
+    pub selected: Option<usize>,
+    pub player: Option<crate::Selected>,
 }
 
 impl Collection {
@@ -151,13 +156,17 @@ impl Collection {
     }
 
     pub fn accept(&mut self, loaded: Vec<Result<Held, LoadError>>, mode: Mode) {
+        self.accept_up_to(loaded, mode, MAX_HELD);
+    }
+
+    fn accept_up_to(&mut self, loaded: Vec<Result<Held, LoadError>>, mode: Mode, limit: usize) {
         self.errors.clear();
         self.skipped.clear();
         let mut kept = if mode == Mode::Add { self.recordings.clone() } else { Vec::new() };
         let before = kept.len();
         for result in loaded {
             match result {
-                Ok(held) if kept.len() < MAX_HELD => kept.push(held),
+                Ok(held) if kept.len() < limit => kept.push(held),
                 Ok(held) => self.skipped.push(held.file),
                 Err(error) => self.errors.push(error),
             }
@@ -168,8 +177,45 @@ impl Collection {
         }
     }
 
+    pub fn footer(&self) -> String {
+        match self.recordings.len() {
+            1 => String::from("1 match"),
+            count => format!("{count} matches"),
+        }
+    }
+
+    pub fn toggle(&mut self, index: usize) {
+        if let Some(held) = self.recordings.get_mut(index) {
+            held.ticked = !held.ticked;
+        }
+    }
+
+    pub fn remove_ticked(&mut self) {
+        self.recordings.retain(|held| !held.ticked);
+    }
+
+    pub fn any_ticked(&self) -> bool {
+        self.recordings.iter().any(|held| held.ticked)
+    }
+
+    pub fn take(&mut self, batch: crate::Batch, mode: Mode) {
+        let limit = if batch.unlimited { usize::MAX } else { MAX_HELD };
+        self.accept_up_to(batch.loaded, mode, limit);
+        self.selected = None;
+        self.player = batch.selected.or(self.player.take());
+    }
+
+    pub fn select(&mut self, index: usize) {
+        self.selected = Some(index);
+    }
+
+    pub fn pick(&mut self, player: crate::Selected) {
+        self.player = Some(player);
+    }
+
     pub fn clear(&mut self) {
         self.recordings.clear();
+        self.selected = None;
     }
 
     pub fn remove(&mut self, index: usize) {
@@ -195,4 +241,15 @@ impl Collection {
             self.recordings.reverse();
         }
     }
+}
+
+fn newest(folder: &Path) -> Option<SystemTime> {
+    let entries = std::fs::read_dir(folder).ok()?.flatten();
+    entries.filter_map(|entry| entry.metadata().ok()?.modified().ok()).max()
+}
+
+pub fn savegame_folder(home: &Path) -> Option<PathBuf> {
+    let accounts = std::fs::read_dir(home.join("Games").join("Age of Empires 2 DE")).ok()?.flatten();
+    let folders = accounts.map(|account| account.path().join("savegame")).filter(|folder| folder.is_dir());
+    folders.max_by_key(|folder| newest(folder))
 }

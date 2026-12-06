@@ -1,16 +1,43 @@
 use std::fmt;
 use std::path::Path;
 
+use super::count::FetchCount;
 use super::sources::{Match, list_url, matches, recording_url};
+use super::streak::player_name;
 use super::zip::unzip;
-use crate::{Held, LoadError, Progress, Stage, load_held};
+use crate::{Held, LoadError, Progress, Selected, Stage, load_held};
 
 pub type Loaded = Vec<Result<Held, LoadError>>;
-type Get<'a> = &'a mut dyn FnMut(&str) -> Result<Vec<u8>, Failure>;
+pub type Ask<'a> = &'a mut dyn FnMut(&Request) -> Result<Vec<u8>, Failure>;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Request {
+    pub url: String,
+    pub body: Option<String>,
+}
+
+impl Request {
+    pub fn get(url: String) -> Self {
+        Self { url, body: None }
+    }
+
+    pub fn post(url: String, body: String) -> Self {
+        Self { url, body: Some(body) }
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct Batch {
+    pub loaded: Loaded,
+    pub warnings: Vec<String>,
+    pub unlimited: bool,
+    pub selected: Option<crate::Selected>,
+}
 
 #[derive(Debug)]
 pub enum Failure {
     NotFound,
+    TooMany,
     Other(String),
 }
 
@@ -18,6 +45,7 @@ impl fmt::Display for Failure {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             Self::NotFound => write!(f, "no player's recording of it could be fetched"),
+            Self::TooMany => write!(f, "the server received too many requests (HTTP 429)"),
             Self::Other(why) => write!(f, "{why}"),
         }
     }
@@ -27,6 +55,8 @@ impl fmt::Display for Failure {
 pub enum FetchError {
     List(String),
     Empty(u32),
+    NoStreak(u32),
+    Streak(String),
 }
 
 impl fmt::Display for FetchError {
@@ -34,25 +64,31 @@ impl fmt::Display for FetchError {
         match self {
             Self::List(why) => write!(f, "Could not read the match list: {why}"),
             Self::Empty(profile) => write!(f, "Profile ID {profile} has no ranked 1v1 Random Map matches."),
+            Self::NoStreak(profile) => write!(
+                f,
+                "Profile ID {profile} is currently not on a win streak, so fetching by win streak is unavailable."
+            ),
+            Self::Streak(why) => write!(f, "Could not read the current win streak: {why}"),
         }
     }
 }
 
-fn download(game: &Match, get: Get) -> Result<Vec<u8>, Failure> {
+fn download(game: &Match, ask: Ask) -> Result<Vec<u8>, Failure> {
     let mut failure = Failure::NotFound;
     for &profile in &game.profiles {
-        match get(&recording_url(game.id, profile)) {
+        match ask(&Request::get(recording_url(game.id, profile))) {
             Ok(zip) => return Ok(zip),
             Err(Failure::NotFound) => {}
+            Err(Failure::TooMany) => return Err(Failure::TooMany),
             Err(other) => failure = other,
         }
     }
     Err(failure)
 }
 
-fn fetch_match(game: &Match, folder: &Path, get: Get) -> Result<Held, LoadError> {
+fn keep(game: &Match, zip: Result<Vec<u8>, Failure>, folder: &Path) -> Result<Held, LoadError> {
     let failed = |why: String| LoadError::new(format!("match {}", game.id), why);
-    let zip = download(game, get).map_err(|failure| failed(failure.to_string()))?;
+    let zip = zip.map_err(|failure| failed(failure.to_string()))?;
     let (name, contents) = unzip(&zip).map_err(failed)?;
     let path = folder.join(name);
     std::fs::create_dir_all(folder)
@@ -61,18 +97,45 @@ fn fetch_match(game: &Match, folder: &Path, get: Get) -> Result<Held, LoadError>
     load_held(&path)
 }
 
-pub fn fetch(profile: u32, folder: &Path, get: Get, report: &mut dyn FnMut(Progress)) -> Result<Loaded, FetchError> {
-    let list = get(&list_url(profile)).map_err(|failure| FetchError::List(failure.to_string()))?;
-    let games = matches(&list, profile).map_err(FetchError::List)?;
+pub fn fetch(
+    profile: u32,
+    count: FetchCount,
+    folder: &Path,
+    ask: Ask,
+    report: &mut dyn FnMut(Progress),
+) -> Result<Batch, FetchError> {
+    let list = ask(&Request::get(list_url(profile, count))).map_err(|failure| FetchError::List(failure.to_string()))?;
+    let games = matches(&list, profile, count).map_err(FetchError::List)?;
     if games.is_empty() {
         return Err(FetchError::Empty(profile));
     }
+    let selected = Some(Selected { name: player_name(profile, ask), profile_id: Some(profile) });
+    let (loaded, warnings) = fetch_all(&games, folder, ask, report);
+    Ok(Batch { loaded, warnings, unlimited: false, selected })
+}
+
+fn stopped(rest: &[Match]) -> String {
+    let ids: Vec<String> = rest.iter().map(|game| game.id.to_string()).collect();
+    let ids = ids.join(", ");
+    format!("Fetching stopped, as {}. Not fetched: {ids}.", Failure::TooMany)
+}
+
+pub(super) fn fetch_all(
+    games: &[Match],
+    folder: &Path,
+    ask: Ask,
+    report: &mut dyn FnMut(Progress),
+) -> (Loaded, Vec<String>) {
     let total = games.len();
     report(Progress { stage: Stage::Fetching, done: 0, total });
-    let each = games.iter().enumerate().map(|(index, game)| {
-        let held = fetch_match(game, folder, get);
+    let mut loaded = Vec::new();
+    for (index, game) in games.iter().enumerate() {
+        let zip = download(game, ask);
+        if matches!(zip, Err(Failure::TooMany)) {
+            return (loaded, vec![stopped(&games[index..])]);
+        }
+        loaded.push(keep(game, zip, folder));
         report(Progress { stage: Stage::Fetching, done: index + 1, total });
-        held
-    });
-    Ok(each.collect())
+    }
+    (loaded, Vec::new())
 }

@@ -1,12 +1,15 @@
 use std::path::PathBuf;
 
-use aoe2_rec_parser::{Collection, Held, MAX_HELD, players_csv, recordings_csv};
+use aoe2_rec_parser::{Collection, Held, MAX_HELD, Selected, SteamId, player_card, players_csv, recordings_csv};
 use eframe::egui::{self, Context, Key, KeyboardShortcut, Modifiers, ThemePreference, Ui};
 
+use crate::dialogs::open::{self, OpenFrom};
 use crate::dialogs::options::{self, Options};
-use crate::dialogs::profile::{self, Profile};
+use crate::dialogs::profile::{self, Profile, Wanted};
+use crate::dialogs::report::{self, ReportWindow};
 use crate::list::{self, Choice};
 use crate::loader::{self, Loader};
+use crate::steam_ids::SteamIds;
 use crate::{detail, panel};
 
 const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::O);
@@ -20,7 +23,9 @@ pub struct Window {
     profile: Profile,
     loader: Option<Loader>,
     waiting: Vec<PathBuf>,
-    selected: Option<usize>,
+    open_from: OpenFrom,
+    steam: SteamIds,
+    report: ReportWindow,
     picked: Vec<u32>,
     notice: Option<String>,
 }
@@ -37,9 +42,14 @@ fn dropped(ctx: &Context) -> Vec<PathBuf> {
     ctx.input(|input| input.raw.dropped_files.iter().map(|file| file.path().to_path_buf()).collect())
 }
 
-fn chosen() -> Vec<PathBuf> {
-    let dialog = rfd::FileDialog::new().add_filter("Recorded game", &["aoe2record"]);
-    dialog.pick_files().unwrap_or_default()
+fn card(ui: &mut Ui, player: Option<&Selected>, steam: &mut SteamIds) -> bool {
+    let profile = player.and_then(|player| player.profile_id);
+    let steam = steam.of(profile, ui.ctx());
+    ui.group(|ui| {
+        ui.heading("Player");
+        detail::pairs(ui, "player card", &player_card(player, &steam));
+    });
+    ui.add_enabled(profile.is_some(), egui::Button::new("Report player")).clicked()
 }
 
 fn export(name: &str, text: String) -> Option<String> {
@@ -56,8 +66,8 @@ impl Window {
         }
     }
 
-    fn fetch(&mut self, ctx: &Context, id: u32) {
-        let (job, progress) = profile::fetching(id);
+    fn fetch(&mut self, ctx: &Context, wanted: Wanted) {
+        let (job, progress) = profile::fetching(wanted);
         self.loader = Some(loader::start(job, progress, self.options.mode, ctx.clone()));
     }
 
@@ -67,16 +77,23 @@ impl Window {
         let mode = loader.mode;
         self.loader = None;
         match done {
-            Ok(loaded) => self.held.accept(loaded, mode),
+            Ok(batch) => {
+                self.notice = (!batch.warnings.is_empty()).then(|| {
+                    batch.warnings.join(
+                        "
+",
+                    )
+                });
+                self.held.take(batch, mode);
+            }
             Err(why) => self.notice = Some(why),
         }
-        self.selected = None;
         self.open(ctx, Vec::new());
     }
 
     fn file_menu(&mut self, ui: &mut Ui) {
         if ui.button("Open").clicked() {
-            self.open(&ui.ctx().clone(), chosen());
+            self.open_from.open = true;
         }
         if ui.button("Fetch by profile ID").clicked() {
             self.profile.open = true;
@@ -89,7 +106,6 @@ impl Window {
         }
         if ui.button("Clear").clicked() {
             self.held.clear();
-            self.selected = None;
         }
         if ui.button("Exit").clicked() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
@@ -126,20 +142,46 @@ impl Window {
         match choice {
             Choice::Sort(column) => self.held.sort(column),
             Choice::Remove(index) => self.held.remove(index),
-            Choice::Select(index) => {
-                self.selected = Some(index);
-                return;
-            }
+            Choice::RemoveTicked => self.held.remove_ticked(),
+            Choice::Toggle(index) => return self.held.toggle(index),
+            Choice::Select(index) => return self.held.select(index),
         }
-        self.selected = None;
+        self.held.selected = None;
+    }
+
+    fn report_player(&mut self, ctx: &Context) {
+        let Some(player) = self.held.player.clone() else { return };
+        let steam = self.steam.of(player.profile_id, ctx);
+        if let Some(violation) = report::show(ctx, &mut self.report, steam != SteamId::Looking) {
+            self.notice = report::make(&self.held.recordings, &player, &steam, violation);
+        }
+    }
+
+    fn detail_pane(&mut self, ui: &mut Ui, ctx: &Context) {
+        let Some(held) = self.held.selected.and_then(|index| self.held.recordings.get(index)) else { return };
+        let chosen = self.held.player.as_ref();
+        let player = held.recording.players.iter().find(|player| chosen.is_some_and(|chosen| chosen.is(player)));
+        let picked = player.map(|player| (player, self.steam.of(Selected::from(player).profile_id, ctx)));
+        let mut clicked = None;
+        egui::Panel::right("detail pane").resizable(true).default_size(560.0).show(ui, |ui| {
+            clicked = detail::show(ui, &held.recording, picked);
+        });
+        let clicked = clicked.and_then(|number| held.recording.players.iter().find(|player| player.number == number));
+        if let Some(player) = clicked.map(Selected::from) {
+            self.held.pick(player);
+        }
     }
 
     fn central(&mut self, ui: &mut Ui) {
         ui.label(HINT);
         self.messages(ui);
         let recordings: Vec<_> = self.held.recordings.iter().map(|held: &Held| &held.recording).collect();
-        panel::show(ui, &recordings, &mut self.picked);
-        if let Some(choice) = list::show(ui, &self.held, self.selected) {
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| panel::show(ui, &recordings, &mut self.picked));
+            self.report.open |= card(ui, self.held.player.as_ref(), &mut self.steam);
+        });
+        ui.separator();
+        if let Some(choice) = list::show(ui, &self.held, self.held.selected) {
             self.choose(choice);
         }
     }
@@ -150,22 +192,21 @@ impl eframe::App for Window {
         let ctx = ui.ctx().clone();
         self.open(&ctx, dropped(&ctx));
         if ctx.input_mut(|input| input.consume_shortcut(&OPEN)) {
-            self.open(&ctx, chosen());
+            self.open_from.open = true;
         }
         self.receive(&ctx);
         egui::Panel::top("menu").show(ui, |ui| self.menu(ui));
-        let selected = self.selected.and_then(|index| self.held.recordings.get(index));
-        if let Some(held) = selected {
-            egui::Panel::right("detail pane").resizable(true).default_size(560.0).show(ui, |ui| {
-                detail::show(ui, &held.recording);
-            });
-        }
+        egui::Panel::bottom("footer bar").show(ui, |ui| ui.label(self.held.footer()));
+        self.detail_pane(ui, &ctx);
         egui::CentralPanel::default().show(ui, |ui| self.central(ui));
         options::show(&ctx, &mut self.options_open, &mut self.options);
+        self.report_player(&ctx);
+        let chosen = open::show(&ctx, &mut self.open_from);
+        self.open(&ctx, chosen);
         let idle = self.loader.is_none();
-        if let Some(id) = profile::show(&ctx, &mut self.profile, idle) {
+        if let Some(wanted) = profile::show(&ctx, &mut self.profile, &mut self.options.fetch_count, idle) {
             self.notice = None;
-            self.fetch(&ctx, id);
+            self.fetch(&ctx, wanted);
         }
     }
 

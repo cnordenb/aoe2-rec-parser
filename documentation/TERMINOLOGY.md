@@ -23,10 +23,11 @@ resignation - a command by which a player gives up the game
 recorded winner - the one team none of whose players resigned, in a recording with at least one resignation
 postgame block - the operation that ends some recordings and holds the players' ratings
 taunt - a numbered chat message that the game turns into a fixed text, e.g. taunt 14, "Start the Game Already"
-held - of a recording: loaded by the application and not removed or cleared since; at most 50 at a time
+held - of a recording: loaded by the application and not removed or cleared since; at most 500, save a win streak
 recording list - the table at the window's left with one row for each recording held, sortable by each column
 detail pane - the part of the window at the right that shows the recording selected in the recording list
 averages panel - the part above the recording list that shows averages over every recording held
+footer bar - the strip along the bottom of the window that shows the number of rows of the recording list
 team format - the size of each team in a game joined by "v", AI players counted, e.g. "1v1", "2v1", "1v1v1"
 game type - the kind of game set in a recording, e.g. "RM" (Random Map), "DM" (Death Match), "EW" (Empire Wars)
 Drop/Disconnect - the recording list's column that is true for a recording that has no recorded winner
@@ -39,3 +40,17 @@ match - one game played online, known by its match ID, e.g. 525737328; each of i
 match list - the matches of a profile ID, newest first, as aoe2companion lists them, matches with no result included
 fetch - to download a match's recording from the game's servers and load it, as if it had been dropped on the window
 downloads - the folder beside the program file where each recording fetched is saved, e.g. AgeIIDE_Replay_7.aoe2record
+number of matches to fetch - how many of the latest matches of the match list "Fetch" fetches, 1 to 100, at first 50
+current win streak - the latest wins in a row of a profile ID in ranked 1v1, as many as ageofempires.com shows
+win streak fetch - "Current win streak": every match from the oldest to the newest win of the current win streak
+batch - the recordings of one load or fetch, with its warnings and whether the limit of 500 held applies to it
+Steam ID - the 17-digit number by which Steam knows a player, e.g. 76561198016676609; aoe2companion gives it
+selected player - the player last clicked in the detail pane; their name, profile ID and Steam ID are shown
+ticked - of a recording held: its checkbox in the recording list is ticked, so that "Remove selected" removes it
+savegame folder - where the game saves the user's own recordings: Games\Age of Empires 2 DE\<account>\savegame
+raw mouse motion - the mouse's own movement reports, apart from the cursor; the application asks Windows for none
+player card - the box above the recording list, right of the averages panel, showing the selected player
+Winner - the row of the detail pane naming the recorded winner: the name for a team of one, else "Team n"
+report - a folder in "reports" beside the program with report.txt and replay_files.zip, about the selected player
+Elo deflation - the choice of a report that takes ranked matches under 00:10:00 that the reported player lost
+Disconnect abuse - the choice of a report that takes matches with no recorded winner
