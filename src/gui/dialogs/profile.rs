@@ -18,8 +18,8 @@ pub enum Wanted {
 }
 
 impl Wanted {
-    fn total(self) -> usize {
-        if let Self::Latest(_, count) = self { count.get() as usize } else { 0 }
+    fn stage(self) -> Stage {
+        if let Self::Latest(..) = self { Stage::Listing } else { Stage::ReadingStreak }
     }
 
     fn attempt(self, folder: &Path, ask: Ask, report: &mut dyn FnMut(Progress)) -> Result<Batch, FetchError> {
@@ -89,5 +89,5 @@ pub fn fetching(wanted: Wanted) -> (Job, Progress) {
         let (mut ask, folder) = (getter(), downloads());
         Ok(wanted.run(&folder, &mut ask, report))
     });
-    (job, Progress { stage: Stage::Fetching, done: 0, total: wanted.total() })
+    (job, Progress { stage: wanted.stage(), done: 0, total: 0 })
 }

@@ -7,7 +7,7 @@ use super::fetching::Streak;
 use super::fetching::{Ask, Batch, FetchError, Request, fetch_all};
 use super::sources::{Match, Played, page_of, stats_request, streak_list_url};
 use crate::format::unix_seconds;
-use crate::{PlayedAt, Progress, Selected};
+use crate::{PlayedAt, Progress, Selected, Stage};
 
 const MOST_PAGES: u32 = 100;
 
@@ -106,6 +106,7 @@ pub fn fetch_streak(
     ask: Ask,
     report: &mut dyn FnMut(Progress),
 ) -> Result<Batch, FetchError> {
+    report(Progress { stage: Stage::ReadingStreak, done: 0, total: 0 });
     let full: Full = ask_for(ask, stats_request(profile, "GetFullStats"))?;
     let streak = full.streak();
     if streak == 0 {

@@ -48,12 +48,12 @@ library's `Collection`, so the library can be tested without a window.
 | `src/averages.rs` | `averages`, the numbers of the averages panel, and `pickable`, the players the user may pick. |
 | `src/export.rs` | The two CSV exports. |
 | `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
-| `src/report/` | Reporting a player: which matches are included, `violations.rs`, the body, `text.rs`, and the folder with `report.txt` and the zip files, `writing.rs`; see [How a report is made](#how-a-report-is-made). |
+| `src/report/` | Reporting a player: which matches are included, `violations.rs`, the body, `text.rs`, the folder with `report.txt` and the zip files, `writing.rs`, and the three steps of making it, `steps.rs`; see [How a report is made](#how-a-report-is-made). |
 | `src/gui/main.rs` | Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
 | `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the footer bar, and where each part is drawn. |
 | `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
 | `src/gui/list.rs`, `detail.rs`, `panel.rs` | The recording list, the detail pane and the averages panel. |
-| `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, and the "Report player" window, `report.rs`, which also opens the report's folder and the support form. |
+| `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, the "Report player" window, `report.rs`, which also opens the report's folder and the support form, and its progress window, `progress.rs`. |
 | `src/gui/steam_ids.rs` | Looks up the selected player's Steam ID on a thread of its own, and keeps each answer until the program closes. |
 
 ### Files and folders
@@ -163,6 +163,10 @@ name ageofempires.com shows: `user.userName` of `GetFullStats`, read by `player_
 fails is turned by `Batch::failed` into a batch with no recordings, the error as its warning and the profile ID's
 player, with no name, as `selected`; `Wanted::run` in `src/gui/dialogs/profile.rs` does that.
 
+So that a wait is never taken for a hang, a fetch first shows "Reading the match list..." or, for a win streak,
+"Reading the win streak...": `Stage::Listing` and `Stage::ReadingStreak` of `Progress` in `src/load.rs`, reported
+before the first request, then "Fetching n/m". The window shows a spinner beside the progress.
+
 When a server answers 429, too many requests, `status_failure` in `http.rs` turns it into `Failure::TooMany`, and
 `fetch_all` in `fetching.rs` stops: the recordings fetched before it are kept, and a warning names the matches not
 fetched. Any other answer that fails stays an error of its match, and the fetch goes on.
@@ -185,12 +189,24 @@ are `replay_files_1.zip`, `replay_files_2.zip` and so on. It first removes every
 Each recording is read from `Held::path`. `write` returns a `Written`, whose `warning` warns of more zip files than
 `MOST_ATTACHED`, 5, the most attachments the support form takes.
 
-Last, `src/gui/dialogs/report.rs` shows the subject and body in the report window, which opens centred in the
-application's window at `OPENED`, 1320 by 1040 points, or the application's window's size if smaller, and can be
-resized; in fields to edit, each with a
-"Copy" button, and the warning; an edit is lost when the window closes or the next report is made. It has Windows'
-`explorer` open the folder, and `rundll32 url.dll,FileProtocolHandler` the support form's address in the default
-browser; `explorer` given that address opens the Documents folder. To change the form, change `SUPPORT` there.
+`make_in_steps` in `src/report/steps.rs` is what "Make report" runs, in three `Step`s, reporting each when done:
+`Finding`, `choose` in `violations.rs`; `Aggregating`, `write_zips` in `writing.rs`; and `Generating`, the subject
+and body, and `report.txt`. `make_report` and `Report::write` do the same without steps, for the tests of the text.
+
+`src/gui/dialogs/progress.rs` runs `make_in_steps` on a thread of its own and shows its progress window, an egui
+`Modal` over the report window: each step's line, `Step::working`, with a spinner, turns into its name and a green
+checkmark when done. A step that fails gets a red cross and the error under the lines, and a "Close" button;
+otherwise the progress window closes `SHOWN_FOR`, 1 second, after the last checkmark.
+
+`src/gui/dialogs/report.rs` shows the report window as a window of its own, an egui viewport
+(`show_viewport_immediate`), so that Windows moves and resizes it and it can leave the application's window. It opens
+centred on the application's window at `OPENED`, 1320 by 1040 points, or the screen's size if smaller; its place is
+set once, in `opened`, and not again while it is open. While the Steam ID is looked up, "Make report" is greyed out
+with a spinner and "Looking up the Steam ID...". When the report is made, it shows the subject and body in fields to
+edit, each with a "Copy" button, and the warning; an edit is lost when the window closes or the next report is made.
+It has Windows' `explorer` open the folder, and `rundll32 url.dll,FileProtocolHandler` the support form's address in
+the default browser; `explorer` given that address opens the Documents folder. To change the form, change `SUPPORT`
+there.
 
 ### Tests
 

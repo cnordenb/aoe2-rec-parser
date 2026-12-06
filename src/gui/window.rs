@@ -6,6 +6,7 @@ use eframe::egui::{self, Context, Key, KeyboardShortcut, Modifiers, ThemePrefere
 use crate::dialogs::open::{self, OpenFrom};
 use crate::dialogs::options::{self, Options};
 use crate::dialogs::profile::{self, Profile, Wanted};
+use crate::dialogs::progress::Asked;
 use crate::dialogs::report::{self, ReportWindow};
 use crate::list::{self, Choice};
 use crate::loader::{self, Loader};
@@ -126,7 +127,10 @@ impl Window {
 
     fn messages(&mut self, ui: &mut Ui) {
         if let Some(loader) = &self.loader {
-            ui.label(loader.progress.to_string());
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(loader.progress.to_string());
+            });
         }
         self.dismiss_button(ui);
         let error = ui.visuals().error_fg_color;
@@ -157,9 +161,9 @@ impl Window {
         let Some(player) = self.held.player.clone() else { return };
         let steam = self.steam.of(player.profile_id, ctx);
         if let Some(violation) = report::show(ctx, &mut self.report, steam != SteamId::Looking) {
-            let streak = player.profile_id.and_then(|profile| self.held.streaks.get(&profile));
-            let made = (self.held.recordings.as_slice(), &player, &steam);
-            self.notice = report::make(&mut self.report, made, violation, streak);
+            let streak = player.profile_id.and_then(|profile| self.held.streaks.get(&profile)).copied();
+            let held = self.held.recordings.clone();
+            report::make(&mut self.report, Asked { held, player, steam, violation, streak }, ctx);
         }
     }
 

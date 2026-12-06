@@ -465,3 +465,155 @@ Part 2 of the development log. It follows [part 1](DEVLOG1.md). The decisions ma
 
 - The zip files were not sent through the support form.
 - Whether the form counts 50 MB as 50 000 000 bytes or 52 428 800 is still not known; the smaller is used.
+
+### 22:38:32: requirements drafted for resizing and moving the report window
+
+#### What changed
+
+- **Why.** Resizing the report window was found to lag, the corner opposite the one dragged was found to move, and
+  the report window cannot leave the application's window.
+- **Found.** The report window is placed by its centre, `pivot(Align2::CENTER_CENTER)` in
+  `src/gui/dialogs/report.rs`. egui sets a dragged window's top left corner from its size of the frame before, and
+  keeps the centre where it was, so the window grows on both sides and the dragged corner trails the pointer by a
+  frame (`resize_response` and `AreaState::set_left_top_pos` in egui 0.38). An egui window is drawn inside the
+  application's window; to leave it, the report window has to be a window of its own, an egui viewport.
+- **Draft.** `documentation/draft_REQUIREMENTS.md` holds Requirements 230 to 232: the dragged corner stays under the
+  pointer, the opposite corner stays where it was, and the report window can be moved outside the application's
+  window. The lag is drafted as Requirement 230, as a requirement may not be non-functional (Rule 30).
+- **Tests.** 170, unchanged; no code was changed.
+- **Checked.** egui 0.38's code of a window's resizing was read. `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built. The lag was not measured; its cause was read from egui's code.
+
+#### Questions
+
+1. **A window of its own.** Proposal: the report window becomes a window of its own, opened centred on the
+   application's window (Requirement 224), so that Windows moves and resizes it and Requirements 230 to 232 follow.
+   It then shows in the taskbar as a second window. Otherwise, placed by its top left corner, it meets 230 and 231
+   but stays inside the application's window.
+
+### 22:40:34: the report window in the Win32 API, and the progress of a report drafted
+
+#### What changed
+
+- **Answers.** Of the question of 22:38:32, in
+  [requirements drafted for resizing and moving the report window](#223832-requirements-drafted-for-resizing-and-moving-the-report-window):
+  the report window is to be made with the Win32 API in place of egui (1).
+- **Why.** The user was found to wait after "Make report" with nothing saying so: the report is made on the GUI
+  thread, writing up to hundreds of megabytes of zip files, and "Make report" is greyed out without a word while the
+  Steam ID is looked up. It was asked that the user never wait without being told so, and that "Make report" show its
+  progress in three steps.
+- **Draft.** `documentation/draft_REQUIREMENTS.md` now holds Requirements 230 to 242: 233, no wait without a
+  message; 234, the wait for the Steam ID; 235 to 242, the progress window and its three lines, each ending in a
+  green checkmark when its step is done.
+- **Tests.** 170, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built.
+
+#### Questions
+
+1. **What is made in the Win32 API.** Proposal: the report window is a Win32 window with Windows' own controls, the
+   radio buttons, "Make report", the "Subject" and "Body" fields and their "Copy" buttons, through the
+   `windows-sys` crate, which `winit` already uses; the rest of the application stays in egui. Otherwise it is an
+   egui viewport, a window of its own drawn by egui, which would keep egui's resizing.
+2. **The progress window.** Proposal: a Win32 window of its own, centred on the report window, the report made on a
+   thread of its own meanwhile. It closes by itself once the third checkmark has been shown for a second.
+3. **A step that fails.** Proposal: the step's "..." is replaced by a red cross and the error is shown under the
+   lines, in place of the error in the application's window; the window then stays open until closed.
+4. **Requirement 233 elsewhere.** Loading and fetching already show "Parsing n/m" and "Fetching n/m". Proposal: no
+   other wait is changed now than those of Requirements 234 to 242; any other wait found later is mended as a bug
+   of 233.
+
+### 22:43:26: egui kept, and every wait to be shown
+
+#### What changed
+
+- **Answers.** Of the questions of 22:40:34, in
+  [the report window in the Win32 API, and the progress of a report drafted](#224034-the-report-window-in-the-win32-api-and-the-progress-of-a-report-drafted):
+  egui is kept for now, and the report window is not made in the Win32 API (1); every wait of the user is to say
+  that the application is working, so that it is not taken for hung (4). Questions 2 and 3 are still open.
+- **Replaced.** The decision of 22:40:34 to make the report window in the Win32 API.
+- **Found.** A fetch shows "Fetching 0/50" while it reads the match list and the player's name, and a win streak
+  fetch "Fetching 0/0" while it reads ageofempires.com and up to 100 pages of aoe2companion: both look stopped.
+- **Draft.** `documentation/draft_REQUIREMENTS.md` now holds Requirements 230 to 245: 243 and 244, the two waits of a
+  fetch named, and 245, a spinner beside every message of a wait.
+- **Tests.** 170, unchanged; no code was changed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- Nothing of the draft is built.
+
+#### Questions
+
+1. **The report window outside the application's window.** In egui, Requirement 232 needs an egui viewport, a
+   window of its own that egui draws and Windows moves and resizes; it shows in the taskbar as a second window.
+   Proposal: so.
+2. **The progress window.** Proposal: an egui modal over the report window, the report made on a thread of its own
+   meanwhile; it closes by itself once the third checkmark has been shown for a second.
+3. **A step that fails.** Proposal: the step's "..." is replaced by a red cross and the error is shown under the
+   lines, in place of the error in the application's window; the progress window then stays open until closed.
+
+### 23:01:34: the report window a window of its own, and every wait shown
+
+#### What changed
+
+- **Why.** Requirements 230 to 245 were added to `REQUIREMENTS.md`. Questions 1 to 3 of
+  [22:43:26](#224326-egui-kept-and-every-wait-to-be-shown) were not answered; their proposals were carried out, as
+  the readings that break the fewest rules and requirements.
+- **The report window.** `src/gui/dialogs/report.rs` shows it as an egui viewport, a window of its own
+  (`show_viewport_immediate`), in place of an `egui::Window` placed by its centre: Windows moves and resizes it, so a
+  dragged corner follows the pointer, the opposite corner stays, and it can leave the application's window
+  (Requirements 230 to 232). It opens centred on the application's window, 1320 by 1040 points or the screen if
+  smaller, placed once while it is open. While the Steam ID is looked up, a spinner and "Looking up the Steam ID..."
+  stand beside "Make report" (234).
+- **The steps of a report.** `make_in_steps`, in the new `src/report/steps.rs`, makes a report in three `Step`s and
+  reports each when done: `Finding`, `choose` in `violations.rs`; `Aggregating`, `write_zips` in `writing.rs`; and
+  `Generating`, the subject, body and `report.txt`. `make_report` became `choose` and `Chosen::draft`, and
+  `Report::write` became `write_text` and `write_zips`, so that each step is written once.
+- **The progress window.** The new `src/gui/dialogs/progress.rs` runs `make_in_steps` on a thread of its own, so the
+  window no longer stops while the zip files are written, and shows an egui `Modal` over the report window: each line
+  `Step::working`, with a spinner on the step under way, turned into its name and a green checkmark when done
+  (235 to 242). It closes 1 second after the last checkmark. A step that fails shows a red cross, the error under the
+  lines and a "Close" button; the error is no longer shown in the application's window.
+- **The waits of a fetch.** `Stage` in `src/load.rs` has `Listing`, shown "Reading the match list...", and
+  `ReadingStreak`, "Reading the win streak...", reported by `fetch` and `fetch_streak` before their first request
+  and shown from the start by `fetching` in `profile.rs` (243, 244). The application's window shows a spinner beside
+  each progress (245).
+- **Tests.** 179, up from 170. New: Test 126, the match list's message; Test 135, the win streak's; Tests 171 to 177,
+  in the new `tests/report/report_steps.rs`, a test target of its own, `report_steps`: the three lines, their order,
+  and that each step is reported done when its work is. Tests 126 to 168 became 127 to 170 but 135, and the rules'
+  tests 178 and 179.
+- **Checked.** The 9 new tests failed first, against stubs. Tests 175 to 177 then failed again with the steps
+  reported out of order on purpose, and passed with the order restored; as the tests' folders outlive a run, Tests 176
+  and 177 look at the time a file was written, not only that it is there. All 179 tests passed, the 3 on real
+  recordings included, and clippy. crapper: every changed function of the library at most 7; the new GUI functions,
+  which no test runs, at most 2, the looks of the progress lines being kept in a table, `Look`. dryer: no duplicates.
+  mutator on the changed files of the library: 81 killed, none survived, none uncovered.
+  `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `TESTS.md`: Tests 126, 135 and 171 to 177, and the numbers of the rest. `MAINTAINER.md`: the table of
+  files, "How recordings are fetched" and "How a report is made". `TERMINOLOGY.md`: "report window", "report step" and
+  "progress window". `DECISIONS.md`.
+
+#### Not done
+
+- The application was not tried by hand: the report window as a window of its own, its resizing without lag, the
+  progress window and the spinners were not seen. The application running at the time held
+  `target/debug/aoe2-rec-parser.exe`, so the tests were built in another folder.
+- A report still being made when the report window is closed goes on, but its folder and the support form open only
+  when the report window is opened again.
+- "Reading the match list..." also stands while the player's name is read, before "Fetching 0/n".
+- The window of its own shows in the taskbar as a second window.
+
+#### Questions
+
+1. **Questions 2 and 3 of 22:43:26.** The progress window closes by itself 1 second after the last checkmark, and a
+   failed step shows its error in the progress window until closed. Proposal: kept so.

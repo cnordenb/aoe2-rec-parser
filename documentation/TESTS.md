@@ -154,54 +154,63 @@ Functional completeness & correctness tests:
 - [Test 123](#test-123): no name on ageofempires.com is "N/A"
 - [Test 124](#test-124): HTTP status 429 is too many requests
 - [Test 125](#test-125): a failed fetch selects its player
-- [Test 126](#test-126): the streak is as long as ageofempires.com says
-- [Test 127](#test-127): every match of the streak is fetched
-- [Test 128](#test-128): no win streak is told
-- [Test 129](#test-129): a streak is held beyond the limit
-- [Test 130](#test-130): a loss within the streak is named
-- [Test 131](#test-131): a loss within the streak asks for a check
-- [Test 132](#test-132): a loss within the streak does not stop it
-- [Test 133](#test-133): the win streak read is kept
-- [Test 134](#test-134): a report takes only the player's recordings
-- [Test 135](#test-135): Elo deflation takes ranked matches only
-- [Test 136](#test-136): Elo deflation takes matches under 10 minutes
-- [Test 137](#test-137): Elo deflation takes the player's losses only
-- [Test 138](#test-138): Disconnect abuse takes matches with no winner
-- [Test 139](#test-139): no violating match says so
-- [Test 140](#test-140): the folder is named after name and profile ID
-- [Test 141](#test-141): a player with no name gives the profile ID
-- [Test 142](#test-142): forbidden characters become "_"
-- [Test 143](#test-143): the folder holds report.txt
-- [Test 144](#test-144): report.txt starts with the subject
-- [Test 145](#test-145): the body names the reported player
-- [Test 146](#test-146): the body has a line for each match
-- [Test 147](#test-147): each match's line is its date played
-- [Test 148](#test-148): the matches are listed oldest first
-- [Test 149](#test-149): replay_files.zip holds each recording
-- [Test 150](#test-150): a report made again replaces the files
-- [Test 151](#test-151): a Steam ID not known is left out
-- [Test 152](#test-152): a name not known is left out
-- [Test 153](#test-153): disconnect abuse tells of the win streak
-- [Test 154](#test-154): no win streak known tells of none
-- [Test 155](#test-155): disconnect abuse ends with the code of conduct
-- [Test 156](#test-156): the disconnects within the streak are told
-- [Test 157](#test-157): with no win streak, the disconnects are told
-- [Test 158](#test-158): only disconnects within the streak are taken
-- [Test 159](#test-159): a disconnect's line names match, date and file
-- [Test 160](#test-160): a match ID not known is left out
-- [Test 161](#test-161): the subject is the choice
-- [Test 162](#test-162): the body starts with the player
-- [Test 163](#test-163): the zip files hold each recording
-- [Test 164](#test-164): no zip file passes 50 000 000 bytes
-- [Test 165](#test-165): a zip file takes recordings while they fit
-- [Test 166](#test-166): zip files filled oldest first
-- [Test 167](#test-167): zip files no longer made are removed
-- [Test 168](#test-168): more than 5 zip files are warned of
+- [Test 126](#test-126): a fetch says it reads the match list
+- [Test 127](#test-127): the streak is as long as ageofempires.com says
+- [Test 128](#test-128): every match of the streak is fetched
+- [Test 129](#test-129): no win streak is told
+- [Test 130](#test-130): a streak is held beyond the limit
+- [Test 131](#test-131): a loss within the streak is named
+- [Test 132](#test-132): a loss within the streak asks for a check
+- [Test 133](#test-133): a loss within the streak does not stop it
+- [Test 134](#test-134): the win streak read is kept
+- [Test 135](#test-135): a win streak fetch says it reads the streak
+- [Test 136](#test-136): a report takes only the player's recordings
+- [Test 137](#test-137): Elo deflation takes ranked matches only
+- [Test 138](#test-138): Elo deflation takes matches under 10 minutes
+- [Test 139](#test-139): Elo deflation takes the player's losses only
+- [Test 140](#test-140): Disconnect abuse takes matches with no winner
+- [Test 141](#test-141): no violating match says so
+- [Test 142](#test-142): the folder is named after name and profile ID
+- [Test 143](#test-143): a player with no name gives the profile ID
+- [Test 144](#test-144): forbidden characters become "_"
+- [Test 145](#test-145): the folder holds report.txt
+- [Test 146](#test-146): report.txt starts with the subject
+- [Test 147](#test-147): the body names the reported player
+- [Test 148](#test-148): the body has a line for each match
+- [Test 149](#test-149): each match's line is its date played
+- [Test 150](#test-150): the matches are listed oldest first
+- [Test 151](#test-151): replay_files.zip holds each recording
+- [Test 152](#test-152): a report made again replaces the files
+- [Test 153](#test-153): a Steam ID not known is left out
+- [Test 154](#test-154): a name not known is left out
+- [Test 155](#test-155): disconnect abuse tells of the win streak
+- [Test 156](#test-156): no win streak known tells of none
+- [Test 157](#test-157): disconnect abuse ends with the code of conduct
+- [Test 158](#test-158): the disconnects within the streak are told
+- [Test 159](#test-159): with no win streak, the disconnects are told
+- [Test 160](#test-160): only disconnects within the streak are taken
+- [Test 161](#test-161): a disconnect's line names match, date and file
+- [Test 162](#test-162): a match ID not known is left out
+- [Test 163](#test-163): the subject is the choice
+- [Test 164](#test-164): the body starts with the player
+- [Test 165](#test-165): the zip files hold each recording
+- [Test 166](#test-166): no zip file passes 50 000 000 bytes
+- [Test 167](#test-167): a zip file takes recordings while they fit
+- [Test 168](#test-168): zip files filled oldest first
+- [Test 169](#test-169): zip files no longer made are removed
+- [Test 170](#test-170): more than 5 zip files are warned of
+- [Test 171](#test-171): the first progress line
+- [Test 172](#test-172): the second progress line
+- [Test 173](#test-173): the third progress line
+- [Test 174](#test-174): the progress lines in order
+- [Test 175](#test-175): finding the matches is done first
+- [Test 176](#test-176): the zip step is done once the zip is written
+- [Test 177](#test-177): the draft step is done once the body is made
 
 Maintainability tests:
 
-- [Test 169](#test-169): no function is longer than 60 lines
-- [Test 170](#test-170): the code has no comments
+- [Test 178](#test-178): no function is longer than 60 lines
+- [Test 179](#test-179): the code has no comments
 
 ## Test 1
 
@@ -1581,6 +1590,17 @@ After a fetch of an empty match list fails, the selected player's profile ID is 
 ## Test 126
 
 ### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 195-204
+
+### Purpose:
+Verify that a fetch shows a message while it reads the match list (Req. 233, 243).
+
+### Assertion expectation:
+The first progress a fetch of the latest matches shows is `Reading the match list...`.
+
+## Test 127
+
+### File residence:
 `tests/fetch/win_streak.rs`, lines 39-43
 
 ### Purpose:
@@ -1589,7 +1609,7 @@ Verify that the current win streak is as many latest wins as ageofempires.com sh
 ### Assertion expectation:
 With a streak of 1 of two wins listed, only match 300, the newer win, is fetched.
 
-## Test 127
+## Test 128
 
 ### File residence:
 `tests/fetch/win_streak.rs`, lines 45-49
@@ -1600,7 +1620,7 @@ Verify that every match from the oldest to the newest win of the streak is fetch
 ### Assertion expectation:
 With a streak of 2, matches 100, 200 and 300 are fetched; 50, before it, and 400, after it, are not.
 
-## Test 128
+## Test 129
 
 ### File residence:
 `tests/fetch/win_streak.rs`, lines 51-56
@@ -1611,7 +1631,7 @@ Verify that a profile ID not on a win streak is told that fetching by win streak
 ### Assertion expectation:
 The error reads `Profile ID 8908806 is currently not on a win streak, so fetching by win streak is unavailable.`
 
-## Test 129
+## Test 130
 
 ### File residence:
 `tests/fetch/win_streak.rs`, lines 58-66
@@ -1622,7 +1642,7 @@ Verify that recordings fetched by "Current win streak" are held beyond the limit
 ### Assertion expectation:
 With 500 held, a streak of 3 added makes 503.
 
-## Test 130
+## Test 131
 
 ### File residence:
 `tests/fetch/win_streak.rs`, lines 68-72
@@ -1633,7 +1653,7 @@ Verify that a match the player lost within the win streak is named by its match 
 ### Assertion expectation:
 A warning holds `Match 150 `, the match lost.
 
-## Test 131
+## Test 132
 
 ### File residence:
 `tests/fetch/win_streak.rs`, lines 74-78
@@ -1644,7 +1664,7 @@ Verify that the warning of a loss within the streak asks for a check on ageofemp
 ### Assertion expectation:
 A warning holds `check the win streak on ageofempires.com`.
 
-## Test 132
+## Test 133
 
 ### File residence:
 `tests/fetch/win_streak.rs`, lines 80-84
@@ -1655,7 +1675,7 @@ Verify that a match lost within the win streak does not stop the fetch (Req. 147
 ### Assertion expectation:
 Matches 100, 150 (lost), 200 and 300 are all fetched.
 
-## Test 133
+## Test 134
 
 ### File residence:
 `tests/fetch/win_streak.rs`, lines 86-92
@@ -1666,7 +1686,18 @@ Verify that the win streak "Current win streak" read is kept for its profile ID 
 ### Assertion expectation:
 After a streak of 2 is taken, the collection keeps 2 wins for profile ID 8908806.
 
-## Test 134
+## Test 135
+
+### File residence:
+`tests/fetch/win_streak.rs`, lines 94-103
+
+### Purpose:
+Verify that a win streak fetch shows a message while it reads the win streak (Req. 233, 244).
+
+### Assertion expectation:
+The first progress a win streak fetch shows is `Reading the win streak...`.
+
+## Test 136
 
 ### File residence:
 `tests/report/report_player.rs`, lines 70-75
@@ -1677,7 +1708,7 @@ Verify that a report includes only recordings held in which the selected player 
 ### Assertion expectation:
 Of two recordings with no recorded winner, only the one with Alice, 1001, is included.
 
-## Test 135
+## Test 137
 
 ### File residence:
 `tests/report/report_player.rs`, lines 77-81
@@ -1688,7 +1719,7 @@ Verify that a report for "Elo deflation" includes only ranked matches (Req. 170)
 ### Assertion expectation:
 Of two short losses, only the ranked one is included.
 
-## Test 136
+## Test 138
 
 ### File residence:
 `tests/report/report_player.rs`, lines 83-87
@@ -1699,7 +1730,7 @@ Verify that a report for "Elo deflation" includes only matches under 00:10:00 (R
 ### Assertion expectation:
 Of ranked losses of 15 and 1 minutes, only the 1-minute one is included.
 
-## Test 137
+## Test 139
 
 ### File residence:
 `tests/report/report_player.rs`, lines 89-93
@@ -1710,7 +1741,7 @@ Verify that a report for "Elo deflation" includes only matches the selected play
 ### Assertion expectation:
 Of a short ranked win and a short ranked loss, only the loss is included.
 
-## Test 138
+## Test 140
 
 ### File residence:
 `tests/report/report_player.rs`, lines 95-99
@@ -1721,7 +1752,7 @@ Verify that a report for "Disconnect abuse" includes only matches with no record
 ### Assertion expectation:
 Of a match with no resignation and one with, only the first is included.
 
-## Test 139
+## Test 141
 
 ### File residence:
 `tests/report/report_player.rs`, lines 101-106
@@ -1732,7 +1763,7 @@ Verify that with no match included the message is "no violating matches found" a
 ### Assertion expectation:
 `make_report` gives no report, but the error `no violating matches found`.
 
-## Test 140
+## Test 142
 
 ### File residence:
 `tests/report/report_player.rs`, lines 108-111
@@ -1743,7 +1774,7 @@ Verify that the report's folder is named after the selected player's name and pr
 ### Assertion expectation:
 The folder is `Alice 1001`.
 
-## Test 141
+## Test 143
 
 ### File residence:
 `tests/report/report_player.rs`, lines 113-118
@@ -1754,7 +1785,7 @@ Verify that with no known name the report's folder is named after the profile ID
 ### Assertion expectation:
 The folder is `1001`.
 
-## Test 142
+## Test 144
 
 ### File residence:
 `tests/report/report_player.rs`, lines 120-125
@@ -1765,7 +1796,7 @@ Verify that characters Windows forbids in a folder's name become "_" (Req. 178).
 ### Assertion expectation:
 The name `a?b:c` gives the folder `a_b_c 1001`.
 
-## Test 143
+## Test 145
 
 ### File residence:
 `tests/report/report_player.rs`, lines 127-132
@@ -1776,7 +1807,7 @@ Verify that the report's folder holds `report.txt` (Req. 179).
 ### Assertion expectation:
 `report.txt` is a file in the folder written.
 
-## Test 144
+## Test 146
 
 ### File residence:
 `tests/report/report_player.rs`, lines 134-138
@@ -1787,7 +1818,7 @@ Verify that the first line of `report.txt` is "Subject: " and the choice (Req. 1
 ### Assertion expectation:
 The first line is `Subject: Elo deflation`.
 
-## Test 145
+## Test 147
 
 ### File residence:
 `tests/report/report_player.rs`, lines 140-145
@@ -1798,7 +1829,7 @@ Verify that the body of `report.txt` starts by naming the player, profile ID and
 ### Assertion expectation:
 The third line is `Reporting player Alice (profile ID 1001, Steam ID 76561198016676609).`
 
-## Test 146
+## Test 148
 
 ### File residence:
 `tests/report/report_player.rs`, lines 147-151
@@ -1809,7 +1840,7 @@ Verify that after the player's line `report.txt` has one line for each match inc
 ### Assertion expectation:
 With two matches included, two lines follow the player's line.
 
-## Test 147
+## Test 149
 
 ### File residence:
 `tests/report/report_player.rs`, lines 153-158
@@ -1820,7 +1851,7 @@ Verify that each match's line is the date and time it was played, in UTC (Req. 1
 ### Assertion expectation:
 A match played at 1761902529 gives `2025-10-31 09:22:09 UTC`.
 
-## Test 148
+## Test 150
 
 ### File residence:
 `tests/report/report_player.rs`, lines 160-167
@@ -1831,7 +1862,7 @@ Verify that the matches' lines are in the order played, the oldest first (Req. 1
 ### Assertion expectation:
 Of matches played in 2001 and 2033, given newest first, the 2001 match's line comes first.
 
-## Test 149
+## Test 151
 
 ### File residence:
 `tests/report/report_player.rs`, lines 169-176
@@ -1842,7 +1873,7 @@ Verify that `replay_files.zip` holds the recording of each match included when t
 ### Assertion expectation:
 The zip holds `a.aoe2record` and `b.aoe2record`, each with its file's bytes.
 
-## Test 150
+## Test 152
 
 ### File residence:
 `tests/report/report_player.rs`, lines 178-185
@@ -1853,7 +1884,7 @@ Verify that a report made again in the same folder replaces its files (Req. 186)
 ### Assertion expectation:
 After an Elo deflation report and then a Disconnect abuse one, `report.txt` starts `Subject: Disconnect abuse`.
 
-## Test 151
+## Test 153
 
 ### File residence:
 `tests/report/report_player.rs`, lines 201-206
@@ -1864,7 +1895,7 @@ Verify that a Steam ID not known is left out of the player's line, not shown as 
 ### Assertion expectation:
 With no Steam ID, the line is `Reporting player Alice (profile ID 1001).`
 
-## Test 152
+## Test 154
 
 ### File residence:
 `tests/report/report_player.rs`, lines 208-215
@@ -1875,7 +1906,7 @@ Verify that a name not known is left out of the player's line (Req. 190, 203).
 ### Assertion expectation:
 With no name, the line is `Reporting player (profile ID 1001, Steam ID 76561198016676609).`
 
-## Test 153
+## Test 155
 
 ### File residence:
 `tests/report/report_player.rs`, lines 217-226
@@ -1886,7 +1917,7 @@ Verify that the player's line tells of a known win streak, w the streak and n th
 ### Assertion expectation:
 With a streak of 8 and 2 matches, the line holds the streak's text ending `8/2.`
 
-## Test 154
+## Test 156
 
 ### File residence:
 `tests/report/report_player.rs`, lines 228-231
@@ -1897,7 +1928,7 @@ Verify that with no win streak known, the player's line tells of no win streak (
 ### Assertion expectation:
 The line holds no `win streak`.
 
-## Test 155
+## Test 157
 
 ### File residence:
 `tests/report/report_player.rs`, lines 233-240
@@ -1908,7 +1939,7 @@ Verify that the player's line of a disconnect abuse report ends with the code of
 ### Assertion expectation:
 The line ends `This is counter to World's Edge's code of conduct.`
 
-## Test 156
+## Test 158
 
 ### File residence:
 `tests/report/report_player.rs`, lines 242-249
@@ -1919,7 +1950,7 @@ Verify that with a win streak known, the matches are told as disconnects within 
 ### Assertion expectation:
 The fifth line is `The following 2 matches are disconnects within the span of the "win streak". ...`
 
-## Test 157
+## Test 159
 
 ### File residence:
 `tests/report/report_player.rs`, lines 251-255
@@ -1930,7 +1961,7 @@ Verify that with no win streak known, the text of the disconnects leaves out the
 ### Assertion expectation:
 The fifth line is `The following 2 matches are disconnects. You can find their replay files in replay_files.zip.`
 
-## Test 158
+## Test 160
 
 ### File residence:
 `tests/report/report_player.rs`, lines 257-262
@@ -1941,7 +1972,7 @@ Verify that with a win streak known, disconnect abuse takes only matches within 
 ### Assertion expectation:
 Of disconnects at 500 and 2000, with a streak from 1000 to 3000, one is included.
 
-## Test 159
+## Test 161
 
 ### File residence:
 `tests/report/report_player.rs`, lines 264-271
@@ -1952,7 +1983,7 @@ Verify that a disconnect's line has its match ID, date, time and file name (Req.
 ### Assertion expectation:
 `Match: 517632583, Date: 2025-10-31, Time: 09:22:09 UTC, Replay: AgeIIDE_Replay_517632583.aoe2record`
 
-## Test 160
+## Test 162
 
 ### File residence:
 `tests/report/report_player.rs`, lines 273-279
@@ -1963,7 +1994,7 @@ Verify that a match ID not in the file name is left out of the line (Req. 202, 2
 ### Assertion expectation:
 The line is `Date: 2025-10-31, Time: 09:22:09 UTC, Replay: a.aoe2record`.
 
-## Test 161
+## Test 163
 
 ### File residence:
 `tests/report/report_player.rs`, lines 310-313
@@ -1974,7 +2005,7 @@ Verify that a report's subject holds the choice made (Req. 207).
 ### Assertion expectation:
 With "Elo deflation" chosen, the subject is `Elo deflation`.
 
-## Test 162
+## Test 164
 
 ### File residence:
 `tests/report/report_player.rs`, lines 315-319
@@ -1985,7 +2016,7 @@ Verify that a report's body holds the text of Requirements 181 to 203, from the 
 ### Assertion expectation:
 The body starts `Reporting player Alice (profile ID 1001, Steam ID 76561198016676609).`
 
-## Test 163
+## Test 165
 
 ### File residence:
 `tests/report/report_player.rs`, lines 321-324
@@ -1996,7 +2027,7 @@ Verify that the zip files together hold the recording of each match included (Re
 ### Assertion expectation:
 Of 3 recordings of 17 000 000 bytes, `replay_files_1.zip` and `replay_files_2.zip` hold 3.
 
-## Test 164
+## Test 166
 
 ### File residence:
 `tests/report/report_player.rs`, lines 326-330
@@ -2007,7 +2038,7 @@ Verify that no zip file is larger than 50 000 000 bytes (Req. 228).
 ### Assertion expectation:
 Of 3 recordings of 17 000 000 bytes, each zip file holds at most 50 000 000 bytes.
 
-## Test 165
+## Test 167
 
 ### File residence:
 `tests/report/report_player.rs`, lines 332-335
@@ -2018,7 +2049,7 @@ Verify that a new zip file starts only when the next recording would not fit (Re
 ### Assertion expectation:
 Of 3 recordings of 17 000 000 bytes, `replay_files_1.zip` holds 2.
 
-## Test 166
+## Test 168
 
 ### File residence:
 `tests/report/report_player.rs`, lines 337-341
@@ -2029,7 +2060,7 @@ Verify that the recordings go into the zip files oldest first, numbered in that 
 ### Assertion expectation:
 Of 3 recordings of 17 000 000 bytes, `replay_files_2.zip` holds only the newest, `m02.aoe2record`.
 
-## Test 167
+## Test 169
 
 ### File residence:
 `tests/report/report_player.rs`, lines 343-349
@@ -2040,7 +2071,7 @@ Verify that a report made again removes the zip files it no longer makes (Req. 2
 ### Assertion expectation:
 After a report of 2 zip files and one of 1 in the same folder, `replay_files_1.zip` is gone.
 
-## Test 168
+## Test 170
 
 ### File residence:
 `tests/report/report_player.rs`, lines 351-355
@@ -2051,7 +2082,84 @@ Verify that a report of more than 5 zip files is warned of (Req. 220).
 ### Assertion expectation:
 With 6 zip files written: `The support form takes at most 5 attachments; this report has 6 zip files.`
 
-## Test 169
+## Test 171
+
+### File residence:
+`tests/report/report_steps.rs`, lines 38-41
+
+### Purpose:
+Verify the progress window's line of finding the matches (Req. 236).
+
+### Assertion expectation:
+`Step::Finding` reads `Finding violating matches...` while it is not done.
+
+## Test 172
+
+### File residence:
+`tests/report/report_steps.rs`, lines 43-46
+
+### Purpose:
+Verify the progress window's line of writing the zip files (Req. 237).
+
+### Assertion expectation:
+`Step::Aggregating` reads `Aggregating zip files of replays...` while it is not done.
+
+## Test 173
+
+### File residence:
+`tests/report/report_steps.rs`, lines 48-51
+
+### Purpose:
+Verify the progress window's line of writing the subject and body (Req. 238).
+
+### Assertion expectation:
+`Step::Generating` reads `Generating report draft...` while it is not done.
+
+## Test 174
+
+### File residence:
+`tests/report/report_steps.rs`, lines 53-56
+
+### Purpose:
+Verify that the progress window's lines are in the order of Requirements 236 to 238 (Req. 239).
+
+### Assertion expectation:
+`Step::ALL` is `Finding`, `Aggregating`, `Generating`.
+
+## Test 175
+
+### File residence:
+`tests/report/report_steps.rs`, lines 58-61
+
+### Purpose:
+Verify that finding the matches is the first step reported done (Req. 240).
+
+### Assertion expectation:
+Of a report of one disconnect, the first step `make_in_steps` reports done is `Step::Finding`.
+
+## Test 176
+
+### File residence:
+`tests/report/report_steps.rs`, lines 63-67
+
+### Purpose:
+Verify that the zip step is reported done once the zip files are written (Req. 241).
+
+### Assertion expectation:
+When `make_in_steps` reports `Step::Aggregating` done, `replay_files.zip` is in the report's folder.
+
+## Test 177
+
+### File residence:
+`tests/report/report_steps.rs`, lines 69-73
+
+### Purpose:
+Verify that the draft step is reported done once the subject and body are made (Req. 242).
+
+### Assertion expectation:
+When `make_in_steps` reports `Step::Generating` done, `report.txt` is in the report's folder.
+
+## Test 178
 
 ### File residence:
 `tests/rules.rs`, lines 48-54
@@ -2062,7 +2170,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 170
+## Test 179
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

@@ -13,6 +13,7 @@ mod format;
 mod load;
 mod names;
 mod report {
+    pub mod steps;
     pub mod text;
     pub mod violations;
     pub mod writing;
@@ -34,6 +35,7 @@ pub use load::{
 };
 pub use names::Colour;
 pub use parse::parse;
+pub use report::steps::{Step, make_in_steps};
 pub use report::violations::{NoViolations, Report, Violation, make_report};
 pub use report::writing::Written;
 

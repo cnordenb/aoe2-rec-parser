@@ -35,3 +35,7 @@ path = "tests/fetch/win_streak.rs"
 [[test]]
 name = "report"
 path = "tests/report/report_player.rs"
+
+[[test]]
+name = "report_steps"
+path = "tests/report/report_steps.rs"

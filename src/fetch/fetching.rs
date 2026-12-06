@@ -119,6 +119,7 @@ pub fn fetch(
     ask: Ask,
     report: &mut dyn FnMut(Progress),
 ) -> Result<Batch, FetchError> {
+    report(Progress { stage: Stage::Listing, done: 0, total: 0 });
     let list = ask(&Request::get(list_url(profile, count))).map_err(|failure| FetchError::List(failure.to_string()))?;
     let games = matches(&list, profile, count).map_err(FetchError::List)?;
     if games.is_empty() {

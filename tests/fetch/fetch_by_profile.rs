@@ -191,3 +191,14 @@ fn test_125_the_profile_ids_player_is_selected_after_a_fetch_that_fails() {
     held.take(Batch::failed(PROFILE, &error), Mode::Replace);
     assert_eq!(held.player.unwrap().profile_id, Some(PROFILE));
 }
+
+#[test]
+fn test_126_a_fetch_says_while_it_reads_the_match_list() {
+    let mut shown = Vec::new();
+    let mut server = one(1);
+    fetch(PROFILE, FetchCount::default(), &downloads("listing"), &mut |request| server.ask(request), &mut |progress| {
+        shown.push(progress.to_string())
+    })
+    .unwrap();
+    assert_eq!(shown[0], "Reading the match list...");
+}

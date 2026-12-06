@@ -1,14 +1,15 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use aoe2_rec_parser::{Held, Report, Selected, SteamId, Streak, Violation, make_report};
-use eframe::egui::{self, Align2, Context, ScrollArea, TextEdit, Ui, Vec2};
+use aoe2_rec_parser::{Report, Violation, Written};
+use eframe::egui::{self, Context, Pos2, ScrollArea, TextEdit, Ui, Vec2, ViewportBuilder, ViewportId};
 
-use crate::loader::reports;
+use super::progress::{self, Asked, Making};
 
 const OPENED: Vec2 = Vec2::new(1320.0, 1040.0);
 const BODY_ROWS: usize = 32;
 const SUPPORT: &str = "https://support.ageofempires.com/hc/en-us/requests/new?ticket_form_id=360001706471";
+const STEAM_WAIT: &str = "Looking up the Steam ID...";
 
 struct Made {
     subject: String,
@@ -20,11 +21,13 @@ pub struct ReportWindow {
     pub open: bool,
     choice: Violation,
     made: Option<Made>,
+    making: Option<Making>,
+    opened: Option<(Pos2, Vec2)>,
 }
 
 impl Default for ReportWindow {
     fn default() -> Self {
-        Self { open: false, choice: Violation::EloDeflation, made: None }
+        Self { open: false, choice: Violation::EloDeflation, made: None, making: None, opened: None }
     }
 }
 
@@ -49,21 +52,48 @@ fn fields(ui: &mut Ui, made: &mut Made) {
     });
 }
 
-pub fn show(ctx: &Context, window: &mut ReportWindow, ready: bool) -> Option<Violation> {
-    let ReportWindow { open, choice, made } = window;
-    let area = ctx.content_rect();
-    let frame = egui::Window::new("Report player").open(open).resizable(true).collapsible(false);
-    let frame = frame.pivot(Align2::CENTER_CENTER).default_pos(area.center()).default_size(OPENED.min(area.size()));
-    let shown = frame.show(ctx, |ui| {
-        Violation::ALL.iter().for_each(|&violation| {
-            ui.radio_value(choice, violation, violation.name());
-        });
-        let clicked = ui.add_enabled(ready, egui::Button::new("Make report")).clicked().then_some(*choice);
-        made.iter_mut().for_each(|made| fields(ui, made));
+fn make_button(ui: &mut Ui, ready: bool, idle: bool) -> bool {
+    ui.horizontal(|ui| {
+        let clicked = ui.add_enabled(ready & idle, egui::Button::new("Make report")).clicked();
+        if !ready {
+            ui.spinner();
+            ui.label(STEAM_WAIT);
+        }
         clicked
+    })
+    .inner
+}
+
+fn contents(ui: &mut Ui, window: &mut ReportWindow, ready: bool) -> Option<Violation> {
+    let ReportWindow { choice, made, making, .. } = window;
+    Violation::ALL.iter().for_each(|&violation| {
+        ui.radio_value(choice, violation, violation.name());
     });
-    window.made = window.made.take().filter(|_| window.open);
-    shown.and_then(|shown| shown.inner.flatten())
+    let clicked = make_button(ui, ready, making.is_none()).then_some(*choice);
+    made.iter_mut().for_each(|made| fields(ui, made));
+    progress::show(ui.ctx(), making).into_iter().for_each(|(report, written)| finished(made, report, written));
+    clicked
+}
+
+fn centred(ctx: &Context) -> (Pos2, Vec2) {
+    let (main, screen) = ctx.input(|input| (input.viewport().outer_rect, input.viewport().monitor_size));
+    let size = screen.map_or(OPENED, |screen| OPENED.min(screen));
+    let centre = main.map_or(Pos2::ZERO + size / 2.0, |main| main.center());
+    let at = centre - size / 2.0;
+    (Pos2::new(at.x, at.y.max(0.0)), size)
+}
+
+pub fn show(ctx: &Context, window: &mut ReportWindow, ready: bool) -> Option<Violation> {
+    if !window.open {
+        (window.made, window.opened) = (None, None);
+        return None;
+    }
+    let (at, size) = *window.opened.get_or_insert_with(|| centred(ctx));
+    let builder = ViewportBuilder::default().with_title("Report player").with_position(at).with_inner_size(size);
+    ctx.show_viewport_immediate(ViewportId::from_hash_of("report player"), builder, |ui, _| {
+        window.open &= !ui.input(|input| input.viewport().close_requested());
+        egui::CentralPanel::default().show(ui, |ui| contents(ui, window, ready)).inner
+    })
 }
 
 fn open_all(folder: PathBuf) {
@@ -71,19 +101,13 @@ fn open_all(folder: PathBuf) {
     Command::new("rundll32").args(["url.dll,FileProtocolHandler", SUPPORT]).spawn().ok();
 }
 
-pub fn make(
-    window: &mut ReportWindow,
-    (held, player, steam): (&[Held], &Selected, &SteamId),
-    violation: Violation,
-    streak: Option<&Streak>,
-) -> Option<String> {
+fn finished(made: &mut Option<Made>, report: Report, written: Written) {
+    let warning = written.warning();
+    *made = Some(Made { subject: report.subject, body: report.body, warning });
+    open_all(written.folder);
+}
+
+pub fn make(window: &mut ReportWindow, asked: Asked, ctx: &Context) {
     window.made = None;
-    let report = make_report(held, player, steam, violation, streak).map_err(|none| none.to_string());
-    let written = |report: Report| {
-        let written = report.write(&reports()).map_err(|error| format!("Could not make the report: {error}"))?;
-        let (warning, folder) = (written.warning(), written.folder);
-        window.made = Some(Made { subject: report.subject, body: report.body, warning });
-        Ok(folder)
-    };
-    report.and_then(written).map(open_all).err()
+    window.making = Some(progress::start(asked, ctx.clone()));
 }

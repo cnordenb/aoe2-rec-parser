@@ -59,16 +59,9 @@ pub enum Mode {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
     Parsing,
+    Listing,
+    ReadingStreak,
     Fetching,
-}
-
-impl Stage {
-    fn label(self) -> &'static str {
-        match self {
-            Self::Parsing => "Parsing",
-            Self::Fetching => "Fetching",
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,7 +73,13 @@ pub struct Progress {
 
 impl fmt::Display for Progress {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{} {}/{}", self.stage.label(), self.done, self.total)
+        let (done, total) = (self.done, self.total);
+        match self.stage {
+            Stage::Parsing => write!(f, "Parsing {done}/{total}"),
+            Stage::Listing => f.write_str("Reading the match list..."),
+            Stage::ReadingStreak => f.write_str("Reading the win streak..."),
+            Stage::Fetching => write!(f, "Fetching {done}/{total}"),
+        }
     }
 }
 

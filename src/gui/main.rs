@@ -5,6 +5,7 @@ mod dialogs {
     pub mod open;
     pub mod options;
     pub mod profile;
+    pub mod progress;
     pub mod report;
 }
 mod list;

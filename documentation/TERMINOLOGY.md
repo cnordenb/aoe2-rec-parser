@@ -57,3 +57,6 @@ Elo deflation - the choice of a report that takes ranked matches under 00:10:00 
 Disconnect abuse - the choice of a report that takes matches with no recorded winner
 report subject - the first part of a report's text: Elo deflation or Disconnect abuse, as chosen
 report body - the rest of a report's text, from the line naming the reported player
+report window - the window of its own in which a report is chosen and made, and its report subject and body shown
+report step - a part of making a report: finding its matches, writing its zip files, or writing its subject and body
+progress window - the window over the report window that lists each report step, with a green checkmark once done

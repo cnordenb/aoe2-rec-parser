@@ -116,26 +116,36 @@ impl Written {
     }
 }
 
+fn parts(recordings: &[(String, PathBuf)]) -> io::Result<Vec<usize>> {
+    let entry = |(name, path): &(String, PathBuf)| fs::metadata(path).map(|data| entry_bytes(name, data.len()));
+    Ok(parts_of(&recordings.iter().map(entry).collect::<io::Result<Vec<_>>>()?))
+}
+
+pub(super) fn write_zips(folder: &Path, recordings: &[(String, PathBuf)]) -> io::Result<usize> {
+    fs::create_dir_all(folder)?;
+    remove_zips(folder)?;
+    let read = |(name, path): &(String, PathBuf)| fs::read(path).map(|data| (name.clone(), data));
+    let parts = parts(recordings)?;
+    let mut rest = recordings;
+    for (index, &count) in parts.iter().enumerate() {
+        let (part, after) = rest.split_at(count);
+        rest = after;
+        let files = part.iter().map(read).collect::<io::Result<Vec<_>>>()?;
+        fs::write(folder.join(zip_name(index + 1, parts.len())), stored_zip(&files))?;
+    }
+    Ok(parts.len())
+}
+
 impl Report {
-    fn parts(&self) -> io::Result<Vec<usize>> {
-        let entry = |(name, path): &(String, PathBuf)| fs::metadata(path).map(|data| entry_bytes(name, data.len()));
-        Ok(parts_of(&self.recordings.iter().map(entry).collect::<io::Result<Vec<_>>>()?))
+    pub(super) fn write_text(&self, folder: &Path) -> io::Result<()> {
+        fs::create_dir_all(folder)?;
+        fs::write(folder.join("report.txt"), format!("Subject: {}\n\n{}", self.subject, self.body))
     }
 
     pub fn write(&self, reports: &Path) -> io::Result<Written> {
         let folder = reports.join(&self.folder);
-        fs::create_dir_all(&folder)?;
-        fs::write(folder.join("report.txt"), format!("Subject: {}\n\n{}", self.subject, self.body))?;
-        remove_zips(&folder)?;
-        let read = |(name, path): &(String, PathBuf)| fs::read(path).map(|data| (name.clone(), data));
-        let parts = self.parts()?;
-        let mut rest = self.recordings.as_slice();
-        for (index, &count) in parts.iter().enumerate() {
-            let (part, after) = rest.split_at(count);
-            rest = after;
-            let files = part.iter().map(read).collect::<io::Result<Vec<_>>>()?;
-            fs::write(folder.join(zip_name(index + 1, parts.len())), stored_zip(&files))?;
-        }
-        Ok(Written { folder, zips: parts.len() })
+        self.write_text(&folder)?;
+        let zips = write_zips(&folder, &self.recordings)?;
+        Ok(Written { folder, zips })
     }
 }

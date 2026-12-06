@@ -66,13 +66,18 @@ fn within(held: &Held, streak: Option<&Streak>) -> bool {
     streak.is_none_or(|streak| (streak.from..=streak.to).contains(&held.recording.played_at))
 }
 
-pub fn make_report(
-    held: &[Held],
+pub(super) struct Chosen<'a> {
+    profile: u32,
+    streak: Option<&'a Streak>,
+    included: Vec<&'a Held>,
+}
+
+pub(super) fn choose<'a>(
+    held: &'a [Held],
     player: &Selected,
-    steam: &SteamId,
     violation: Violation,
-    streak: Option<&Streak>,
-) -> Result<Report, NoViolations> {
+    streak: Option<&'a Streak>,
+) -> Result<Chosen<'a>, NoViolations> {
     let profile = player.profile_id.ok_or(NoViolations)?;
     let streak = streak.filter(|_| violation == Violation::DisconnectAbuse);
     let kept = |held: &&Held| violating(held, profile, violation) && within(held, streak);
@@ -81,8 +86,31 @@ pub fn make_report(
         return Err(NoViolations);
     }
     included.sort_by_key(|held| held.recording.played_at);
-    let body = report_text(violation, (player, profile, steam), streak, &included);
-    let recordings = included.iter().map(|held| (held.file.clone(), held.path.clone())).collect();
-    let (folder, subject) = (folder_name(player.name.as_deref(), profile), violation.name().to_string());
-    Ok(Report { folder, subject, body, recordings })
+    Ok(Chosen { profile, streak, included })
+}
+
+impl Chosen<'_> {
+    pub(super) fn folder(&self, player: &Selected) -> String {
+        folder_name(player.name.as_deref(), self.profile)
+    }
+
+    pub(super) fn recordings(&self) -> Vec<(String, PathBuf)> {
+        self.included.iter().map(|held| (held.file.clone(), held.path.clone())).collect()
+    }
+
+    pub(super) fn draft(&self, player: &Selected, steam: &SteamId, violation: Violation) -> Report {
+        let body = report_text(violation, (player, self.profile, steam), self.streak, &self.included);
+        let (folder, subject) = (self.folder(player), violation.name().to_string());
+        Report { folder, subject, body, recordings: self.recordings() }
+    }
+}
+
+pub fn make_report(
+    held: &[Held],
+    player: &Selected,
+    steam: &SteamId,
+    violation: Violation,
+    streak: Option<&Streak>,
+) -> Result<Report, NoViolations> {
+    choose(held, player, violation, streak).map(|chosen| chosen.draft(player, steam, violation))
 }

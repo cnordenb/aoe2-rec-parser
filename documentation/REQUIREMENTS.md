@@ -356,3 +356,36 @@
 228. No zip file of Requirement 215 will be larger than 50 000 000 bytes.
 229. A new zip file will be started only when the next recording would make the zip file larger than 50 000 000
      bytes.
+     
+## Resizing and moving the report window
+
+230. While the user resizes the report window by a corner, that corner will stay under the pointer.
+231. While the user resizes the report window by a corner, the opposite corner will stay where it was.
+232. The user will be able to move the report window outside the application's window.
+
+## Waiting
+
+233. Whenever the user has to wait for the application, the application will show a message saying what it is
+     doing.
+234. While the selected player's Steam ID is being looked up, the report window will show "Looking up the Steam
+     ID..." beside "Make report".
+
+## The progress of a report
+
+235. When the user clicks "Make report", the application will show a progress window.
+236. The progress window will show the line "Finding violating matches...".
+237. The progress window will show the line "Aggregating zip files of replays...".
+238. The progress window will show the line "Generating report draft...".
+239. The progress window will show its lines in the order of Requirements 236 to 238.
+240. When the matches included in the report are chosen, the "..." of "Finding violating matches..." will be
+     replaced by a green checkmark.
+241. When the zip files of Requirement 215 are written, the "..." of "Aggregating zip files of replays..." will be
+     replaced by a green checkmark.
+242. When "Subject" and "Body" are filled in, the "..." of "Generating report draft..." will be replaced by a green
+     checkmark.
+
+## Waiting for a fetch
+
+243. While the match list of a fetch by profile ID is read, the application will show "Reading the match list...".
+244. While the win streak of a fetch by profile ID is read, the application will show "Reading the win streak...".
+245. Beside each message of Requirement 233, the application will show a spinner.

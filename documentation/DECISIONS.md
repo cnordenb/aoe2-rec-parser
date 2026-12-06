@@ -197,6 +197,26 @@ an earlier one, the earlier one is named after it, with its own link.
   recordings were found to pass 50 MB. Requirements 228 and 229.
   [2026-12-06 20:10:41](DEVLOG/DEVLOG2.md#201041-requirements-drafted-for-zip-files-of-at-most-50-mb)
   [2026-12-06 20:20:09](DEVLOG/DEVLOG2.md#202009-zip-files-of-at-most-50-mb)
+- **The report window a window of its own.** Proposed, so that it can leave the application's window and Windows
+  resizes it from the corner dragged. Drafted as Requirements 230 to 232. Open: question 1 of the section.
+  [2026-12-06 22:38:32](DEVLOG/DEVLOG2.md#223832-requirements-drafted-for-resizing-and-moving-the-report-window)
+- **egui kept.** The report window stays in egui for now, not the Win32 API, as was decided at 22:40:34. Open:
+  an egui viewport for it, question 1 of the section.
+  [2026-12-06 22:40:34](DEVLOG/DEVLOG2.md#224034-the-report-window-in-the-win32-api-and-the-progress-of-a-report-drafted)
+  [2026-12-06 22:43:26](DEVLOG/DEVLOG2.md#224326-egui-kept-and-every-wait-to-be-shown)
+- **The report window an egui viewport.** A window of its own drawn by egui, so that Windows moves and resizes it
+  and it can leave the application's window.
+  [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
+- **The progress window.** An egui modal over the report window, closed 1 second after the last checkmark; a step
+  that fails shows a red cross and its error there, until closed. Open: question 1 of the section.
+  [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
+- **No wait without a message.** "Make report" shows a progress window of three steps, and the wait for the Steam ID
+  is named, as are the waits of a fetch, each with a spinner. Drafted as Requirements 233 to 245.
+  [2026-12-06 22:40:34](DEVLOG/DEVLOG2.md#224034-the-report-window-in-the-win32-api-and-the-progress-of-a-report-drafted)
+  [2026-12-06 22:43:26](DEVLOG/DEVLOG2.md#224326-egui-kept-and-every-wait-to-be-shown)
+- **Every wait shown.** Requirement 233 is followed by Requirements 234 to 245; another wait found later is mended
+  as a breach of 233.
+  [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
 - **Zip files stored, not compressed.** A zip file of 30 recordings, as stored now, was taken by the support form.
   [2026-12-06 18:03:48](DEVLOG/DEVLOG2.md#180348-zip-files-of-30-confirmed-small-enough)
 
@@ -286,6 +306,14 @@ an earlier one, the earlier one is named after it, with its own link.
   asks for no device events, so that a jittering mouse does not make the window redraw without end; the window's own
   pointer events are kept. The cure was measured, not tested, as no honest automatic test of it was found.
   [2026-12-06 13:44:17](DEVLOG/DEVLOG1.md#134417-no-redraws-while-the-window-is-left-alone)
+
+- **A report made in steps.** `make_in_steps` in `src/report/steps.rs` makes a report in three `Step`s on a thread
+  of its own, reporting each when done; `make_report` and `Report::write` share its parts, `choose`, `draft`,
+  `write_zips` and `write_text`.
+  [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
+- **The waits of a fetch as stages.** `Stage::Listing` and `Stage::ReadingStreak` of `Progress` name what a fetch
+  waits for before its first recording.
+  [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
 
 ## Tests
 
