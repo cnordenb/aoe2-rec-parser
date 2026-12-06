@@ -2,14 +2,14 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 
-use aoe2_rec_parser::{Held, LoadError, Mode, Progress, load_held};
+use aoe2_rec_parser::{Loaded, Mode, Progress, Stage, load_held};
 use eframe::egui::Context;
 
-type Loaded = Vec<Result<Held, LoadError>>;
+pub type Job = Box<dyn FnOnce(&mut dyn FnMut(Progress)) -> Result<Loaded, String> + Send>;
 
 enum Message {
     Progress(Progress),
-    Done(Loaded),
+    Done(Result<Loaded, String>),
 }
 
 pub struct Loader {
@@ -18,31 +18,39 @@ pub struct Loader {
     pub mode: Mode,
 }
 
-pub fn start(paths: Vec<PathBuf>, mode: Mode, ctx: Context) -> Loader {
+pub fn start(job: Job, progress: Progress, mode: Mode, ctx: Context) -> Loader {
     let (sender, receiver) = channel();
-    let total = paths.len();
     thread::spawn(move || {
-        let mut loaded = Vec::with_capacity(total);
-        for (index, path) in paths.iter().enumerate() {
-            loaded.push(load_held(path));
-            if sender.send(Message::Progress(Progress { done: index + 1, total })).is_err() {
-                return;
-            }
+        let mut report = |progress| {
+            sender.send(Message::Progress(progress)).ok();
             ctx.request_repaint();
-        }
-        if sender.send(Message::Done(loaded)).is_ok() {
-            ctx.request_repaint();
-        }
+        };
+        let done = job(&mut report);
+        sender.send(Message::Done(done)).ok();
+        ctx.request_repaint();
     });
-    Loader { receiver, progress: Progress { done: 0, total }, mode }
+    Loader { receiver, progress, mode }
+}
+
+pub fn parsing(paths: Vec<PathBuf>) -> (Job, Progress) {
+    let total = paths.len();
+    let job: Job = Box::new(move |report| {
+        let each = paths.iter().enumerate().map(|(index, path)| {
+            let held = load_held(path);
+            report(Progress { stage: Stage::Parsing, done: index + 1, total });
+            held
+        });
+        Ok(each.collect())
+    });
+    (job, Progress { stage: Stage::Parsing, done: 0, total })
 }
 
 impl Loader {
-    pub fn poll(&mut self) -> Option<Loaded> {
+    pub fn poll(&mut self) -> Option<Result<Loaded, String>> {
         while let Ok(message) = self.receiver.try_recv() {
             match message {
                 Message::Progress(progress) => self.progress = progress,
-                Message::Done(loaded) => return Some(loaded),
+                Message::Done(done) => return Some(done),
             }
         }
         None

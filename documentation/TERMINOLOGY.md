@@ -34,3 +34,8 @@ APM - a player's commands in a recording divided by the game's length in real-ti
 pooled APM - the mean APM of every player, AI players left out, over every recording held
 chosen player - a player the averages panel shows averages for: one in every recording held, or one the user picked
 "N/A" - the text shown for any value that cannot be determined from a recording
+profile ID - the number by which Age of Empires II: Definitive Edition knows a player, e.g. 8908806
+match - one game played online, known by its match ID, e.g. 525737328; each of its players may have saved a recording
+match list - the matches of a profile ID, newest first, as aoe2companion lists them, matches with no result included
+fetch - to download a match's recording from the game's servers and load it, as if it had been dropped on the window
+downloads - the folder beside the program file where each recording fetched is saved, e.g. AgeIIDE_Replay_7.aoe2record

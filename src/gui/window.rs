@@ -3,9 +3,10 @@ use std::path::PathBuf;
 use aoe2_rec_parser::{Collection, Held, MAX_HELD, players_csv, recordings_csv};
 use eframe::egui::{self, Context, Key, KeyboardShortcut, Modifiers, ThemePreference, Ui};
 
+use crate::dialogs::options::{self, Options};
+use crate::dialogs::profile::{self, Profile};
 use crate::list::{self, Choice};
 use crate::loader::{self, Loader};
-use crate::options::{self, Options};
 use crate::{detail, panel};
 
 const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::O);
@@ -16,6 +17,7 @@ pub struct Window {
     held: Collection,
     options: Options,
     options_open: bool,
+    profile: Profile,
     loader: Option<Loader>,
     waiting: Vec<PathBuf>,
     selected: Option<usize>,
@@ -49,17 +51,25 @@ impl Window {
     fn open(&mut self, ctx: &Context, paths: Vec<PathBuf>) {
         self.waiting.extend(paths);
         if !self.waiting.is_empty() && self.loader.is_none() {
-            let paths = std::mem::take(&mut self.waiting);
-            self.loader = Some(loader::start(paths, self.options.mode, ctx.clone()));
+            let (job, progress) = loader::parsing(std::mem::take(&mut self.waiting));
+            self.loader = Some(loader::start(job, progress, self.options.mode, ctx.clone()));
         }
+    }
+
+    fn fetch(&mut self, ctx: &Context, id: u32) {
+        let (job, progress) = profile::fetching(id);
+        self.loader = Some(loader::start(job, progress, self.options.mode, ctx.clone()));
     }
 
     fn receive(&mut self, ctx: &Context) {
         let Some(loader) = self.loader.as_mut() else { return };
-        let Some(loaded) = loader.poll() else { return };
+        let Some(done) = loader.poll() else { return };
         let mode = loader.mode;
         self.loader = None;
-        self.held.accept(loaded, mode);
+        match done {
+            Ok(loaded) => self.held.accept(loaded, mode),
+            Err(why) => self.notice = Some(why),
+        }
         self.selected = None;
         self.open(ctx, Vec::new());
     }
@@ -67,6 +77,9 @@ impl Window {
     fn file_menu(&mut self, ui: &mut Ui) {
         if ui.button("Open").clicked() {
             self.open(&ui.ctx().clone(), chosen());
+        }
+        if ui.button("Fetch by profile ID").clicked() {
+            self.profile.open = true;
         }
         if ui.button("Export recordings").clicked() {
             self.notice = export("recordings.csv", recordings_csv(&self.held.recordings));
@@ -149,6 +162,11 @@ impl eframe::App for Window {
         }
         egui::CentralPanel::default().show(ui, |ui| self.central(ui));
         options::show(&ctx, &mut self.options_open, &mut self.options);
+        let idle = self.loader.is_none();
+        if let Some(id) = profile::show(&ctx, &mut self.profile, idle) {
+            self.notice = None;
+            self.fetch(&ctx, id);
+        }
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {

@@ -5,6 +5,7 @@
    - [Files and folders](#files-and-folders)
    - [Diagram](#diagram)
    - [How a recording is laid out](#how-a-recording-is-laid-out)
+   - [How recordings are fetched](#how-recordings-are-fetched)
    - [Tests](#tests)
    - [Rules for changing the code](#rules-for-changing-the-code)
 
@@ -45,10 +46,12 @@ library's `Collection`, so the library can be tested without a window.
 | `src/load.rs` | `load`, `Collection` (the recordings held, at most 50), `Column` (the recording list) and `Progress`. |
 | `src/averages.rs` | `averages`, the numbers of the averages panel, and `pickable`, the players the user may pick. |
 | `src/export.rs` | The two CSV exports. |
+| `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs` and `http.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
 | `src/gui/main.rs` | Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. |
 | `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, and where each part is drawn. |
-| `src/gui/loader.rs` | Loads recordings on a thread of their own, so that the window keeps answering, and reports progress. |
-| `src/gui/list.rs`, `detail.rs`, `panel.rs`, `options.rs` | The recording list, the detail pane, the averages panel and the Options window. |
+| `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
+| `src/gui/list.rs`, `detail.rs`, `panel.rs` | The recording list, the detail pane and the averages panel. |
+| `src/gui/dialogs/` | The Options window, `options.rs`, and the "Fetch by profile ID" window, `profile.rs`. |
 
 ### Files and folders
 
@@ -67,7 +70,7 @@ library's `Collection`, so the library can be tested without a window.
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 | `Cargo.toml`, `Cargo.lock` | The package, its dependencies, and the exact versions of them that are used. |
 | `src/` | The code: the library, and in `src/gui/` the window. See [How the code works](#how-the-code-works). |
-| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them. |
+| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching. |
 | `temp/` | Real recordings for trying the program; Git leaves this folder out. |
 | `.github/workflows/release.yml` | Builds the program and publishes it when a tag `v*` is pushed. |
 
@@ -76,9 +79,11 @@ library's `Collection`, so the library can be tested without a window.
 ```mermaid
 flowchart TD
     main[gui/main.rs] --> window[gui/window.rs]
-    window --> parts[gui: list, detail, panel, options]
+    window --> parts[gui: list, detail, panel, dialogs]
     window --> loader[gui/loader.rs]
-    loader --> load[load.rs]
+    loader --> fetch[fetch/: fetching, sources, zip, http]
+    fetch --> load[load.rs]
+    loader --> load
     parts --> lib[lib.rs, averages.rs, export.rs]
     load --> parse[parse.rs]
     parse --> files[parse/: header, players, body, chat, postgame]
@@ -113,6 +118,23 @@ numbers are little-endian.
 An unknown kind stops the parse with an error that names the kind and where it was found. When a game patch breaks
 the parsing, that error is the place to start: compare a new recording with the steps above, in `src/body.rs`.
 
+### How recordings are fetched
+
+"Fetch by profile ID" uses two sites, both in `src/fetch/sources.rs`:
+
+1. **The match list**, from aoe2companion, which, unlike the game's own site, lists matches with no result:
+   `https://data.aoe2companion.com/api/matches?profile_ids=8908806&leaderboard_ids=rm_1v1&page=1&per_page=50`.
+   Only `matchId`, `leaderboardId` and each player's `profileId` are read.
+2. **Each recording**, from the game's own server, as a zip file that holds one `.aoe2record`:
+   `https://api.ageofempires.com/api/GameStats/AgeII/GetMatchReplay/?gameId=1&profileId=8908806&matchId=1`.
+   Without `matchId` the server answers 404. Every player uploads their own copy, so when the player's copy is
+   missing (404), the other players' copies are tried in turn.
+
+`fetching.rs` puts the two together and saves each recording in `downloads` beside the program, then loads it as if
+it had been dropped. It is given the function that downloads, so the tests hand it a made-up server instead of the
+network; `http.rs` is the real one. When fetching stops working, open the two addresses above in a browser: if the
+list's fields have new names, change them in `sources.rs`; if the download address has moved, change `RECORDING`.
+
 ### Tests
 
 Run the tests with `cargo test`. GitHub runs them on every push and pull request; a green tick in the
@@ -132,7 +154,8 @@ rule. A `todo` does not fail: it lists the placeholders, names in double braces,
 
 When you add, change or remove a test, update `TESTS.md`. Real recordings are kept out of Git, as they hold players'
 names, so the tests build made-up recordings with `tests/synthetic/mod.rs`; when you learn a new field of the format,
-teach it to that file first, then to the parser.
+teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` tests fetching against a
+made-up server that serves a match list and zipped made-up recordings; no test uses the network.
 
 To lay out the code the way it is now, run `cargo fmt -- --config max_width=120,use_small_heuristics=Max`.
 

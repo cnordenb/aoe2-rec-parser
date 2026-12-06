@@ -18,6 +18,11 @@ miniz_oxide = "0.9.1"
 rfd = "0.18.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+ureq = "3.6.0"
 
 [profile.release]
 strip = true
+
+[[test]]
+name = "recordings_fetched"
+path = "tests/fetch/fetch_by_profile.rs"

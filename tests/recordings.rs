@@ -3,7 +3,7 @@ mod synthetic;
 use std::fs;
 use std::path::PathBuf;
 
-use aoe2_rec_parser::{Collection, Column, GameLength, Mode, PlayedAt, Progress, TITLE, parse};
+use aoe2_rec_parser::{Collection, Column, GameLength, Mode, PlayedAt, Progress, Stage, TITLE, parse};
 use synthetic::{Game, action, chat, checksum_sync, postgame, recording, sync, view_lock};
 
 #[test]
@@ -123,7 +123,7 @@ fn test_70_new_recordings_replace_those_held_by_default() {
 
 #[test]
 fn test_71_loading_shows_its_progress() {
-    assert_eq!(Progress { done: 2, total: 5 }.to_string(), "Parsing 2/5");
+    assert_eq!(Progress { stage: Stage::Parsing, done: 2, total: 5 }.to_string(), "Parsing 2/5");
 }
 
 #[test]

@@ -172,3 +172,150 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
 8. **One package, not a workspace.** `DECISIONS.md` lists a Cargo workspace of two crates. The code, since before this
    section, is one package with a library and a program; the library uses no GUI code, but its package lists eframe.
    Proposal: either split the package into a workspace, or record one package as the decision.
+
+### 11:37:26: a way found to fetch a profile ID's latest 50 matches, and its requirements drafted
+
+#### What changed
+
+- **Why.** A new feature was asked for: the user enters a profile ID, and the application fetches the recordings of
+  that player's latest 50 matches, matches with no result (disconnects) included. The official site's list leaves
+  those matches out, so a source that keeps them had to be found first.
+- **Sources tried.** Three lists of matches were read for profile ID 8908806 on 2026-12-06:
+  - The game's own API, `aoe-api.worldsedgelink.com/community/leaderboard/getRecentMatchHistory`, returned 50 matches,
+    but only those with a result: of the latest twelve 1v1 matches it held three, and match 525737328 was not among
+    them. It also mixes every kind of match and goes back to 2024. Not usable for disconnects.
+  - aoe2insights.com answered 403 to an automated request. Scraping its pages was not tried further.
+  - aoe2companion's API, `data.aoe2companion.com/api/matches?profile_ids=<id>&page=1&per_page=50`, returned the latest
+    50 matches newest first, 46 of them with no result (`won` empty for every player), one not yet finished. It is a
+    JSON list that needs no key. `per_page=50` gives all 50 in one request; the default is 20 a page.
+- **Download.** `https://aoe.ms/replay/?gameId=<match>&profileId=<player>` redirects to
+  `api.ageofempires.com/api/GameStats/AgeII/GetMatchReplay/?gameId=<match>&profileId=<player>&matchId=<match>`, which
+  returns a zip file holding one recording, `AgeIIDE_Replay_<match>.aoe2record`. Without `matchId` every request gave
+  404. Each player of a match uploads their own copy, so a match can be tried once for each player.
+- **Hit rate.** For the 50 matches of profile ID 8908806: 18 recordings were the player's own, 25 were only to be had
+  from the other player, and 7 had none at all (404 for both players). So 43 of 50 could be fetched. aoe2companion's
+  `replay` field was false for matches whose recording downloaded, so it cannot be used to skip a request.
+- **Parsed.** Five downloaded recordings were loaded with the project's own `load`, from a throw-away program outside
+  the project: one with a winner, three disconnects, one not finished, three of them the other player's copy. All
+  five loaded; the four without a result have no recorded winner, so Drop/Disconnect is "Yes". The other player's
+  copy also holds profile ID 8908806, so the averages panel still recognises the player.
+- **Requirements drafted.** `documentation/draft_REQUIREMENTS.md` holds Requirements 94 to 104, to be copied into
+  `REQUIREMENTS.md` (Rule 2). They assume the proposals of the questions below.
+- **Tests.** 80, unchanged. No code was changed: the feature is not built, since it has no requirements yet (Rule 1),
+  and tests may be written only for requirements (Rule 25).
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `TERMINOLOGY.md`: profile ID, match, match list and fetch. `draft_REQUIREMENTS.md`, new.
+  `DECISIONS.md`.
+
+#### Not done
+
+- The feature is not built. Building it needs Requirements 94 to 104, or others, in `REQUIREMENTS.md`, and the answers
+  to the questions below.
+- aoe2companion's terms of use and the limits on its request rate were not found or checked. Neither API is
+  documented by its owner; either may change without notice.
+- Only one profile ID was tried. Whether 7 in 50 missing recordings is usual is not known.
+- Why 7 recordings could not be downloaded is not known; the server said only "Match not found."
+- aoe2insights' own source of disconnected matches was not found; aoe2companion was enough.
+
+#### Questions
+
+1. **A third-party source.** The game's own API leaves out matches with no result; aoe2companion keeps them, but it is
+   run by a third party, is not documented and may change or go away. Proposal: read the match list from aoe2companion,
+   from one file of the code, so that the source can be changed in one place; download the recordings from the game's
+   own server.
+2. **Which matches.** aoe2companion lists every match, ranked and unranked, of every kind (1v1, team games, lobbies).
+   The 50 matches of profile ID 8908806 were all ranked 1v1. Proposal: fetch every match, of any kind, as Requirement
+   96 drafts it; or, if only ranked matches are wanted, a requirement that says so.
+3. **50 matches or 50 recordings.** With 7 of 50 not to be had, the user may get fewer than 50 recordings. Proposal:
+   take the latest 50 matches and name the ones that could not be fetched (Requirements 96 and 99), rather than reach
+   further back until 50 recordings are held.
+4. **New dependencies.** Fetching needs an HTTPS client and a JSON reader; `serde_json` is already used. Proposal:
+   `ureq`, a small blocking client with rustls, run on the loading thread as parsing is, and the zip file read with
+   `miniz_oxide`, which the project already uses, rather than add a zip crate.
+5. **Recordings downloaded.** The recordings hold other players' names and profile IDs. Proposal: keep them in memory
+   only and save nothing to disk, so nothing is left behind and `temp/` is not touched.
+6. **Load on the servers.** One fetch makes 1 request for the list and 50 to 100 for the recordings. Proposal: one
+   request at a time, with the application's name and version as its User-Agent.
+
+### 11:42:35: the questions on fetching answered, and the draft brought in line
+
+#### What changed
+
+- **Answers.** Of the questions of
+  [11:37:26](#113726-a-way-found-to-fetch-a-profile-ids-latest-50-matches-and-its-requirements-drafted):
+  - the match list may come from aoe2companion, as long as the recordings come from the game's own server (1);
+  - only ranked 1v1 Random Map matches are fetched, not Empire Wars nor Death Match (2);
+  - the latest 50 matches are taken, and those that cannot be fetched are named (3);
+  - `ureq` may be added, and the zip file read with `miniz_oxide` (4);
+  - recordings fetched are public, and are saved in a folder `downloads` beside the application's program file (5);
+  - one request at a time, with the application's name and version as its User-Agent (6).
+- **Ranked 1v1 filter.** `leaderboard_ids=rm_1v1` added to aoe2companion's request returned 50 matches, all of them
+  `rm_1v1`. Empire Wars and Death Match have leaderboards of their own, `ew_1v1` and `dm_1v1`, and are left out.
+- **Draft.** In `draft_REQUIREMENTS.md`, Requirement 96 now says "ranked 1v1 Random Map", and Requirement 105, on
+  the folder `downloads`, was added.
+- **Tests.** 80, unchanged; no code was changed. The feature is not to be built until its requirements are reviewed.
+- **Checked.** `bash .github/scripts/check-rules.sh` was run.
+- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- The feature is not built.
+- The filter was tried on one profile ID that played only ranked 1v1 in the time listed, so it was not seen leaving
+  other kinds of match out.
+- When the application runs with `cargo run`, its program file is in `target/`, so `downloads` will be made there.
+
+### 11:58:34: recordings fetched by profile ID
+
+#### What changed
+
+- **Why.** Requirements 94 to 105, fetching the latest 50 ranked 1v1 Random Map matches of a profile ID, were added to
+  `REQUIREMENTS.md`, and the feature was built as the answers of 11:42:35 settled it.
+- **Library.** A new folder `src/fetch/`, declared from an inline module in `src/lib.rs`, so that no `mod.rs` is needed
+  (Rules 14 and 15): `sources.rs` holds the two addresses and reads the match list, keeping only `rm_1v1` matches, at
+  most `MAX_HELD`, the profile ID's player first; `zip.rs` takes the one recording out of a downloaded zip file with
+  `miniz_oxide`; `fetching.rs` has `fetch`, which reads the list, downloads each match's recording, trying each player
+  in turn while the server answers 404, saves it in the folder given, and loads it with `load_held`; `http.rs` has
+  `getter`, the real download with `ureq`, one request at a time, with `aoe2-rec-parser/0.1.0` as its User-Agent.
+  `fetch` is given the download as a function, so the tests can give it a made-up server.
+- **Progress.** `Progress` has a `Stage`, `Parsing` or `Fetching`, which starts its text. `LoadError::new` was added.
+- **Window.** "Fetch by profile ID" was added to the File menu. Its window, `src/gui/dialogs/profile.rs`, has a
+  "Profile ID:" field and a "Fetch" button, enabled only when the field holds a number and nothing is loading. The
+  folder `downloads` is found beside the program with `current_exe`. `src/gui/loader.rs` now runs a job, parsing
+  files or fetching, so that both share one thread, one progress line and the replace or add setting (Requirement
+  100). A failed match list is shown where the export's failures are shown. `options.rs` moved to `src/gui/dialogs/`,
+  as `src/gui/` already held 7 files.
+- **Dependencies.** `ureq` 3.6.0 was added.
+- **Tests.** 90, up from 80. New: Tests 79 to 88 in `tests/fetch/fetch_by_profile.rs`, run as the test target
+  `recordings_fetched`, so that it runs after `recordings` and before `rules`, and the numbers follow the order the
+  tests run. Tests 79 and 80, in `tests/rules.rs`, became 89 and 90. Test 71 now names the stage of its progress.
+- **Checked.** All 90 tests passed with `cargo test -- --include-ignored`. Before `fetch` was written, Tests 79 to 84
+  and 86 to 88 were run against a stand-in that fetched nothing, and failed. Test 85 passed at once, as `Stage` was
+  written before it; with the label "Fetching" changed, it failed alone. Taking out the leaderboard filter failed Test
+  81 alone, and taking out the limit of 50 Test 80 alone; each was undone. Against the real servers, `fetch` for
+  profile ID 8908806 loaded 43 of 50 recordings, 42 of them with no recorded winner, and named the same 7 matches
+  as missing that were found at 11:37:26. crapper puts every function of `src/fetch/` under CRAP 10; dryer found no
+  duplication once `list_url` and `recording_url` were made one line each; mutator, on `src/fetch/` and
+  `src/load.rs`, killed all 20 mutants, none uncovered. clippy reported nothing; `check-rules.sh` passed. The program
+  was started and ran for 6 seconds without failing.
+- **Documents.** `TESTS.md`: Tests 79 to 88, and 89 and 90 renumbered. `MAINTAINER.md`: the table of code files, the
+  diagram, the files and folders, a section "How recordings are fetched", and the tests of fetching.
+  `TERMINOLOGY.md`: downloads. `README.md`: aoe2companion in the Acknowledgements. `DECISIONS.md`.
+
+#### Not done
+
+- The window was not looked at, and nothing was fetched through it. Requirements 94, 95, 100, 102 and the place of
+  `downloads` beside the program (105) are met in the window's code only, and need human verification.
+- crapper scores `http::get` and `http::failure` at 6, with no coverage: no test uses the network (Rule 25). The
+  window's functions have no coverage either, as before.
+- A recording already in `downloads` is downloaded again and written over.
+- The leaderboard filter was seen leaving out other kinds of match only with the made-up server.
+- A zip file whose recording is stored without compression is refused; the server was only seen sending deflate.
+
+#### Questions
+
+1. **Wrong input.** "Fetch" stays disabled until the field holds a whole number, with no message saying why.
+   Proposal: keep it so.
+2. **Downloading again.** Each fetch downloads every recording again, even one already in `downloads`. Proposal: load
+   the recording from `downloads` when it is there, which saves up to 100 requests a fetch.
+3. **Message for a missing recording.** Requirement 99 is met as "Could not load match 525737328: no player's
+   recording of it could be fetched", among the other load errors. Proposal: keep it so.

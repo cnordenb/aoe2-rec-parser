@@ -2,6 +2,7 @@
 
 - [Rules, and how they are read](#rules-and-how-they-are-read)
 - [Requirements, and how they are read](#requirements-and-how-they-are-read)
+- [Fetching](#fetching)
 - [Code and files](#code-and-files)
 - [Tests](#tests)
 - [Documents](#documents)
@@ -13,6 +14,11 @@ an earlier one, the earlier one is named after it, with its own link.
 ## Rules, and how they are read
 
 ## Requirements, and how they are read
+
+- **No feature without its requirements.** A feature asked for that no requirement covers is researched and its
+  requirements drafted in `documentation/draft_REQUIREMENTS.md`, but it is not built until they are in
+  `REQUIREMENTS.md` (Rules 1 and 25).
+  [2026-12-06 11:37:26](DEVLOG/DEVLOG1.md#113726-a-way-found-to-fetch-a-profile-ids-latest-50-matches-and-its-requirements-drafted)
 
 - **Requirements drafted beside REQUIREMENTS.md.** The draft is `documentation/draft_REQUIREMENTS.md`, to be copied
   into `REQUIREMENTS.md`, which only the chief developer may change (Rule 2).
@@ -64,6 +70,31 @@ an earlier one, the earlier one is named after it, with its own link.
   the length, the players and the chat are still shown. A treaty length of 0 is shown as "None".
   [2026-12-06 02:41:39](DEVLOG/DEVLOG1.md#024139-every-requirement-built-the-parser-reading-players-settings-and-chat)
 
+## Fetching
+
+- **Sources.** The match list is read from aoe2companion's API; the recordings are downloaded from the game's own
+  server, `api.ageofempires.com`. The match list's source is kept in one place, so it can be changed.
+  [2026-12-06 11:42:35](DEVLOG/DEVLOG1.md#114235-the-questions-on-fetching-answered-and-the-draft-brought-in-line)
+- **Which matches.** The latest 50 ranked 1v1 Random Map matches (`rm_1v1`), not Empire Wars nor Death Match.
+  Matches with no recorded winner are included. When the player's own recording is missing, another player's is
+  fetched; matches with no recording at all are named.
+  [2026-12-06 11:42:35](DEVLOG/DEVLOG1.md#114235-the-questions-on-fetching-answered-and-the-draft-brought-in-line)
+- **Downloads kept.** Recordings fetched are public, and are saved in a folder `downloads` beside the application's
+  program file.
+  [2026-12-06 11:42:35](DEVLOG/DEVLOG1.md#114235-the-questions-on-fetching-answered-and-the-draft-brought-in-line)
+- **How it is fetched.** With `ureq`, one request at a time, the application's name and version as User-Agent; the
+  zip file is read with `miniz_oxide`.
+  [2026-12-06 11:42:35](DEVLOG/DEVLOG1.md#114235-the-questions-on-fetching-answered-and-the-draft-brought-in-line)
+
+- **Trying each player.** A match's recording is asked for from the profile ID's player first, then from each other
+  player while the server answers 404. A match with none is named with its match ID among the load errors.
+  [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+- **The Fetch button.** Enabled only when the field holds a whole number and nothing is loading. While the match list
+  is read, the progress shows "Fetching 0/50".
+  [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+- **Only deflate.** A downloaded zip file is read for its first entry, which must be packed with deflate.
+  [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+
 ## Code and files
 
 - **Stack.** Rust, latest stable, not pinned, with egui/eframe for the GUI.
@@ -98,6 +129,16 @@ an earlier one, the earlier one is named after it, with its own link.
   the main folder.
   [2026-12-06 02:41:39](DEVLOG/DEVLOG1.md#024139-every-requirement-built-the-parser-reading-players-settings-and-chat)
 
+- **Folders through inline modules.** A folder of code, such as `src/fetch/` or `src/gui/dialogs/`, is declared by an
+  inline module in its parent file, so that no `mod.rs` is needed (Rules 14 and 15).
+  [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+- **One loader for every job.** `src/gui/loader.rs` runs a job, parsing files or fetching, on its own thread; both
+  report a `Progress` with its `Stage`, and both end in `Collection::accept` with the replace or add setting.
+  [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+- **The network passed in.** `fetch` is given the function that downloads; `getter` in `src/fetch/http.rs` is the
+  real one, and the tests give a made-up server.
+  [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
+
 ## Tests
 
 - **One test per real sample.** Each recording in `temp/` has its own ignored test of its date played and length.
@@ -105,5 +146,10 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Synthetic fixtures only.** No real recording is committed, because real recordings hold players' names and profile
   IDs. Tests against real recordings in the gitignored `temp/` are marked `#[ignore]` and run only locally.
   [2026-12-06 00:03:51](DEVLOG/DEVLOG1.md#000351-the-project-set-up-and-its-requirements-drafted)
+
+- **Test targets named for their order.** A test file in a folder of `tests/` is a `[[test]]` in `Cargo.toml`, named
+  so that it runs where its numbers belong: the tests of fetching are `recordings_fetched`, between `recordings` and
+  `rules`.
+  [2026-12-06 11:58:34](DEVLOG/DEVLOG1.md#115834-recordings-fetched-by-profile-id)
 
 ## Documents

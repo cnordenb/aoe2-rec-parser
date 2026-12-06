@@ -1,5 +1,11 @@
 mod averages;
 mod export;
+mod fetch {
+    pub mod fetching;
+    pub mod http;
+    pub mod sources;
+    pub mod zip;
+}
 mod format;
 mod load;
 mod names;
@@ -9,8 +15,10 @@ use std::fmt;
 
 pub use averages::{Averages, Chosen, averages, pickable};
 pub use export::{players_csv, recordings_csv};
+pub use fetch::fetching::{Failure, FetchError, Loaded, fetch};
+pub use fetch::http::getter;
 pub use format::{GameLength, PlayedAt, shown};
-pub use load::{Collection, Column, Held, LoadError, MAX_HELD, Mode, Progress, load, load_held};
+pub use load::{Collection, Column, Held, LoadError, MAX_HELD, Mode, Progress, Stage, load, load_held};
 pub use names::Colour;
 pub use parse::parse;
 

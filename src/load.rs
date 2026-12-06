@@ -20,6 +20,12 @@ impl fmt::Display for LoadError {
     }
 }
 
+impl LoadError {
+    pub fn new(file: String, reason: String) -> Self {
+        Self { file, reason }
+    }
+}
+
 pub fn file_name(path: &Path) -> String {
     path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned()
 }
@@ -48,14 +54,30 @@ pub enum Mode {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stage {
+    Parsing,
+    Fetching,
+}
+
+impl Stage {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Parsing => "Parsing",
+            Self::Fetching => "Fetching",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Progress {
+    pub stage: Stage,
     pub done: usize,
     pub total: usize,
 }
 
 impl fmt::Display for Progress {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Parsing {}/{}", self.done, self.total)
+        write!(f, "{} {}/{}", self.stage.label(), self.done, self.total)
     }
 }
 

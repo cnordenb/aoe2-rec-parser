@@ -1,9 +1,12 @@
 #![windows_subsystem = "windows"]
 
 mod detail;
+mod dialogs {
+    pub mod options;
+    pub mod profile;
+}
 mod list;
 mod loader;
-mod options;
 mod panel;
 mod window;
 

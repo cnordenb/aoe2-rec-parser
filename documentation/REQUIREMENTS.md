@@ -122,3 +122,20 @@
 91. Each export will show a Save As dialog for choosing where to save the file.
 92. An exported CSV file will separate values with commas.
 93. An exported CSV file will be encoded in UTF-8 with a byte order mark.
+
+## Fetching recordings
+
+94. The "File" menu will have an item "Fetch by profile ID".
+95. "Fetch by profile ID" will show a window with a field for a profile ID and a "Fetch" button.
+96. "Fetch" will fetch the recordings of the latest 50 ranked 1v1 Random Map matches in the match list of the profile
+    ID entered.
+97. The matches fetched will include matches that have no recorded winner.
+98. When the player of the profile ID saved no recording of a match, the application will fetch one saved by another
+    player of that match.
+99. When no recording of a match can be fetched, the application will show a message that names the match ID.
+100. Recordings fetched will replace or be added to those held, as the setting of Requirement 12 chooses.
+101. While recordings are being fetched, the application will show the progress as "Fetching n/m".
+102. The application will respond to the user while recordings are being fetched.
+103. When the match list cannot be read, the application will show a message that says why.
+104. When the match list of the profile ID is empty, the application will show a message that says so.
+105. The application will save each recording fetched in a folder "downloads" beside the application's program file.

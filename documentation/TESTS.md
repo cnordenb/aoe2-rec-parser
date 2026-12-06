@@ -107,11 +107,21 @@ Functional completeness & correctness tests:
 - [Test 76](#test-76): a column heading sorts the list
 - [Test 77](#test-77): the same heading again reverses the sort
 - [Test 78](#test-78): Remove takes one recording away
+- [Test 79](#test-79): the match list asked for is that of ranked 1v1 Random Map
+- [Test 80](#test-80): the latest 50 matches are fetched
+- [Test 81](#test-81): matches of other leaderboards are left out
+- [Test 82](#test-82): matches with no recorded winner are fetched
+- [Test 83](#test-83): another player's recording when the player's is missing
+- [Test 84](#test-84): a match with no recording is named
+- [Test 85](#test-85): fetching shows its progress
+- [Test 86](#test-86): an unreadable match list says why
+- [Test 87](#test-87): an empty match list says so
+- [Test 88](#test-88): each recording fetched is saved in downloads
 
 Maintainability tests:
 
-- [Test 79](#test-79): no function is longer than 60 lines
-- [Test 80](#test-80): the code has no comments
+- [Test 89](#test-89): no function is longer than 60 lines
+- [Test 90](#test-90): the code has no comments
 
 ## Test 1
 
@@ -974,6 +984,116 @@ Removing the second of lengths 1, 2, 3 leaves 1 and 3.
 ## Test 79
 
 ### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 69-76
+
+### Purpose:
+Verify that the match list asked for is the profile ID's ranked 1v1 Random Map matches (Req. 96).
+
+### Assertion expectation:
+The first address asked for is aoe2companion's, with `profile_ids=8908806`, `leaderboard_ids=rm_1v1`, `per_page=50`.
+
+## Test 80
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 78-82
+
+### Purpose:
+Verify that the latest 50 matches of the match list are fetched (Req. 96).
+
+### Assertion expectation:
+With 60 matches listed, 50 are fetched.
+
+## Test 81
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 84-88
+
+### Purpose:
+Verify that only ranked 1v1 Random Map matches are fetched, not Empire Wars nor Death Match (Req. 96).
+
+### Assertion expectation:
+Of matches listed as `ew_1v1`, `rm_1v1` and `dm_1v1`, one is fetched.
+
+## Test 82
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 90-94
+
+### Purpose:
+Verify that matches with no recorded winner are fetched (Req. 97).
+
+### Assertion expectation:
+A match whose players have no result is fetched, and its recording has no recorded winner.
+
+## Test 83
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 96-101
+
+### Purpose:
+Verify that another player's recording is fetched when the player saved none (Req. 98).
+
+### Assertion expectation:
+With only the opponent's copy on the server, the match loads.
+
+## Test 84
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 103-109
+
+### Purpose:
+Verify that a match with no recording to fetch is named by its match ID (Req. 99).
+
+### Assertion expectation:
+The error reads `match 525737328: no player's recording of it could be fetched`.
+
+## Test 85
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 111-114
+
+### Purpose:
+Verify that fetching shows its progress as "Fetching n/m" (Req. 101).
+
+### Assertion expectation:
+Progress 3 of 50 while fetching is shown as `Fetching 3/50`.
+
+## Test 86
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 116-121
+
+### Purpose:
+Verify that a match list that cannot be read gives a message that says why (Req. 103).
+
+### Assertion expectation:
+With the list's request failing with `timed out`, the error reads `Could not read the match list: timed out`.
+
+## Test 87
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 123-127
+
+### Purpose:
+Verify that an empty match list gives a message that says so (Req. 104).
+
+### Assertion expectation:
+The error reads `Profile ID 8908806 has no ranked 1v1 Random Map matches.`
+
+## Test 88
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 129-133
+
+### Purpose:
+Verify that each recording fetched is saved in the folder `downloads` (Req. 105).
+
+### Assertion expectation:
+After fetching match 7, `downloads/AgeIIDE_Replay_7.aoe2record` exists.
+
+## Test 89
+
+### File residence:
 `tests/rules.rs`, lines 48-54
 
 ### Purpose:
@@ -982,7 +1102,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 80
+## Test 90
 
 ### File residence:
 `tests/rules.rs`, lines 19-26
