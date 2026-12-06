@@ -147,6 +147,7 @@ pub struct Collection {
     sorted: Option<(Column, bool)>,
     pub selected: Option<usize>,
     pub player: Option<crate::Selected>,
+    pub streaks: std::collections::HashMap<u32, crate::Streak>,
 }
 
 impl Collection {
@@ -202,6 +203,10 @@ impl Collection {
         let limit = if batch.unlimited { usize::MAX } else { MAX_HELD };
         self.accept_up_to(batch.loaded, mode, limit);
         self.selected = None;
+        let profile = batch.selected.as_ref().and_then(|selected| selected.profile_id);
+        if let (Some(profile), Some(streak)) = (profile, batch.streak) {
+            self.streaks.insert(profile, streak);
+        }
         self.player = batch.selected.or(self.player.take());
     }
 
@@ -211,6 +216,15 @@ impl Collection {
 
     pub fn pick(&mut self, player: crate::Selected) {
         self.player = Some(player);
+    }
+
+    pub fn has_messages(&self) -> bool {
+        !self.errors.is_empty() || !self.skipped.is_empty()
+    }
+
+    pub fn dismiss(&mut self) {
+        self.errors.clear();
+        self.skipped.clear();
     }
 
     pub fn clear(&mut self) {

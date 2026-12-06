@@ -1,6 +1,7 @@
 # Starting a new part of the log
 
-A part holds at most 1000 lines (Rule 18), and a day is never split between two parts (Rule 22). So when a section
+A part holds at most 1000 lines (Rule 18), and a day is never split between two parts unless it alone passes 1000
+lines (Rule 22). So when a section
 would take the newest part, `DEVLOG<n>.md`, past 1000 lines, part `n + 1` is started, and today's day goes into it
 whole.
 
@@ -11,9 +12,10 @@ whole.
    - If `DEVLOG<n>.md` has no day for today yet, nothing moves: today's day starts `DEVLOG<n+1>.md`.
    - If it has, today's whole day moves, from its `## YYYY-MM-DD` line to the end of the file, with every section
      already in it.
-   - If today's day alone, with the new section, would be over 1000 lines, Rules 18 and 22 cannot both be kept. Do not
-     split the day. Write the section in the new part anyway, and ask under Questions how the chief developer wants it
-     handled.
+   - If today's day alone, with the new section, would be over 1000 lines, Rule 22 lets it go on in the next part.
+     Leave the day's sections that fit in part `n` there, and move the rest of the day, from a section's `###` line to
+     the end of the file, to part `n + 1`, under the day's date again. The day stays in part `n`'s list of days, and
+     is the first day of part `n + 1`'s.
 3. **Write the new part**, `documentation/DEVLOG/DEVLOG<n+1>.md`, starting:
 
    ```markdown
@@ -29,7 +31,7 @@ whole.
 
    then the day that moves, unchanged, and the new section.
 4. **Close the old part.**
-   - Take the day that moved out of its list of days.
+   - Take the day that moved out of its list of days, unless only some of its sections moved.
    - Its line under the list ends "It follows [part <n-1>](DEVLOG<n-1>.md) and goes on in [part <n+1>](DEVLOG<n+1>.md).",
      or, in part 1, "It goes on in [part 2](DEVLOG2.md)." Keep lines within 120 characters.
 5. **Mend the links** to and from the day that moved:

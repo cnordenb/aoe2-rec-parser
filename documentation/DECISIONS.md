@@ -160,7 +160,45 @@ an earlier one, the earlier one is named after it, with its own link.
   has the match ID, date, time and file name. No field is "N/A": one not known is left out. "Elo deflation" is
   unchanged. Drafted as Requirements 189 to 203.
   [2026-12-06 15:56:28](DEVLOG/DEVLOG1.md#155628-requirements-drafted-for-the-text-of-a-report)
-  [2026-12-06 16:02:48](DEVLOG/DEVLOG1.md#160248-the-questions-on-the-text-of-a-report-answered)
+  [2026-12-06 16:02:48](DEVLOG/DEVLOG2.md#160248-the-questions-on-the-text-of-a-report-answered)
+- **The win streak kept while the application runs.** What "Current win streak" read is kept for reports until the
+  application closes, not between runs.
+  [2026-12-06 16:06:59](DEVLOG/DEVLOG2.md#160659-a-day-longer-than-a-part-and-the-win-streak-kept-while-the-application-runs)
+- **Dismissing errors.** A "Dismiss errors" button at the top of the messages, shown while any is, removes them
+  all: the files that could not be loaded, the recordings skipped, and the notice, errors and warnings alike.
+  Drafted as Requirements 204 to 206.
+  [2026-12-06 16:49:39](DEVLOG/DEVLOG2.md#164939-requirements-drafted-for-dismissing-errors)
+  [2026-12-06 16:54:42](DEVLOG/DEVLOG2.md#165442-errors-dismissed)
+- **A report in fields and in parts, as read.** Pending answers: the subject and body in two fields to edit and copy,
+  no "report.txt", and the recordings in zip files of at most 30. Drafted as Requirements 207 to 219.
+  [2026-12-06 18:02:12](DEVLOG/DEVLOG2.md#180212-requirements-drafted-for-a-report-in-fields-and-in-parts)
+- **A report's answers.** Past 150 matches the zip files go on, with a warning that the form takes 5; the body says
+  "in the attached zip files"; the folder is still opened; edits of the fields are saved nowhere.
+  [2026-12-06 18:07:44](DEVLOG/DEVLOG2.md#180744-answers-on-a-report-in-fields-and-in-parts)
+- **One zip file named "replay_files.zip".** Two or more are numbered from "replay_files_1.zip".
+  [2026-12-06 19:32:55](DEVLOG/DEVLOG2.md#193255-the-support-form-opened-in-the-browser)
+- **The support form opened by the shell's handler of web addresses.** `rundll32 url.dll,FileProtocolHandler`, as
+  `explorer` opened the Documents folder for the form's address.
+  [2026-12-06 19:32:55](DEVLOG/DEVLOG2.md#193255-the-support-form-opened-in-the-browser)
+- **"report.txt" kept until Requirements 179 and 180 go.** Requirements 207 to 223 were built beside them, and
+  past 30 matches Requirements 215 to 218 are followed over 185. Open: question 1 of the section.
+  [2026-12-06 19:47:12](DEVLOG/DEVLOG2.md#194712-a-report-in-fields-to-copy-and-in-zip-files-of-30)
+- **The report window stays open.** After "Make report" it shows the subject and body to edit and copy.
+  [2026-12-06 19:47:12](DEVLOG/DEVLOG2.md#194712-a-report-in-fields-to-copy-and-in-zip-files-of-30)
+- **The report window and the player of a fetch.** The report window opens centred in the application's window,
+  resizable, twice as large but never larger than that window; a fetch that fails selects its profile ID's player,
+  with no name. Drafted as Requirements 224 to 227.
+  [2026-12-06 19:54:54](DEVLOG/DEVLOG2.md#195454-requirements-drafted-for-the-report-window-and-the-player-of-a-fetch)
+  [2026-12-06 20:07:05](DEVLOG/DEVLOG2.md#200705-the-report-window-centred-and-resizable-and-the-player-of-a-failed-fetch-selected)
+- **G-SYNC mended in the application.** The flickering is to be mended by the application, not by a setting of the
+  user's.
+  [2026-12-06 20:07:05](DEVLOG/DEVLOG2.md#200705-the-report-window-centred-and-resizable-and-the-player-of-a-failed-fetch-selected)
+- **Zip files of at most 50 MB.** Zip files filled up to 50 000 000 bytes in place of 30 recordings, as 20
+  recordings were found to pass 50 MB. Requirements 228 and 229.
+  [2026-12-06 20:10:41](DEVLOG/DEVLOG2.md#201041-requirements-drafted-for-zip-files-of-at-most-50-mb)
+  [2026-12-06 20:20:09](DEVLOG/DEVLOG2.md#202009-zip-files-of-at-most-50-mb)
+- **Zip files stored, not compressed.** A zip file of 30 recordings, as stored now, was taken by the support form.
+  [2026-12-06 18:03:48](DEVLOG/DEVLOG2.md#180348-zip-files-of-30-confirmed-small-enough)
 
 ## Code and files
 
@@ -238,6 +276,12 @@ an earlier one, the earlier one is named after it, with its own link.
 - **A Steam ID not yet known.** "Make report" waits until the Steam ID is looked up; one that cannot be found is
   written as "N/A".
   [2026-12-06 15:43:13](DEVLOG/DEVLOG1.md#154313-reporting-a-player-built)
+- **The win streak given to a report.** `fetch_streak` returns the `Streak` it read in its `Batch`; `Collection`
+  keeps it by profile ID, and `make_report` is given it, so that a report can ask no server.
+  [2026-12-06 16:20:37](DEVLOG/DEVLOG2.md#162037-the-text-of-a-disconnect-abuse-report-built)
+- **Requirements 182 and 183 read as for Elo deflation.** As the draft of Requirements 189 to 203 said; "Disconnect
+  abuse" has the lines of Requirement 200. Open: question 1 of the section.
+  [2026-12-06 16:20:37](DEVLOG/DEVLOG2.md#162037-the-text-of-a-disconnect-abuse-report-built)
 - **No raw mouse motion.** `src/gui/main.rs` builds the event loop, with `winit` as a dependency of its own, and
   asks for no device events, so that a jittering mouse does not make the window redraw without end; the window's own
   pointer events are kept. The cure was measured, not tested, as no honest automatic test of it was found.
@@ -261,3 +305,7 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-06 12:38:15](DEVLOG/DEVLOG1.md#123815-ticked-recordings-a-choice-of-where-to-open-from-and-the-selected-player)
 
 ## Documents
+
+- **A day split only past 1000 lines.** A day that alone passes 1000 lines goes on in the next part from one of its
+  sections (Rule 22 as amended); `check-rules.sh` allows it at the end of one part and the start of the next.
+  [2026-12-06 16:06:59](DEVLOG/DEVLOG2.md#160659-a-day-longer-than-a-part-and-the-win-streak-kept-while-the-application-runs)

@@ -32,6 +32,21 @@ pub struct Batch {
     pub warnings: Vec<String>,
     pub unlimited: bool,
     pub selected: Option<crate::Selected>,
+    pub streak: Option<Streak>,
+}
+
+impl Batch {
+    pub fn failed(profile: u32, error: &FetchError) -> Self {
+        let selected = Some(Selected { name: None, profile_id: Some(profile) });
+        Self { warnings: vec![error.to_string()], selected, ..Self::default() }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Streak {
+    pub wins: usize,
+    pub from: crate::PlayedAt,
+    pub to: crate::PlayedAt,
 }
 
 #[derive(Debug)]
@@ -111,7 +126,7 @@ pub fn fetch(
     }
     let selected = Some(Selected { name: player_name(profile, ask), profile_id: Some(profile) });
     let (loaded, warnings) = fetch_all(&games, folder, ask, report);
-    Ok(Batch { loaded, warnings, unlimited: false, selected })
+    Ok(Batch { loaded, warnings, unlimited: false, selected, streak: None })
 }
 
 fn stopped(rest: &[Match]) -> String {

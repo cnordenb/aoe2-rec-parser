@@ -1,6 +1,7 @@
 # Development log, part 1
 
-Part 1 of the development log. The decisions made in the log are listed in [DECISIONS.md](../DECISIONS.md).
+Part 1 of the development log. It goes on in [part 2](DEVLOG2.md). The decisions made in the log are listed in
+[DECISIONS.md](../DECISIONS.md).
 
 - [2026-12-06](#2026-12-06)
 
@@ -984,43 +985,3 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
    with the match lines of Requirement 196, until its own text is given.
 8. **Asking ageofempires.com.** A disconnect abuse report then needs the network, to read the win streak and count
    the matches. Proposal: while it reads them, the progress shows as for a fetch, and a failure says why.
-
-### 16:02:48: the questions on the text of a report answered
-
-#### What changed
-
-- **Answers.** Of the questions of [15:56:28](#155628-requirements-drafted-for-the-text-of-a-report):
-  - n is the number of matches whose recordings the report includes, and the text says "at least n" (1);
-  - with a current win streak, a disconnect abuse report takes only the matches within it (2);
-  - without one, the report is made all the same, with no word of a win streak (3);
-  - the "win rate" reads 100% whatever the numbers, as the streak claims it (4);
-  - "Date:" takes a colon like the other fields (5);
-  - no field of a report is "N/A"; a field not known is left out (6);
-  - "Elo deflation" is left as it is, its lines included (7);
-  - a report asks no server for the win streak: it uses what "Current win streak" read, kept from then (8).
-- **Draft.** `documentation/draft_REQUIREMENTS.md` now holds Requirements 189 to 203. Answer 1 was read as one
-  number for both places the example had n: the matches included, the disconnects whose recordings are in
-  `replay_files.zip`. Answer 6 was read as applying to both choices, so the Steam ID and the name are left out of
-  "Reporting player" when not known (189, 190). The win streak is kept while the application runs (198), which is a
-  question below.
-- **Replaced.** Requirement 183's line for "Disconnect abuse", by Requirement 200; and the "N/A" of a Steam ID not
-  yet known, of [15:43:13](#154313-reporting-a-player-built).
-- **Tests.** 147, unchanged; no code was changed.
-- **Checked.** `bash .github/scripts/check-rules.sh` was run.
-- **Documents.** `draft_REQUIREMENTS.md`. `DECISIONS.md`.
-
-#### Not done
-
-- Nothing of the draft is built.
-
-#### Questions
-
-1. **Keeping the win streak.** Read by "Current win streak", it is kept until the application closes. After a
-   restart, recordings opened from "Previous downloads" have no win streak known, and the report says nothing of
-   one. Keeping it between runs would let it go stale: "They currently have" would then be untrue. Proposal: kept
-   while the application runs only (Requirement 198).
-2. **The log over 1000 lines.** With this section, `DEVLOG1.md` has over 1000 lines, all of them the day
-   2026-12-06, so Rule 18 (at most 1000 lines a part) and Rule 22 (a day never split) cannot both be kept; moving the
-   whole day into `DEVLOG2.md` would leave it as long. The day was left whole in `DEVLOG1.md`, and
-   `check-rules.sh` fails on it meanwhile. Proposal: Rule 22 lets a day that alone passes 1000 lines go on in the
-   next part, split between two sections, the next part starting with the day's date again.

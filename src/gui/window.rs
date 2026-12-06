@@ -78,12 +78,7 @@ impl Window {
         self.loader = None;
         match done {
             Ok(batch) => {
-                self.notice = (!batch.warnings.is_empty()).then(|| {
-                    batch.warnings.join(
-                        "
-",
-                    )
-                });
+                self.notice = (!batch.warnings.is_empty()).then(|| batch.warnings.join("\n"));
                 self.held.take(batch, mode);
             }
             Err(why) => self.notice = Some(why),
@@ -121,10 +116,19 @@ impl Window {
         });
     }
 
-    fn messages(&self, ui: &mut Ui) {
+    fn dismiss_button(&mut self, ui: &mut Ui) {
+        let shown = self.held.has_messages() || self.notice.is_some();
+        if shown && ui.button("Dismiss errors").clicked() {
+            self.held.dismiss();
+            self.notice = None;
+        }
+    }
+
+    fn messages(&mut self, ui: &mut Ui) {
         if let Some(loader) = &self.loader {
             ui.label(loader.progress.to_string());
         }
+        self.dismiss_button(ui);
         let error = ui.visuals().error_fg_color;
         self.held.errors.iter().for_each(|e| {
             ui.colored_label(error, format!("Could not load {e}"));
@@ -153,7 +157,9 @@ impl Window {
         let Some(player) = self.held.player.clone() else { return };
         let steam = self.steam.of(player.profile_id, ctx);
         if let Some(violation) = report::show(ctx, &mut self.report, steam != SteamId::Looking) {
-            self.notice = report::make(&self.held.recordings, &player, &steam, violation);
+            let streak = player.profile_id.and_then(|profile| self.held.streaks.get(&profile));
+            let made = (self.held.recordings.as_slice(), &player, &steam);
+            self.notice = report::make(&mut self.report, made, violation, streak);
         }
     }
 

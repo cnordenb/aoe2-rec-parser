@@ -13,6 +13,7 @@ mod format;
 mod load;
 mod names;
 mod report {
+    pub mod text;
     pub mod violations;
     pub mod writing;
 }
@@ -23,7 +24,7 @@ use std::fmt;
 pub use averages::{Averages, Chosen, averages, pickable};
 pub use export::{players_csv, recordings_csv};
 pub use fetch::count::FetchCount;
-pub use fetch::fetching::{Ask, Batch, Failure, FetchError, Loaded, Request, fetch};
+pub use fetch::fetching::{Ask, Batch, Failure, FetchError, Loaded, Request, Streak, fetch};
 pub use fetch::http::{getter, status_failure};
 pub use fetch::steam::{SteamId, steam_id};
 pub use fetch::streak::fetch_streak;
@@ -34,6 +35,7 @@ pub use load::{
 pub use names::Colour;
 pub use parse::parse;
 pub use report::violations::{NoViolations, Report, Violation, make_report};
+pub use report::writing::Written;
 
 pub const TITLE: &str = "AoE2 Rec Parser";
 const NO_TEAM: i8 = 1;

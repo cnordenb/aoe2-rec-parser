@@ -1,7 +1,8 @@
 use std::fmt;
 use std::path::PathBuf;
 
-use crate::{Held, Outcome, Player, Recording, Selected, SteamId, shown};
+use super::text::report_text;
+use crate::{Held, Outcome, Player, Recording, Selected, SteamId, Streak};
 
 const TEN_MINUTES: u64 = 600_000;
 const FORBIDDEN: [char; 9] = ['<', '>', ':', '"', '/', '\u{5c}', '|', '?', '*'];
@@ -45,7 +46,8 @@ impl fmt::Display for NoViolations {
 #[derive(Debug)]
 pub struct Report {
     pub folder: String,
-    pub text: String,
+    pub subject: String,
+    pub body: String,
     pub recordings: Vec<(String, PathBuf)>,
 }
 
@@ -60,22 +62,27 @@ fn violating(held: &Held, profile: u32, violation: Violation) -> bool {
     player.is_some_and(|player| violation.broken_by(player, recording))
 }
 
+fn within(held: &Held, streak: Option<&Streak>) -> bool {
+    streak.is_none_or(|streak| (streak.from..=streak.to).contains(&held.recording.played_at))
+}
+
 pub fn make_report(
     held: &[Held],
     player: &Selected,
     steam: &SteamId,
     violation: Violation,
+    streak: Option<&Streak>,
 ) -> Result<Report, NoViolations> {
     let profile = player.profile_id.ok_or(NoViolations)?;
-    let mut included: Vec<&Held> = held.iter().filter(|held| violating(held, profile, violation)).collect();
+    let streak = streak.filter(|_| violation == Violation::DisconnectAbuse);
+    let kept = |held: &&Held| violating(held, profile, violation) && within(held, streak);
+    let mut included: Vec<&Held> = held.iter().filter(kept).collect();
     if included.is_empty() {
         return Err(NoViolations);
     }
     included.sort_by_key(|held| held.recording.played_at);
-    let (name, steam) = (player.name.as_deref(), shown(if let SteamId::Found(id) = steam { Some(id) } else { None }));
-    let mut text = format!("Subject: {}\n\n", violation.name());
-    text += &format!("Reporting player {} (profile ID {profile}, Steam ID {steam}).\n", shown(name));
-    included.iter().for_each(|held| text += &format!("{}\n", held.recording.played_at));
+    let body = report_text(violation, (player, profile, steam), streak, &included);
     let recordings = included.iter().map(|held| (held.file.clone(), held.path.clone())).collect();
-    Ok(Report { folder: folder_name(name, profile), text, recordings })
+    let (folder, subject) = (folder_name(player.name.as_deref(), profile), violation.name().to_string());
+    Ok(Report { folder, subject, body, recordings })
 }

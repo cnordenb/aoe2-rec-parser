@@ -267,3 +267,26 @@ fn test_095_the_selected_player_stays_selected_when_another_recording_is_selecte
     held.select(1);
     assert_eq!(held.player, Some(Selected { name: Some(String::from("Alice")), profile_id: Some(1001) }));
 }
+
+#[test]
+fn test_096_dismiss_errors_removes_the_files_that_could_not_be_loaded() {
+    let mut held = Collection::default();
+    held.open(&[broken("dismiss_errors")], Mode::Replace);
+    held.dismiss();
+    assert!(held.errors.is_empty());
+}
+
+#[test]
+fn test_097_dismiss_errors_removes_the_recordings_skipped() {
+    let mut held = Collection::default();
+    held.open(&many("dismiss_skipped", 501), Mode::Replace);
+    held.dismiss();
+    assert!(held.skipped.is_empty());
+}
+
+#[test]
+fn test_098_a_file_that_could_not_be_loaded_is_a_message_to_dismiss() {
+    let mut held = Collection::default();
+    held.open(&[broken("to_dismiss")], Mode::Replace);
+    assert!(held.has_messages());
+}

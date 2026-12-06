@@ -1,0 +1,58 @@
+use super::violations::Violation;
+use crate::{Held, Selected, SteamId, Streak};
+
+const STATS: &str = "https://www.ageofempires.com/stats/?profileId=";
+const CONDUCT: &str = concat!(
+    " This blatant disconnect abuse constitutes engaging in behaviour to purposefully undermine matches and goes ",
+    "against the spirit of the game. This is counter to World's Edge's code of conduct."
+);
+const RECORDED: (&str, &str) = ("AgeIIDE_Replay_", ".aoe2record");
+
+fn reporting(player: &Selected, profile: u32, steam: &SteamId) -> String {
+    let name = player.name.as_deref().map_or_else(String::new, |name| format!(" {name}"));
+    let steam = if let SteamId::Found(id) = steam { format!(", Steam ID {id}") } else { String::new() };
+    format!("Reporting player{name} (profile ID {profile}{steam}).")
+}
+
+fn claims(streak: &Streak, profile: u32, count: usize) -> String {
+    let wins = streak.wins;
+    let source = format!("{STATS}{profile}&game=age2&matchType=3");
+    let claimed = format!(" They currently have a \"win streak\" of {wins} according to {source}.");
+    format!(
+        "{claimed} This \"win streak\" spans at least {count} ranked games with a \"win rate\" of 100%: {wins}/{count}."
+    )
+}
+
+fn following(count: usize, within: bool) -> String {
+    let span = if within { " within the span of the \"win streak\"" } else { "" };
+    format!("The following {count} matches are disconnects{span}. You can find their replay files in replay_files.zip.")
+}
+
+fn match_id(file: &str) -> Option<u64> {
+    file.strip_prefix(RECORDED.0)?.strip_suffix(RECORDED.1)?.parse().ok()
+}
+
+fn match_line(held: &Held) -> String {
+    let played = held.recording.played_at.to_string();
+    let (date, time) = played.split_once(' ').unwrap_or((&played, ""));
+    let id = match_id(&held.file).map_or_else(String::new, |id| format!("Match: {id}, "));
+    format!("{id}Date: {date}, Time: {time}, Replay: {}", held.file)
+}
+
+pub(super) fn report_text(
+    violation: Violation,
+    (player, profile, steam): (&Selected, u32, &SteamId),
+    streak: Option<&Streak>,
+    included: &[&Held],
+) -> String {
+    let mut text = reporting(player, profile, steam);
+    if violation == Violation::EloDeflation {
+        included.iter().for_each(|held| text += &format!("\n{}", held.recording.played_at));
+        return text + "\n";
+    }
+    let count = included.len();
+    text += &streak.map_or_else(String::new, |streak| claims(streak, profile, count));
+    text += &format!("{CONDUCT}\n\n{}\n\n", following(count, streak.is_some()));
+    included.iter().for_each(|held| text += &format!("{}\n", match_line(held)));
+    text
+}

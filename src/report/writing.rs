@@ -9,6 +9,11 @@ const CENTRAL: u32 = 0x0201_4B50;
 const END: u32 = 0x0605_4B50;
 const UTF8_NAMES: u16 = 0x0800;
 const FIRST_OF_1980: u16 = 33;
+const MOST_BYTES: u64 = 50_000_000;
+const END_BYTES: u64 = 22;
+const ENTRY_BYTES: u64 = 30 + 46;
+const MOST_ATTACHED: usize = 5;
+const ZIP: &str = "replay_files";
 
 fn crc32(bytes: &[u8]) -> u32 {
     let mut crc = !0_u32;
@@ -60,14 +65,77 @@ fn stored_zip(files: &[(String, Vec<u8>)]) -> Vec<u8> {
     zip
 }
 
+fn zip_name(part: usize, parts: usize) -> String {
+    if parts == 1 { format!("{ZIP}.zip") } else { format!("{ZIP}_{part}.zip") }
+}
+
+fn is_replay_zip(name: &str) -> bool {
+    let numbered =
+        |rest: &str| rest.strip_prefix('_').is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+    name.strip_prefix(ZIP)
+        .and_then(|rest| rest.strip_suffix(".zip"))
+        .is_some_and(|rest| rest.is_empty() || numbered(rest))
+}
+
+fn remove_zips(folder: &Path) -> io::Result<()> {
+    for entry in fs::read_dir(folder)? {
+        let path = entry?.path();
+        if path.file_name().and_then(|name| name.to_str()).is_some_and(is_replay_zip) {
+            fs::remove_file(path)?;
+        }
+    }
+    Ok(())
+}
+
+fn entry_bytes(name: &str, size: u64) -> u64 {
+    ENTRY_BYTES + 2 * name.len() as u64 + size
+}
+
+fn parts_of(entries: &[u64]) -> Vec<usize> {
+    let mut parts: Vec<(usize, u64)> = Vec::new();
+    for &bytes in entries {
+        match parts.last_mut() {
+            Some((count, size)) if *size + bytes <= MOST_BYTES => (*count, *size) = (*count + 1, *size + bytes),
+            _ => parts.push((1, END_BYTES + bytes)),
+        }
+    }
+    parts.into_iter().map(|(count, _)| count).collect()
+}
+
+pub struct Written {
+    pub folder: PathBuf,
+    pub zips: usize,
+}
+
+impl Written {
+    pub fn warning(&self) -> Option<String> {
+        let zips = self.zips;
+        (zips > MOST_ATTACHED).then(|| {
+            format!("The support form takes at most {MOST_ATTACHED} attachments; this report has {zips} zip files.")
+        })
+    }
+}
+
 impl Report {
-    pub fn write(&self, reports: &Path) -> io::Result<PathBuf> {
+    fn parts(&self) -> io::Result<Vec<usize>> {
+        let entry = |(name, path): &(String, PathBuf)| fs::metadata(path).map(|data| entry_bytes(name, data.len()));
+        Ok(parts_of(&self.recordings.iter().map(entry).collect::<io::Result<Vec<_>>>()?))
+    }
+
+    pub fn write(&self, reports: &Path) -> io::Result<Written> {
         let folder = reports.join(&self.folder);
         fs::create_dir_all(&folder)?;
-        fs::write(folder.join("report.txt"), &self.text)?;
+        fs::write(folder.join("report.txt"), format!("Subject: {}\n\n{}", self.subject, self.body))?;
+        remove_zips(&folder)?;
         let read = |(name, path): &(String, PathBuf)| fs::read(path).map(|data| (name.clone(), data));
-        let files = self.recordings.iter().map(read).collect::<io::Result<Vec<_>>>()?;
-        fs::write(folder.join("replay_files.zip"), stored_zip(&files))?;
-        Ok(folder)
+        let parts = self.parts()?;
+        let mut rest = self.recordings.as_slice();
+        for (index, &count) in parts.iter().enumerate() {
+            let (part, after) = rest.split_at(count);
+            rest = after;
+            let files = part.iter().map(read).collect::<io::Result<Vec<_>>>()?;
+            fs::write(folder.join(zip_name(index + 1, parts.len())), stored_zip(&files))?;
+        }
+        Ok(Written { folder, zips: parts.len() })
     }
 }

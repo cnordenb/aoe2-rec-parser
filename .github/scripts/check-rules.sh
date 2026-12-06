@@ -108,8 +108,9 @@ check_devlog_days() {
   local days dupes
   days="$(printf '%s' "$devlog_days" | grep . || true)"
   [ -z "$days" ] && return 0
+  days="$(printf '%s\n' "$days" | uniq)"
   dupes="$(printf '%s\n' "$days" | sort | uniq -d)"
-  [ -z "$dupes" ] || fail "Days with more than one entry, or split between parts (Rules 20 and 22): $(joined "$dupes")"
+  [ -z "$dupes" ] || fail "Days with more than one entry, or split apart (Rules 20 and 22): $(joined "$dupes")"
   printf '%s\n' "$days" | sort -c 2> /dev/null || fail "The days of the development log are not in order"
 }
 

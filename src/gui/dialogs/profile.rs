@@ -22,11 +22,20 @@ impl Wanted {
         if let Self::Latest(_, count) = self { count.get() as usize } else { 0 }
     }
 
-    fn run(self, folder: &Path, ask: Ask, report: &mut dyn FnMut(Progress)) -> Result<Batch, FetchError> {
+    fn attempt(self, folder: &Path, ask: Ask, report: &mut dyn FnMut(Progress)) -> Result<Batch, FetchError> {
         match self {
             Self::Latest(id, count) => fetch(id, count, folder, ask, report),
             Self::Streak(id) => fetch_streak(id, folder, ask, report),
         }
+    }
+
+    fn id(self) -> u32 {
+        let (Self::Latest(id, _) | Self::Streak(id)) = self;
+        id
+    }
+
+    fn run(self, folder: &Path, ask: Ask, report: &mut dyn FnMut(Progress)) -> Batch {
+        self.attempt(folder, ask, report).unwrap_or_else(|error| Batch::failed(self.id(), &error))
     }
 
     fn chosen(id: u32, count: FetchCount, latest: bool, streak: bool) -> Option<Self> {
@@ -78,7 +87,7 @@ pub fn show(ctx: &Context, profile: &mut Profile, count: &mut FetchCount, idle: 
 pub fn fetching(wanted: Wanted) -> (Job, Progress) {
     let job: Job = Box::new(move |report| {
         let (mut ask, folder) = (getter(), downloads());
-        wanted.run(&folder, &mut ask, report).map_err(|error| error.to_string())
+        Ok(wanted.run(&folder, &mut ask, report))
     });
     (job, Progress { stage: Stage::Fetching, done: 0, total: wanted.total() })
 }

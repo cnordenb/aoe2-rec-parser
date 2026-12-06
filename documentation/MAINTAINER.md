@@ -48,7 +48,7 @@ library's `Collection`, so the library can be tested without a window.
 | `src/averages.rs` | `averages`, the numbers of the averages panel, and `pickable`, the players the user may pick. |
 | `src/export.rs` | The two CSV exports. |
 | `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
-| `src/report/` | Reporting a player: which matches are included and the text, `violations.rs`, and the folder with `report.txt` and `replay_files.zip`, `writing.rs`; see [How a report is made](#how-a-report-is-made). |
+| `src/report/` | Reporting a player: which matches are included, `violations.rs`, the body, `text.rs`, and the folder with `report.txt` and the zip files, `writing.rs`; see [How a report is made](#how-a-report-is-made). |
 | `src/gui/main.rs` | Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
 | `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the footer bar, and where each part is drawn. |
 | `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
@@ -159,7 +159,9 @@ is not on Steam has none, and is shown "N/A".
 
 The selected player is kept in `Collection`, with the selected recording, so that it stays when another recording is
 selected. Each fetch makes the profile ID's player the selected player, by the `selected` of its `Batch`, with the
-name ageofempires.com shows: `user.userName` of `GetFullStats`, read by `player_name` in `streak.rs`.
+name ageofempires.com shows: `user.userName` of `GetFullStats`, read by `player_name` in `streak.rs`. A fetch that
+fails is turned by `Batch::failed` into a batch with no recordings, the error as its warning and the profile ID's
+player, with no name, as `selected`; `Wanted::run` in `src/gui/dialogs/profile.rs` does that.
 
 When a server answers 429, too many requests, `status_failure` in `http.rs` turns it into `Failure::TooMany`, and
 `fetch_all` in `fetching.rs` stops: the recordings fetched before it are kept, and a warning names the matches not
@@ -170,11 +172,25 @@ fetched. Any other answer that fails stays an error of its match, and the fetch 
 "Report player", beside the player card, reports the selected player. `make_report` in
 `src/report/violations.rs` picks, among the recordings held, those in which the player played that break the
 `Violation` chosen: `EloDeflation`, a ranked match under 00:10:00 that the player lost, or `DisconnectAbuse`, a match
-with no recorded winner. It writes the text of `report.txt` and the folder's name, such as `Hera 8908806`.
+with no recorded winner, within the player's win streak if one is known. Its text is written by `report_text` in
+`src/report/text.rs`, and the folder's name, such as `Hera 8908806`, by `folder_name`. A field not known is left out
+of the text, never shown as "N/A". A `Report` holds a `subject`, the violation's name, and a `body`. The win streak is the `Streak` that "Current win streak" read: `fetch_streak` puts
+it in its `Batch`, and `Collection::take` keeps it in `streaks`, by profile ID, until the program closes. A report
+asks no server.
 `Report::write` in `src/report/writing.rs` then writes the folder in `reports` beside the program, with `report.txt`
-and `replay_files.zip`, whose recordings are stored without compression. Each recording is read from `Held::path`.
-Last, `src/gui/dialogs/report.rs` has Windows' `explorer` open the folder and the support form's address, which
-Windows opens in the default browser. To change the form, change `SUPPORT` there.
+and the recordings in zip files of at most `MOST_BYTES`, 50 000 000 bytes, the most the support form takes, oldest
+first, stored without compression. `parts_of` fills each zip file while the next recording fits, from the sizes of
+the files, as `entry_bytes` and `END_BYTES` reckon a zip file's size exactly. One zip file is `replay_files.zip`, more
+are `replay_files_1.zip`, `replay_files_2.zip` and so on. It first removes every such zip file already in the folder.
+Each recording is read from `Held::path`. `write` returns a `Written`, whose `warning` warns of more zip files than
+`MOST_ATTACHED`, 5, the most attachments the support form takes.
+
+Last, `src/gui/dialogs/report.rs` shows the subject and body in the report window, which opens centred in the
+application's window at `OPENED`, 1320 by 1040 points, or the application's window's size if smaller, and can be
+resized; in fields to edit, each with a
+"Copy" button, and the warning; an edit is lost when the window closes or the next report is made. It has Windows'
+`explorer` open the folder, and `rundll32 url.dll,FileProtocolHandler` the support form's address in the default
+browser; `explorer` given that address opens the Documents folder. To change the form, change `SUPPORT` there.
 
 ### Tests
 

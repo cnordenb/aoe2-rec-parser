@@ -5,7 +5,7 @@ chief developer - the person who alone writes the requirements, named in Rule 2
 test - a check of the project, run on every push and listed by its number in TESTS.md, e.g. "Test 15"
 log - the development log in documentation/DEVLOG/: what changed in the project, why, and what is left
 part - one file of the log, DEVLOG1.md, DEVLOG2.md and so on, each of at most 1000 lines
-day - the entry of the log for one date, titled by it, e.g. "2026-11-02", never split between two parts
+day - the entry of the log for one date, titled by it, e.g. "2026-11-02", split between parts only past 1000 lines
 section - one change recorded under its day, titled by its time if it was the first written in that minute
 decision - a choice made in a section and listed by subject in DECISIONS.md, with a link to that section
 question - a numbered point for the chief developer at the end of a section, open until a later section answers it
@@ -42,6 +42,7 @@ fetch - to download a match's recording from the game's servers and load it, as 
 downloads - the folder beside the program file where each recording fetched is saved, e.g. AgeIIDE_Replay_7.aoe2record
 number of matches to fetch - how many of the latest matches of the match list "Fetch" fetches, 1 to 100, at first 50
 current win streak - the latest wins in a row of a profile ID in ranked 1v1, as many as ageofempires.com shows
+win streak span - from the oldest to the newest win of the current win streak, as "Current win streak" read it
 win streak fetch - "Current win streak": every match from the oldest to the newest win of the current win streak
 batch - the recordings of one load or fetch, with its warnings and whether the limit of 500 held applies to it
 Steam ID - the 17-digit number by which Steam knows a player, e.g. 76561198016676609; aoe2companion gives it
@@ -51,6 +52,8 @@ savegame folder - where the game saves the user's own recordings: Games\Age of E
 raw mouse motion - the mouse's own movement reports, apart from the cursor; the application asks Windows for none
 player card - the box above the recording list, right of the averages panel, showing the selected player
 Winner - the row of the detail pane naming the recorded winner: the name for a team of one, else "Team n"
-report - a folder in "reports" beside the program with report.txt and replay_files.zip, about the selected player
+report - a folder in "reports" beside the program with report.txt and zip files of replays, about the selected player
 Elo deflation - the choice of a report that takes ranked matches under 00:10:00 that the reported player lost
 Disconnect abuse - the choice of a report that takes matches with no recorded winner
+report subject - the first part of a report's text: Elo deflation or Disconnect abuse, as chosen
+report body - the rest of a report's text, from the line naming the reported player

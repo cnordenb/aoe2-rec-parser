@@ -3,10 +3,11 @@ use std::path::Path;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
+use super::fetching::Streak;
 use super::fetching::{Ask, Batch, FetchError, Request, fetch_all};
 use super::sources::{Match, Played, page_of, stats_request, streak_list_url};
 use crate::format::unix_seconds;
-use crate::{Progress, Selected};
+use crate::{PlayedAt, Progress, Selected};
 
 const MOST_PAGES: u32 = 100;
 
@@ -110,7 +111,8 @@ pub fn fetch_streak(
     if streak == 0 {
         return Err(FetchError::NoStreak(profile));
     }
-    let played = played_within(span(profile, streak, ask)?, profile, ask)?;
+    let bounds = span(profile, streak, ask)?;
+    let played = played_within(bounds, profile, ask)?;
     if played.is_empty() {
         return Err(FetchError::Empty(profile));
     }
@@ -119,5 +121,6 @@ pub fn fetch_streak(
     let (loaded, stopped) = fetch_all(&games, folder, ask, report);
     warnings.extend(stopped);
     let selected = Some(Selected { name: full.name(), profile_id: Some(profile) });
-    Ok(Batch { loaded, warnings, unlimited: true, selected })
+    let (from, to) = (PlayedAt::from_unix(bounds.0 as u32), PlayedAt::from_unix(bounds.1 as u32));
+    Ok(Batch { loaded, warnings, unlimited: true, selected, streak: Some(Streak { wins: streak, from, to }) })
 }

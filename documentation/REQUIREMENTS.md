@@ -265,3 +265,94 @@
 187. When the report is made, the application will open its folder in the Windows file manager.
 188. When the report is made, the application will open
      https://support.ageofempires.com/hc/en-us/requests/new?ticket_form_id=360001706471 in the default web browser.
+
+     ## Fields that are not known
+
+189. When the selected player's Steam ID is not known, the line of Requirement 181 will leave out ", Steam ID s".
+190. When the selected player's name is not known, the line of Requirement 181 will leave out the name.
+
+## The text of a report for disconnect abuse
+
+191. When the profile ID's current win streak is known, the line of Requirement 181 for "Disconnect abuse" will go on
+     with: ' They currently have a "win streak" of w according to
+     https://www.ageofempires.com/stats/?profileId=p&game=age2&matchType=3. This "win streak" spans at least n ranked
+     games with a "win rate" of 100%: w/n.'
+192. In Requirement 191, w will be the current win streak and p the profile ID.
+193. In Requirements 191, 194 and 195, n will be the number of matches included.
+194. The line of Requirement 181 for "Disconnect abuse" will end with: ' This blatant disconnect abuse constitutes
+     engaging in behaviour to purposefully undermine matches and goes against the spirit of the game. This is counter
+     to World's Edge's code of conduct.'
+195. After a blank line, "report.txt" for "Disconnect abuse" will go on with 'The following n matches are disconnects
+     within the span of the "win streak". You can find their replay files in replay_files.zip.' when the current
+     win streak is known.
+196. When the current win streak is not known, the text of Requirement 195 will leave out ' within the span of the
+     "win streak"'.
+197. When the current win streak is known, a report for "Disconnect abuse" will include only matches that started
+     from the oldest to the newest win of the current win streak.
+198. The current win streak of a profile ID will be the one that "Current win streak" read last for the profile ID
+     since the application was started.
+199. A report will ask no server for the current win streak.
+
+## The line of each match
+
+200. After a blank line, "report.txt" for "Disconnect abuse" will have one line for each match included, as "Match:
+     i, Date: YYYY-MM-DD, Time: hh:mm:ss UTC, Replay: f", with the match ID, the date and time the match was played,
+     and the recording's file name.
+201. The match ID will be the number in a recording's file name of the form "AgeIIDE_Replay_i.aoe2record".
+202. When a recording's file name holds no match ID, the line of Requirement 200 will leave out "Match: i, ".
+203. "report.txt" will show no field as "N/A".
+
+## Dismissing messages
+
+204. While the window shows an error message, it will have a "Dismiss errors" button.
+205. "Dismiss errors" will remove every error message the window shows.
+206. "Dismiss errors" will also remove the warning of Requirement 8 that names the recordings skipped.
+
+## The subject and the body
+
+207. When the report is made, the report window will show a text field "Subject" holding the choice of Requirement
+     167.
+208. When the report is made, the report window will show a text field "Body" holding the text of Requirements 181 to
+     203.
+209. The user will be able to edit the text of "Subject".
+210. The user will be able to edit the text of "Body".
+211. The report window will have a "Copy" button beside "Subject".
+212. The report window will have a "Copy" button beside "Body".
+213. "Copy" beside "Subject" will copy the text of "Subject" to the clipboard.
+214. "Copy" beside "Body" will copy the text of "Body" to the clipboard.
+
+## Replay files in parts
+
+215. The folder will hold zip files that together hold the recording of each match included.
+216. (RESCINDED.)
+217. The recordings will be put in the zip files in the order the matches were played, the oldest first.
+218. When there is more than one zip file, they will be named "replay_files_1.zip", "replay_files_2.zip", and so on,
+     in that order.
+223. When there is one zip file, it will be named "replay_files.zip".
+219. "Make report" will remove from the folder every zip file that an earlier report made and this one does not.
+
+## More than five zip files
+
+220. When a report makes more than 5 zip files, the report window will show the warning "The support form takes at
+     most 5 attachments; this report has n zip files.", with n the number of zip files.
+
+## Edits
+
+221. An edit of "Subject" or "Body" will be kept until the next report is made or the report window is closed.
+222. The application will save no edit of "Subject" or "Body".
+
+## The report window
+
+224. The report window will open centred in the application's window.
+225. The user will be able to resize the report window.
+226. The report window will open twice as wide and twice as high as it opened with Requirements 165 to 223 alone.
+
+## The player of a fetch that fails
+
+227. When a fetch by profile ID fails, the player of that profile ID will be the selected player.
+
+## Zip files of at most 50 MB
+
+228. No zip file of Requirement 215 will be larger than 50 000 000 bytes.
+229. A new zip file will be started only when the next recording would make the zip file larger than 50 000 000
+     bytes.
