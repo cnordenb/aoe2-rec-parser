@@ -1,9 +1,12 @@
 # Instructions for AI agents
 
-{{PROJECT_NAME}}: {{PROJECT_DESCRIPTION}}
+aoe2-rec-parser: A Windows desktop application that reads Age of Empires II: Definitive Edition recorded games (.aoe2record files),
+opened by drag and drop or a file dialog, and shows their match data, player data, chat and averages, for players who
+want to review their games.
 
-- Stack: {{STACK}}
-- Run the tests: `{{TEST_COMMAND}}`
+- Stack: Rust (latest stable, edition 2024), eframe/egui 0.38 for the GUI, rfd for file dialogs, miniz_oxide to
+  inflate the recording's header, and `cargo test`
+- Run the tests: `cargo test`, and `cargo test -- --ignored` for the real recordings kept in `temp/`
 - Check the rules a script can check: `bash .github/scripts/check-rules.sh` (Git Bash on Windows)
 
 ## Read before changing anything

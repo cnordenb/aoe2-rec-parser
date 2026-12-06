@@ -17,10 +17,23 @@ jobs:
         env:
           TEMPLATE: ${{ github.event.repository.is_template }}
         run: bash .github/scripts/check-rules.sh
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        shell: bash
+        run: |
+          git init --quiet .
+          git fetch --quiet --depth=1 \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "${{ github.sha }}"
+          git checkout --quiet FETCH_HEAD
+      - name: Install the Rust toolchain
+        run: rustup update stable && rustup default stable
       - name: Run the tests
-        if: always()
+        shell: bash
         env:
-          TEST_COMMAND: ''
+          TEST_COMMAND: 'cargo test --locked'
         run: |
           if [ -z "$TEST_COMMAND" ]; then
             echo "::warning::No tests run yet: set TEST_COMMAND in .github/workflows/checks.yml."

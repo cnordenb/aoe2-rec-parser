@@ -1,0 +1,64 @@
+use crate::{Column, Held, shown};
+
+const BYTE_ORDER_MARK: char = '\u{feff}';
+const PLAYER_HEADINGS: [&str; 10] =
+    ["File", "Date played", "Team", "Name", "Colour", "Civilization", "Rating", "Profile ID", "APM", "Outcome"];
+
+fn field(value: &str) -> String {
+    if value.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value.to_owned()
+    }
+}
+
+fn line(values: &[String]) -> String {
+    let fields: Vec<String> = values.iter().map(|value| field(value)).collect();
+    format!("{}\r\n", fields.join(","))
+}
+
+fn document(headings: Vec<String>, rows: Vec<Vec<String>>) -> String {
+    let mut text = String::from(BYTE_ORDER_MARK);
+    text.push_str(&line(&headings));
+    rows.iter().for_each(|row| text.push_str(&line(row)));
+    text
+}
+
+pub fn recordings_csv(held: &[Held]) -> String {
+    let mut headings = vec![String::from("File")];
+    headings.extend(Column::ALL.iter().map(|column| column.heading().to_owned()));
+    let rows = held.iter().map(|held| {
+        let mut row = vec![held.file.clone()];
+        row.extend(Column::ALL.iter().map(|column| column.value(&held.recording)));
+        row
+    });
+    document(headings, rows.collect())
+}
+
+fn player_rows(held: &Held) -> Vec<Vec<String>> {
+    let game = &held.recording;
+    let teams = game.teams();
+    let numbered =
+        teams.iter().enumerate().flat_map(|(index, team)| team.iter().map(move |player| (index + 1, *player)));
+    numbered
+        .map(|(team, player)| {
+            vec![
+                held.file.clone(),
+                game.played_at.to_string(),
+                team.to_string(),
+                player.name.clone(),
+                shown(player.colour.map(|colour| colour.name)),
+                shown(player.civilization),
+                shown(player.rating),
+                shown(player.profile_id),
+                shown(game.apm(player).map(|apm| format!("{apm:.0}"))),
+                shown(player.outcome),
+            ]
+        })
+        .collect()
+}
+
+pub fn players_csv(held: &[Held]) -> String {
+    let headings = PLAYER_HEADINGS.iter().map(|heading| String::from(*heading)).collect();
+    document(headings, held.iter().flat_map(player_rows).collect())
+}

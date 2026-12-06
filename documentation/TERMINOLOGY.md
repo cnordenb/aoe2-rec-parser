@@ -12,3 +12,25 @@ question - a numbered point for the chief developer at the end of a section, ope
 success criterion - a numbered WCAG 2.2 statement at level A or AA that the interface must meet, e.g. "2.1.1 Keyboard"
 human verification - a person's check that a success criterion holds, needed where no test can check it in full
 deletion - root level untracked directory where clankers move stuff they want deleted
+recording - an .aoe2record file of one game, saved by Age of Empires II: Definitive Edition, e.g. "MP Replay.aoe2record"
+header - the compressed first part of a recording, holding the date played, the settings and the player slots
+player slot - one of the eight places for a player in the header, used or empty
+body - the part of a recording after the header: operations, one after another, to the end of the file
+operation - one step of the body, starting with its kind, e.g. an action, a sync, a chat message
+sync - an operation that moves the game's clock on; the game length is the sum of all syncs, in in-game time
+command - an action that a player gave, one operation each
+resignation - a command by which a player gives up the game
+recorded winner - the one team none of whose players resigned, in a recording with at least one resignation
+postgame block - the operation that ends some recordings and holds the players' ratings
+taunt - a numbered chat message that the game turns into a fixed text, e.g. taunt 14, "Start the Game Already"
+held - of a recording: loaded by the application and not removed or cleared since; at most 50 at a time
+recording list - the table at the window's left with one row for each recording held, sortable by each column
+detail pane - the part of the window at the right that shows the recording selected in the recording list
+averages panel - the part above the recording list that shows averages over every recording held
+team format - the size of each team in a game joined by "v", AI players counted, e.g. "1v1", "2v1", "1v1v1"
+game type - the kind of game set in a recording, e.g. "RM" (Random Map), "DM" (Death Match), "EW" (Empire Wars)
+Drop/Disconnect - the recording list's column that is true for a recording that has no recorded winner
+APM - a player's commands in a recording divided by the game's length in real-time minutes
+pooled APM - the mean APM of every player, AI players left out, over every recording held
+chosen player - a player the averages panel shows averages for: one in every recording held, or one the user picked
+"N/A" - the text shown for any value that cannot be determined from a recording

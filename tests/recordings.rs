@@ -1,0 +1,178 @@
+mod synthetic;
+
+use std::fs;
+use std::path::PathBuf;
+
+use aoe2_rec_parser::{Collection, Column, GameLength, Mode, PlayedAt, Progress, TITLE, parse};
+use synthetic::{Game, action, chat, checksum_sync, postgame, recording, sync, view_lock};
+
+#[test]
+fn test_58_date_played_is_read_from_the_recording() {
+    let file = recording(&Game { timestamp: 1_792_256_955, ..Game::default() }, &[sync(100)]);
+    assert_eq!(parse(&file).unwrap().played_at, PlayedAt::from_unix(1_792_256_955));
+}
+
+#[test]
+fn test_59_date_played_is_shown_as_iso_date_and_time_in_utc() {
+    assert_eq!(PlayedAt::from_unix(951_782_400).to_string(), "2000-02-29 00:00:00 UTC");
+}
+
+#[test]
+fn test_60_game_length_is_the_in_game_time_of_every_sync() {
+    let operations = [sync(104), view_lock(), action(12), checksum_sync(13), chat("{}"), sync(883)];
+    assert_eq!(parse(&recording(&Game::default(), &operations)).unwrap().length, GameLength::from_millis(1000));
+}
+
+#[test]
+fn test_61_game_length_is_shown_as_hours_minutes_and_seconds() {
+    assert_eq!(GameLength::from_millis(3_725_999).to_string(), "01:02:05");
+}
+
+fn write(dir: &str, name: &str, bytes: &[u8]) -> PathBuf {
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(dir);
+    fs::create_dir_all(&folder).unwrap();
+    let path = folder.join(name);
+    fs::write(&path, bytes).unwrap();
+    path
+}
+
+fn good(dir: &str) -> PathBuf {
+    write(dir, "good.aoe2record", &recording(&Game::default(), &[sync(1000)]))
+}
+
+fn lasting(dir: &str, millis: u32) -> PathBuf {
+    write(dir, &format!("{millis}.aoe2record"), &recording(&Game::default(), &[sync(millis)]))
+}
+
+fn many(dir: &str, count: u32) -> Vec<PathBuf> {
+    (1..=count).map(|millis| lasting(dir, millis)).collect()
+}
+
+fn lengths(held: &Collection) -> Vec<u64> {
+    held.recordings.iter().map(|held| held.recording.length.millis()).collect()
+}
+
+fn broken(dir: &str) -> PathBuf {
+    write(dir, "broken.aoe2record", b"not a recording")
+}
+
+#[test]
+fn test_62_a_file_that_fails_is_named_with_the_reason() {
+    let mut held = Collection::default();
+    held.open(&[broken("named")], Mode::Replace);
+    assert_eq!(held.errors[0].to_string(), "broken.aoe2record: the file is not a recording");
+}
+
+#[test]
+fn test_63_the_valid_files_of_a_drop_load_when_others_fail() {
+    let mut held = Collection::default();
+    held.open(&[broken("mixed"), good("mixed")], Mode::Replace);
+    assert_eq!(held.recordings.len(), 1);
+}
+
+#[test]
+fn test_64_a_drop_that_loads_nothing_keeps_the_recordings_held() {
+    let mut held = Collection::default();
+    held.open(&[good("kept")], Mode::Replace);
+    held.open(&[broken("kept")], Mode::Replace);
+    assert_eq!(held.recordings.len(), 1);
+}
+
+#[test]
+fn test_65_a_recording_that_ends_in_a_postgame_block_gives_its_length() {
+    let file = recording(&Game::default(), &[sync(1000), postgame()]);
+    assert_eq!(parse(&file).unwrap().length, GameLength::from_millis(1000));
+}
+
+#[test]
+fn test_66_several_recordings_load_together() {
+    let mut held = Collection::default();
+    held.open(&many("several", 3), Mode::Replace);
+    assert_eq!(held.recordings.len(), 3);
+}
+
+#[test]
+fn test_67_at_most_50_recordings_are_held() {
+    let mut held = Collection::default();
+    held.open(&many("limit", 52), Mode::Replace);
+    assert_eq!(held.recordings.len(), 50);
+}
+
+#[test]
+fn test_68_the_recordings_skipped_for_the_limit_are_named() {
+    let mut held = Collection::default();
+    held.open(&many("skipped", 52), Mode::Replace);
+    assert_eq!(held.skipped, vec!["51.aoe2record", "52.aoe2record"]);
+}
+
+#[test]
+fn test_69_new_recordings_can_be_added_to_those_held() {
+    let mut held = Collection::default();
+    held.open(&[lasting("added", 1)], Mode::Replace);
+    held.open(&[lasting("added", 2)], Mode::Add);
+    assert_eq!(lengths(&held), vec![1, 2]);
+}
+
+#[test]
+fn test_70_new_recordings_replace_those_held_by_default() {
+    let mut held = Collection::default();
+    held.open(&[lasting("replaced", 1)], Mode::default());
+    held.open(&[lasting("replaced", 2)], Mode::default());
+    assert_eq!(lengths(&held), vec![2]);
+}
+
+#[test]
+fn test_71_loading_shows_its_progress() {
+    assert_eq!(Progress { done: 2, total: 5 }.to_string(), "Parsing 2/5");
+}
+
+#[test]
+fn test_72_the_window_has_its_title() {
+    assert_eq!(TITLE, "AoE2 Rec Parser");
+}
+
+#[test]
+fn test_73_clear_removes_every_recording() {
+    let mut held = Collection::default();
+    held.open(&many("cleared", 2), Mode::Replace);
+    held.clear();
+    assert_eq!(held.recordings.len(), 0);
+}
+
+#[test]
+fn test_74_the_recording_list_has_its_columns() {
+    let headings: Vec<&str> = Column::ALL.iter().map(|column| column.heading()).collect();
+    let expected = ["Date played", "Map", "Length", "Team format", "Game type", "Ranked", "Drop/Disconnect"];
+    assert_eq!(headings, expected);
+}
+
+#[test]
+fn test_75_drop_disconnect_is_true_without_a_recorded_winner() {
+    let game = parse(&recording(&Game::default(), &[sync(1000)])).unwrap();
+    assert_eq!(Column::DropDisconnect.value(&game), "Yes");
+}
+
+#[test]
+fn test_76_a_column_heading_sorts_the_list() {
+    let mut held = Collection::default();
+    held.open(&[lasting("sorted", 3), lasting("sorted", 1), lasting("sorted", 2)], Mode::Replace);
+    held.sort(Column::Length);
+    assert_eq!(lengths(&held), vec![1, 2, 3]);
+}
+
+#[test]
+fn test_77_the_same_heading_again_reverses_the_sort() {
+    let mut held = Collection::default();
+    held.open(&[lasting("reversed", 3), lasting("reversed", 1), lasting("reversed", 2)], Mode::Replace);
+    held.sort(Column::Length);
+    held.sort(Column::Length);
+    assert_eq!(lengths(&held), vec![3, 2, 1]);
+}
+
+#[test]
+fn test_78_remove_takes_one_recording_away() {
+    let mut held = Collection::default();
+    held.open(&many("removed", 3), Mode::Replace);
+    held.remove(1);
+    assert_eq!(lengths(&held), vec![1, 3]);
+}

@@ -1,0 +1,81 @@
+use std::collections::BTreeMap;
+
+use super::reader::{Reader, signed, word};
+use crate::{Outcome, ParseError, Player, names};
+
+const HUMAN: u32 = 2;
+const NO_PROFILE: u32 = u32::MAX;
+
+pub struct Slot {
+    number: i32,
+    colour: i32,
+    team: i8,
+    civilization: u32,
+    name: String,
+    kind: u32,
+    profile: u32,
+}
+
+fn names(reader: &mut Reader) -> Result<String, ParseError> {
+    reader.text()?;
+    reader.take(1)?;
+    let ai_name = reader.text()?;
+    reader.text()?;
+    let name = reader.text()?;
+    Ok(if name.is_empty() { ai_name } else { name })
+}
+
+pub fn slot(reader: &mut Reader) -> Result<Slot, ParseError> {
+    let choice = reader.array::<28>()?;
+    reader.take((word(&choice, 24) as usize).saturating_mul(4))?;
+    let name = names(reader)?;
+    let identity = reader.array::<30>()?;
+    reader.text()?;
+    Ok(Slot {
+        number: signed(&identity, 12),
+        colour: signed(&choice, 4),
+        team: choice[10] as i8,
+        civilization: word(&choice, 20),
+        name,
+        kind: word(&identity, 0),
+        profile: word(&identity, 4),
+    })
+}
+
+pub fn present(slots: Vec<Slot>) -> Vec<Player> {
+    slots.into_iter().filter_map(|slot| Some((u8::try_from(slot.number).ok()?, slot))).map(player).collect()
+}
+
+fn player((number, slot): (u8, Slot)) -> Player {
+    Player {
+        number,
+        name: slot.name,
+        team: slot.team,
+        colour: names::colour(slot.colour),
+        civilization: names::civilization(slot.civilization),
+        rating: None,
+        profile_id: (slot.profile != NO_PROFILE).then_some(slot.profile),
+        ai: slot.kind != HUMAN,
+        commands: 0,
+        outcome: None,
+    }
+}
+
+pub fn count(players: &mut [Player], commands: &BTreeMap<u8, u32>, ratings: &BTreeMap<u8, i32>) {
+    for player in players {
+        player.commands = commands.get(&player.number).copied().unwrap_or(0);
+        player.rating = ratings.get(&player.number).copied();
+    }
+}
+
+pub fn decide(players: &mut [Player], resigned: &[u8], teams: &[Vec<u8>]) {
+    let standing: Vec<&Vec<u8>> = teams.iter().filter(|team| !team.iter().any(|n| resigned.contains(n))).collect();
+    let [winners] = standing.as_slice() else { return };
+    if resigned.is_empty() {
+        return;
+    }
+    for player in players {
+        let won = winners.contains(&player.number);
+        player.outcome = Some(if won { Outcome::Won } else { Outcome::Lost });
+    }
+}

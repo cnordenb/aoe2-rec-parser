@@ -1,0 +1,125 @@
+pub const CIVILIZATIONS: [&str; 62] = [
+    "Britons",
+    "Franks",
+    "Goths",
+    "Teutons",
+    "Japanese",
+    "Chinese",
+    "Byzantines",
+    "Persians",
+    "Saracens",
+    "Turks",
+    "Vikings",
+    "Mongols",
+    "Celts",
+    "Spanish",
+    "Aztecs",
+    "Mayans",
+    "Huns",
+    "Koreans",
+    "Italians",
+    "Hindustanis",
+    "Incas",
+    "Magyars",
+    "Slavs",
+    "Portuguese",
+    "Ethiopians",
+    "Malians",
+    "Berbers",
+    "Khmer",
+    "Malay",
+    "Burmese",
+    "Vietnamese",
+    "Bulgarians",
+    "Tatars",
+    "Cumans",
+    "Lithuanians",
+    "Burgundians",
+    "Sicilians",
+    "Poles",
+    "Bohemians",
+    "Dravidians",
+    "Bengalis",
+    "Gurjaras",
+    "Romans",
+    "Armenians",
+    "Georgians",
+    "Achaemenids",
+    "Athenians",
+    "Spartans",
+    "Shu",
+    "Wu",
+    "Wei",
+    "Jurchens",
+    "Khitans",
+    "Macedonians",
+    "Thracians",
+    "Puru",
+    "Muisca",
+    "Mapuche",
+    "Tupi",
+    "Saxons",
+    "Varangians",
+    "Danes",
+];
+
+pub const GAME_TYPES: [(u32, &str); 15] = [
+    (0, "RM"),
+    (1, "Regicide"),
+    (2, "DM"),
+    (3, "Scenario"),
+    (4, "Campaign"),
+    (6, "King of the Hill"),
+    (7, "Wonder Race"),
+    (8, "Defend the Wonder"),
+    (9, "Turbo Random"),
+    (10, "Capture the Relic"),
+    (11, "Sudden Death"),
+    (12, "Battle Royale"),
+    (13, "EW"),
+    (15, "Co-op Campaign"),
+    (16, "D3"),
+];
+
+pub const VICTORY_CONDITIONS: [(u32, &str); 9] = [
+    (0, "Standard"),
+    (1, "Conquest"),
+    (2, "Time Limit"),
+    (3, "Score Limit"),
+    (4, "Custom"),
+    (7, "Time Limit"),
+    (8, "Score Limit"),
+    (9, "Regicide"),
+    (11, "Last Man Standing"),
+];
+
+pub const STARTING_RESOURCES: [(u32, &str); 4] = [(0, "Standard"), (1, "Low"), (2, "Medium"), (3, "High")];
+
+pub const STARTING_AGES: [(u32, &str); 6] =
+    [(0, "Dark"), (1, "Feudal"), (2, "Castle"), (3, "Imperial"), (4, "Post-Imperial"), (6, "Post-Imperial")];
+
+pub const REVEAL_MAP: [(u32, &str); 3] = [(0, "Normal"), (1, "Explored"), (2, "All Visible")];
+
+pub const DIFFICULTIES: [(u32, &str); 5] =
+    [(0, "Hardest"), (1, "Hard"), (2, "Moderate"), (3, "Standard"), (4, "Easiest")];
+
+pub const MAP_SIZES: [(u32, &str); 7] = [
+    (120, "Tiny"),
+    (144, "Small"),
+    (168, "Medium"),
+    (200, "Normal"),
+    (220, "Large"),
+    (240, "Giant"),
+    (480, "Ludicrous"),
+];
+
+pub const COLOURS: [(&str, [u8; 3]); 8] = [
+    ("Blue", [0, 0, 255]),
+    ("Red", [255, 0, 0]),
+    ("Green", [0, 255, 0]),
+    ("Yellow", [255, 255, 0]),
+    ("Teal", [0, 255, 255]),
+    ("Purple", [255, 0, 255]),
+    ("Gray", [67, 67, 67]),
+    ("Orange", [255, 130, 1]),
+];

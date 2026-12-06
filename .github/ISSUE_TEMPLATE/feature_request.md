@@ -6,8 +6,8 @@ labels: ''
 assignees: ''
 
 ---
-## This is what I would like in {{PROJECT_NAME}}
+## This is what I would like in aoe2-rec-parser
 Describe the feature you want.
 
-## Why it's needed and how {{PROJECT_NAME}} users would benefit
+## Why it's needed and how aoe2-rec-parser users would benefit
 Justify why it's needed.
