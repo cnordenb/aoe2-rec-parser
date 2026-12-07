@@ -1,8 +1,8 @@
 #[path = "../synthetic/mod.rs"]
 mod synthetic;
 
-use std::path::{Path, PathBuf};
-use std::time::SystemTime;
+use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use aoe2_rec_parser::{Held, Selected, SteamId, Step, Violation, load_held, make_in_steps};
 use synthetic::{Game, recording, sync};
@@ -11,63 +11,92 @@ fn folder(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("steps").join(name)
 }
 
-fn disconnect(dir: &str) -> Vec<Held> {
-    let path = folder(dir).join("a.aoe2record");
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(&path, recording(&Game { ranked: 1, ..Game::default() }, &[sync(60_000)])).unwrap();
-    vec![load_held(&path).unwrap()]
+fn disconnects(dir: &str, count: usize) -> Vec<Held> {
+    std::fs::create_dir_all(folder(dir)).unwrap();
+    let saved = |n: usize| {
+        let path = folder(dir).join(format!("m{n}.aoe2record"));
+        std::fs::write(&path, recording(&Game { ranked: 1, ..Game::default() }, &[sync(60_000)])).unwrap();
+        load_held(&path).unwrap()
+    };
+    (0..count).map(saved).collect()
 }
 
-fn written_since(path: &Path, start: SystemTime) -> bool {
-    path.metadata().and_then(|data| data.modified()).is_ok_and(|modified| modified >= start)
+fn alice() -> Selected {
+    Selected { name: Some(String::from("Alice")), profile_id: Some(1001) }
+}
+
+fn made_from(dir: &str, count: usize) -> (PathBuf, Result<(), String>) {
+    let reports = folder(dir).join(this_run());
+    let made = make_in_steps(
+        &disconnects(dir, count),
+        (&alice(), &SteamId::Missing),
+        Violation::DisconnectAbuse,
+        None,
+        &reports,
+        &mut |_| {},
+    );
+    (reports, made.map(|_| ()))
+}
+
+fn this_run() -> String {
+    SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos().to_string()
 }
 
 fn seen_in(dir: &str, file: &str) -> Vec<(Step, bool)> {
-    let held = disconnect(dir);
-    let alice = Selected { name: Some(String::from("Alice")), profile_id: Some(1001) };
-    let (reports, mut seen) = (folder(dir).join("reports"), Vec::new());
+    let (held, alice) = (disconnects(dir, 5), alice());
+    let (reports, mut seen) = (folder(dir).join(this_run()), Vec::new());
     let made = reports.join("Alice 1001").join(file);
-    let (player, start) = ((&alice, &SteamId::Missing), SystemTime::now());
+    let player = (&alice, &SteamId::Missing);
     make_in_steps(&held, player, Violation::DisconnectAbuse, None, &reports, &mut |step| {
-        seen.push((step, written_since(&made, start)))
+        seen.push((step, made.exists()))
     })
     .unwrap();
     seen
 }
 
 #[test]
-fn test_171_the_first_line_is_finding_violating_matches() {
+fn test_204_the_first_line_is_finding_violating_matches() {
     assert_eq!(Step::Finding.working(), "Finding violating matches...");
 }
 
 #[test]
-fn test_172_the_second_line_is_aggregating_zip_files_of_replays() {
+fn test_205_the_second_line_is_aggregating_zip_files_of_replays() {
     assert_eq!(Step::Aggregating.working(), "Aggregating zip files of replays...");
 }
 
 #[test]
-fn test_173_the_third_line_is_generating_report_draft() {
+fn test_206_the_third_line_is_generating_report_draft() {
     assert_eq!(Step::Generating.working(), "Generating report draft...");
 }
 
 #[test]
-fn test_174_the_lines_are_in_the_order_of_their_steps() {
+fn test_207_the_lines_are_in_the_order_of_their_steps() {
     assert_eq!(Step::ALL, [Step::Finding, Step::Aggregating, Step::Generating]);
 }
 
 #[test]
-fn test_175_finding_violating_matches_is_done_first() {
+fn test_208_finding_violating_matches_is_done_first() {
     assert_eq!(seen_in("finding", "report.txt")[0].0, Step::Finding);
 }
 
 #[test]
-fn test_176_aggregating_is_done_once_the_zip_file_is_written() {
+fn test_209_aggregating_is_done_once_the_zip_file_is_written() {
     let seen = seen_in("aggregating", "replay_files.zip");
     assert!(seen.contains(&(Step::Aggregating, true)));
 }
 
 #[test]
-fn test_177_generating_is_done_once_the_body_is_written() {
+fn test_210_generating_is_done_once_the_body_is_written() {
     let seen = seen_in("generating", "report.txt");
     assert!(seen.contains(&(Step::Generating, true)));
+}
+
+#[test]
+fn test_211_fewer_than_5_violating_matches_are_not_enough_data() {
+    assert_eq!(made_from("not_enough", 4).1, Err(String::from("not enough data")));
+}
+
+#[test]
+fn test_212_fewer_than_5_violating_matches_make_no_report() {
+    assert!(!made_from("no_report", 4).0.exists());
 }

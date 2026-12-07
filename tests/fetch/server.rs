@@ -42,6 +42,8 @@ pub struct Server {
     pub streak: u32,
     pub results: Vec<Value>,
     pub too_many: Option<u64>,
+    pub too_many_left: usize,
+    pub list_too_many: usize,
     pub name: Option<String>,
 }
 
@@ -55,15 +57,18 @@ impl Server {
             streak: 0,
             results: Vec::new(),
             too_many: None,
+            too_many_left: usize::MAX,
+            list_too_many: 0,
             name: None,
         }
     }
 
-    fn recording(&self, url: &str) -> Result<Vec<u8>, Failure> {
+    fn recording(&mut self, url: &str) -> Result<Vec<u8>, Failure> {
         let saved = self.saved_by.iter().any(|profile| url.contains(&format!("profileId={profile}&")));
         let id = url.split("gameId=").nth(1).unwrap().split('&').next().unwrap();
-        if self.too_many.is_some_and(|too_many| id == too_many.to_string()) {
-            return Err(Failure::TooMany);
+        if self.too_many_left > 0 && self.too_many.is_some_and(|too_many| id == too_many.to_string()) {
+            self.too_many_left -= 1;
+            return Err(Failure::TooMany(None));
         }
         let file = recording(&Game::default(), &[sync(1000)]);
         if saved { Ok(zipped(&format!("AgeIIDE_Replay_{id}.aoe2record"), &file)) } else { Err(Failure::NotFound) }
@@ -75,6 +80,10 @@ impl Server {
         let empty = json!({ "page": 2, "matches": [] }).to_string().into_bytes();
         let full = json!({ "mpStatList": { "currentWinStreak": self.streak }, "user": { "userName": self.name } });
         let results = json!({ "matchList": self.results, "totalMatches": self.results.len() });
+        if self.list_too_many > 0 && url.contains("aoe2companion") {
+            self.list_too_many -= 1;
+            return Err(Failure::TooMany(None));
+        }
         match url {
             _ if url.contains("aoe2companion") && url.contains("page=1&") => self.list.clone().map_err(Failure::Other),
             _ if url.contains("aoe2companion") => Ok(empty),

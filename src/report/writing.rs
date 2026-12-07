@@ -69,6 +69,10 @@ fn zip_name(part: usize, parts: usize) -> String {
     if parts == 1 { format!("{ZIP}.zip") } else { format!("{ZIP}_{part}.zip") }
 }
 
+pub(super) fn zip_names(zips: usize) -> Vec<String> {
+    (1..=zips).map(|part| zip_name(part, zips)).collect()
+}
+
 fn is_replay_zip(name: &str) -> bool {
     let numbered =
         |rest: &str| rest.strip_prefix('_').is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
@@ -119,6 +123,10 @@ impl Written {
 fn parts(recordings: &[(String, PathBuf)]) -> io::Result<Vec<usize>> {
     let entry = |(name, path): &(String, PathBuf)| fs::metadata(path).map(|data| entry_bytes(name, data.len()));
     Ok(parts_of(&recordings.iter().map(entry).collect::<io::Result<Vec<_>>>()?))
+}
+
+pub(super) fn zip_count(recordings: &[(String, PathBuf)]) -> io::Result<usize> {
+    Ok(parts(recordings)?.len())
 }
 
 pub(super) fn write_zips(folder: &Path, recordings: &[(String, PathBuf)]) -> io::Result<usize> {

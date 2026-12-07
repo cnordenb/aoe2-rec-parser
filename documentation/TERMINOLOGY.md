@@ -39,16 +39,18 @@ profile ID - the number by which Age of Empires II: Definitive Edition knows a p
 match - one game played online, known by its match ID, e.g. 525737328; each of its players may have saved a recording
 match list - the matches of a profile ID, newest first, as aoe2companion lists them, matches with no result included
 fetch - to download a match's recording from the game's servers and load it, as if it had been dropped on the window
-downloads - the folder beside the program file where each recording fetched is saved, e.g. AgeIIDE_Replay_7.aoe2record
+downloads - the folder beside the program file where recordings fetched are saved unless another is chosen
 number of matches to fetch - how many of the latest matches of the match list "Fetch" fetches, 1 to 100, at first 50
 current win streak - the latest wins in a row of a profile ID in ranked 1v1, as many as ageofempires.com shows
 win streak span - from the oldest to the newest win of the current win streak, as "Current win streak" read it
 win streak fetch - "Current win streak": every match from the oldest to the newest win of the current win streak
 batch - the recordings of one load or fetch, with its warnings and whether the limit of 500 held applies to it
+retry wait - the wait of a fetch after an HTTP 429 before asking again: as Retry-After says, or else 60 seconds
 Steam ID - the 17-digit number by which Steam knows a player, e.g. 76561198016676609; aoe2companion gives it
 selected player - the player last clicked in the detail pane; their name, profile ID and Steam ID are shown
 ticked - of a recording held: its checkbox in the recording list is ticked, so that "Remove selected" removes it
 savegame folder - where the game saves the user's own recordings: Games\Age of Empires 2 DE\<account>\savegame
+save folder - where recordings fetched are saved: the savegame folder, downloads, or a folder of the user's own
 raw mouse motion - the mouse's own movement reports, apart from the cursor; the application asks Windows for none
 player card - the box above the recording list, right of the averages panel, showing the selected player
 Winner - the row of the detail pane naming the recorded winner: the name for a team of one, else "Team n"
@@ -60,3 +62,5 @@ report body - the rest of a report's text, from the line naming the reported pla
 report window - the window of its own in which a report is chosen and made, and its report subject and body shown
 report step - a part of making a report: finding its matches, writing its zip files, or writing its subject and body
 progress window - the window over the report window that lists each report step, with a green checkmark once done
+Help menu - the menu after "Options" with "Support", "Donate" and "About"
+external icon - external.ico, shown right after the text of whatever opens a web page, e.g. "Donate"

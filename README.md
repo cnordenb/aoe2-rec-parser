@@ -4,7 +4,7 @@
 [![testing](https://img.shields.io/badge/testing-yes-C3FF00)](documentation/TESTS.md)
 [![maintainable](https://img.shields.io/badge/maintainable-yes-00FF72)](documentation/MAINTAINER.md)
 
-# aoe2-rec-parser
+# AoE2 Rec Parser
 
 ## Description
 

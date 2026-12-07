@@ -2,6 +2,8 @@
 
 mod detail;
 mod dialogs {
+    pub mod help;
+    pub mod icons;
     pub mod open;
     pub mod options;
     pub mod profile;
@@ -21,7 +23,8 @@ fn main() -> eframe::Result {
     let viewport = eframe::egui::ViewportBuilder::default()
         .with_title(TITLE)
         .with_inner_size([1280.0, 720.0])
-        .with_drag_and_drop(true);
+        .with_drag_and_drop(true)
+        .with_icon(dialogs::icons::program());
     let options = eframe::NativeOptions { viewport, persist_window: true, ..Default::default() };
     let event_loop = EventLoop::<eframe::UserEvent>::with_user_event().build()?;
     event_loop.listen_device_events(DeviceEvents::Never);

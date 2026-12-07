@@ -4,9 +4,10 @@ use std::process::Command;
 use aoe2_rec_parser::{Report, Violation, Written};
 use eframe::egui::{self, Context, Pos2, ScrollArea, TextEdit, Ui, Vec2, ViewportBuilder, ViewportId};
 
+use super::icons;
 use super::progress::{self, Asked, Making};
 
-const OPENED: Vec2 = Vec2::new(1320.0, 1040.0);
+const OPENED: Vec2 = Vec2::new(800.0, 650.0);
 const BODY_ROWS: usize = 32;
 const SUPPORT: &str = "https://support.ageofempires.com/hc/en-us/requests/new?ticket_form_id=360001706471";
 const STEAM_WAIT: &str = "Looking up the Steam ID...";
@@ -89,7 +90,11 @@ pub fn show(ctx: &Context, window: &mut ReportWindow, ready: bool) -> Option<Vio
         return None;
     }
     let (at, size) = *window.opened.get_or_insert_with(|| centred(ctx));
-    let builder = ViewportBuilder::default().with_title("Report player").with_position(at).with_inner_size(size);
+    let builder = ViewportBuilder::default()
+        .with_title("Report player")
+        .with_icon(icons::program())
+        .with_position(at)
+        .with_inner_size(size);
     ctx.show_viewport_immediate(ViewportId::from_hash_of("report player"), builder, |ui, _| {
         window.open &= !ui.input(|input| input.viewport().close_requested());
         egui::CentralPanel::default().show(ui, |ui| contents(ui, window, ready)).inner

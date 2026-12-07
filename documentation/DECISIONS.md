@@ -83,6 +83,47 @@ an earlier one, the earlier one is named after it, with its own link.
   card is shown under the table. The Steam ID is asked of aoe2companion on the first click, kept for the rest of the
   run, and is "N/A" for an AI player, a player not on Steam, or a failed request.
   [2026-12-06 12:38:15](DEVLOG/DEVLOG1.md#123815-ticked-recordings-a-choice-of-where-to-open-from-and-the-selected-player)
+- **The report text names each zip file** (Requirement 224). "The report text" is the text of Requirement
+  195; with more than one zip file it names "replay_files_1.zip", "replay_files_2.zip", and so on.
+  [2026-12-07 16:42:11](DEVLOG/DEVLOG3.md#164211-requirement-drafted-for-the-names-of-the-zip-files-in-the-report-text)
+  [2026-12-07 16:52:17](DEVLOG/DEVLOG3.md#165217-the-report-text-names-each-zip-file)
+- **Zip files listed as "a, b and c".** Two are joined by "and", more by commas and a last "and". Open: question 2
+  of the section.
+  [2026-12-07 16:52:17](DEVLOG/DEVLOG3.md#165217-the-report-text-names-each-zip-file)
+- **Requirements renumbered.** Requirement 224 was put in before the old 224, which with those after it became 225 to
+  246; the documents use the new numbers, the log the numbers of its time.
+  [2026-12-07 16:52:17](DEVLOG/DEVLOG3.md#165217-the-report-text-names-each-zip-file)
+- **"Downloads" when nothing is saved** (drafted Requirement 255), so that fetching saves where it does now until the
+  user chooses otherwise.
+  [2026-12-07 19:07:00](DEVLOG/DEVLOG3.md#190700-requirements-drafted-for-where-fetched-recordings-are-saved)
+- **No match keeps its own message** (drafted Requirements 258 and 259). "not enough data" is for 1 to 4 matches;
+  no match at all is still "no violating matches found". Open: question 1 of the section.
+  [2026-12-07 19:07:23](DEVLOG/DEVLOG3.md#190723-requirements-drafted-for-too-few-violating-matches)
+- **The card cleared when a fetch starts** (drafted Requirement 262), so that Requirements 158 and 228 still fill it
+  when the fetch ends. Open: question 1 of the section.
+  [2026-12-07 19:09:13](DEVLOG/DEVLOG3.md#190913-requirements-drafted-for-the-player-card-cleared)
+- **Wait and retry after a 429** (drafted Requirements 263 to 277). As the checkbox in the Options window chooses,
+  ticked by default: every request of a fetch answered with 429 is made again after the wait of `Retry-After`, in
+  seconds or until a date, or 60 seconds, shown as "Retrying in n seconds..." beside "Cancel Fetch", which keeps the
+  recordings fetched. A 429 for the first request after a wait stops fetching as Requirements 148 to 151 say, its
+  message showing the date and time `Retry-After` gave, or that its seconds end at. Unticked, a 429 stops fetching as
+  before. The checkbox says "recordings", with no full stop.
+  [2026-12-07 19:21:51](DEVLOG/DEVLOG3.md#192151-requirements-drafted-for-waiting-and-retrying-after-too-many-requests)
+  [2026-12-07 19:27:02](DEVLOG/DEVLOG3.md#192702-the-questions-on-waiting-and-retrying-answered)
+  [2026-12-07 19:28:40](DEVLOG/DEVLOG3.md#192840-the-label-of-the-checkbox-and-the-time-of-a-retry-after-of-seconds)
+  [2026-12-07 20:05:01](DEVLOG/DEVLOG3.md#200501-a-retry-wait-of-60-seconds)
+- **Requirement 105 read as "Downloads".** Requirements 105 and 122 stand beside 247 to 257: 105 as the choice
+  "Downloads", and "Previous downloads" still opens `downloads`. Open: questions 1 and 2 of the section.
+  [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
+- **Every open clears the card**, also one that loads nothing; a fetch clears it as it starts, and its player is
+  selected as it ends.
+  [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
+- **The version in `Cargo.toml` only.** The version is 26.12.0, written once, in `Cargo.toml`; "About" shows the
+  version the program was built with (drafted Requirement 290).
+  [2026-12-07 20:24:12](DEVLOG/DEVLOG3.md#202412-the-questions-on-the-help-menu-answered)
+- **The Help menu** (drafted Requirements 278 to 292). "Support" and "About" are windows titled as their items, each
+  with a button that closes it; "nordenbrink.fi/contact" is a link, "hjoerleif" plain text; "About" is worded as asked.
+  [2026-12-07 20:24:12](DEVLOG/DEVLOG3.md#202412-the-questions-on-the-help-menu-answered)
 
 ## Fetching
 
@@ -187,18 +228,18 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-06 19:47:12](DEVLOG/DEVLOG2.md#194712-a-report-in-fields-to-copy-and-in-zip-files-of-30)
 - **The report window and the player of a fetch.** The report window opens centred in the application's window,
   resizable, twice as large but never larger than that window; a fetch that fails selects its profile ID's player,
-  with no name. Drafted as Requirements 224 to 227.
+  with no name. Requirements 225 to 228.
   [2026-12-06 19:54:54](DEVLOG/DEVLOG2.md#195454-requirements-drafted-for-the-report-window-and-the-player-of-a-fetch)
   [2026-12-06 20:07:05](DEVLOG/DEVLOG2.md#200705-the-report-window-centred-and-resizable-and-the-player-of-a-failed-fetch-selected)
 - **G-SYNC mended in the application.** The flickering is to be mended by the application, not by a setting of the
   user's.
   [2026-12-06 20:07:05](DEVLOG/DEVLOG2.md#200705-the-report-window-centred-and-resizable-and-the-player-of-a-failed-fetch-selected)
 - **Zip files of at most 50 MB.** Zip files filled up to 50 000 000 bytes in place of 30 recordings, as 20
-  recordings were found to pass 50 MB. Requirements 228 and 229.
+  recordings were found to pass 50 MB. Requirements 229 and 230.
   [2026-12-06 20:10:41](DEVLOG/DEVLOG2.md#201041-requirements-drafted-for-zip-files-of-at-most-50-mb)
   [2026-12-06 20:20:09](DEVLOG/DEVLOG2.md#202009-zip-files-of-at-most-50-mb)
 - **The report window a window of its own.** Proposed, so that it can leave the application's window and Windows
-  resizes it from the corner dragged. Drafted as Requirements 230 to 232. Open: question 1 of the section.
+  resizes it from the corner dragged. Requirements 231 to 233. Open: question 1 of the section.
   [2026-12-06 22:38:32](DEVLOG/DEVLOG2.md#223832-requirements-drafted-for-resizing-and-moving-the-report-window)
 - **egui kept.** The report window stays in egui for now, not the Win32 API, as was decided at 22:40:34. Open:
   an egui viewport for it, question 1 of the section.
@@ -211,11 +252,11 @@ an earlier one, the earlier one is named after it, with its own link.
   that fails shows a red cross and its error there, until closed. Open: question 1 of the section.
   [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
 - **No wait without a message.** "Make report" shows a progress window of three steps, and the wait for the Steam ID
-  is named, as are the waits of a fetch, each with a spinner. Drafted as Requirements 233 to 245.
+  is named, as are the waits of a fetch, each with a spinner. Requirements 234 to 246.
   [2026-12-06 22:40:34](DEVLOG/DEVLOG2.md#224034-the-report-window-in-the-win32-api-and-the-progress-of-a-report-drafted)
   [2026-12-06 22:43:26](DEVLOG/DEVLOG2.md#224326-egui-kept-and-every-wait-to-be-shown)
-- **Every wait shown.** Requirement 233 is followed by Requirements 234 to 245; another wait found later is mended
-  as a breach of 233.
+- **Every wait shown.** Requirement 234 is followed by Requirements 235 to 246; another wait found later is mended
+  as a breach of 234.
   [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
 - **Zip files stored, not compressed.** A zip file of 30 recordings, as stored now, was taken by the support form.
   [2026-12-06 18:03:48](DEVLOG/DEVLOG2.md#180348-zip-files-of-30-confirmed-small-enough)
@@ -314,9 +355,40 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The waits of a fetch as stages.** `Stage::Listing` and `Stage::ReadingStreak` of `Progress` name what a fetch
   waits for before its first recording.
   [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
+- **The save folder a `SaveIn`.** `Local`, `Downloads` or `Custom` with its folder, in `src/load.rs`, so that
+  "Custom" is never without a folder; `SaveIn::folder` is the one place that turns it into a folder.
+  [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
+- **The retry wait wraps the download function.** `retrying` in `http.rs` waits out a 429 and asks once again, for
+  every request of a fetch; `Retry-After` is read once, where the answer comes in, into a `RetryAt`.
+  [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
+- **The least of 5 in `make_in_steps` only.** "Make report" runs it; `make_report`, which only the tests use, keeps
+  taking any number, so that the text can be tested with one or two matches.
+  [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
+- **Files that are not code in `assets/`.** The icon is `assets/aoe2-rec-parser.ico`, of one size, 32 pixels; it
+  is put into the program file by `build.rs` with `winresource`, a build dependency, and shown by every window.
+  [2026-12-07 20:27:40](DEVLOG/DEVLOG3.md#202740-the-icon-moved-to-assets)
+- **A line with a link is a `Linked`.** Its words and its address are written once, in `src/lib.rs`, for the window
+  and the tests alike.
+  [2026-12-07 20:39:33](DEVLOG/DEVLOG3.md#203933-the-help-menu-the-icons-and-a-smaller-report-window)
+- **The build script in `build/`.** `Cargo.toml`'s `build` names `build/resources.rs`, as the main folder is full.
+  [2026-12-07 20:39:33](DEVLOG/DEVLOG3.md#203933-the-help-menu-the-icons-and-a-smaller-report-window)
+- **The report window opens at 800 by 650 points**, smaller, as asked, against Requirement 227 as it stands. Open:
+  question 1 of the section.
+  [2026-12-07 20:39:33](DEVLOG/DEVLOG3.md#203933-the-help-menu-the-icons-and-a-smaller-report-window)
+- **The external icon after the text, and none for "Make report"**, as proposed at 20:28:39. It is a third of the
+  text's height, at the top of the line, like an apostrophe; no requirement says so.
+  [2026-12-07 20:39:33](DEVLOG/DEVLOG3.md#203933-the-help-menu-the-icons-and-a-smaller-report-window)
+  [2026-12-07 21:04:37](DEVLOG/DEVLOG3.md#210437-the-external-icon-a-quarter-of-its-size-raised-like-an-apostrophe)
+  [2026-12-07 21:11:34](DEVLOG/DEVLOG3.md#211134-the-external-icon-a-third-of-its-size-and-the-thanks-of-about-drafted)
+- **A line of several links is a list of `Linked` parts**, as the thanks of "About" link both aoc-mgz and the
+  aoe2companion API, the latter to https://github.com/denniske/aoe2companion-api, built before its requirement.
+  [2026-12-07 21:57:16](DEVLOG/DEVLOG3.md#215716-the-source-and-the-thanks-in-about)
 
 ## Tests
 
+- **No file times compared with the clock.** A test that asks whether a file was written writes into a folder new to
+  its run and checks that the file is there, as Windows stamps files from a coarser clock than `SystemTime::now()`.
+  [2026-12-07 16:52:17](DEVLOG/DEVLOG3.md#165217-the-report-text-names-each-zip-file)
 - **One test per real sample.** Each recording in `temp/` has its own ignored test of its date played and length.
   [2026-12-06 02:11:02](DEVLOG/DEVLOG1.md#021102-game-length-read-from-every-sample-recording)
 - **Synthetic fixtures only.** No real recording is committed, because real recordings hold players' names and profile

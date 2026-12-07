@@ -25,13 +25,13 @@ use std::fmt;
 pub use averages::{Averages, Chosen, averages, pickable};
 pub use export::{players_csv, recordings_csv};
 pub use fetch::count::FetchCount;
-pub use fetch::fetching::{Ask, Batch, Failure, FetchError, Loaded, Request, Streak, fetch};
-pub use fetch::http::{getter, status_failure};
+pub use fetch::fetching::{Ask, Batch, Failure, FetchError, Loaded, Request, RetryAt, Streak, fetch};
+pub use fetch::http::{AutoRetry, getter, retrying, status_failure};
 pub use fetch::steam::{SteamId, steam_id};
 pub use fetch::streak::fetch_streak;
 pub use format::{GameLength, PlayedAt, shown};
 pub use load::{
-    Collection, Column, Held, LoadError, MAX_HELD, Mode, Progress, Stage, load, load_held, savegame_folder,
+    Collection, Column, Held, LoadError, MAX_HELD, Mode, Progress, SaveIn, Stage, load, load_held, savegame_folder,
 };
 pub use names::Colour;
 pub use parse::parse;
@@ -40,6 +40,61 @@ pub use report::violations::{NoViolations, Report, Violation, make_report};
 pub use report::writing::Written;
 
 pub const TITLE: &str = "AoE2 Rec Parser";
+pub const DONATE: &str = "https://ko-fi.com/hjoerleif";
+pub const SUPPORT: Linked = Linked {
+    before: "If you have any questions or feedback regarding AoE2 Rec Parser, you can reach out at ",
+    link: "nordenbrink.fi/contact",
+    url: "https://nordenbrink.fi/contact",
+    after: ". You can also DM hjoerleif on Discord.",
+};
+pub const USAGE_RULES: Linked = Linked {
+    before: "Age of Empires II © Microsoft Corporation. AoE2 Rec Parser was created under Microsoft's \"",
+    link: "Game Content Usage Rules",
+    url: "https://www.xbox.com/en-US/developers/rules",
+    after: concat!(
+        "\" using assets from Age of Empires II: Definitive Edition, and it is not endorsed by or affiliated with ",
+        "Microsoft."
+    ),
+};
+pub const SOURCE: Linked = Linked {
+    before: "AoE2 Rec Parser is free and open source software: ",
+    link: "https://github.com/cnordenb/aoe2-rec-parser",
+    url: "https://github.com/cnordenb/aoe2-rec-parser",
+    after: "",
+};
+pub const THANKS: [Linked; 2] = [
+    Linked {
+        before: "Special thanks to happyleavesaoc for ",
+        link: "aoc-mgz",
+        url: "https://github.com/happyleavesaoc/aoc-mgz",
+        after: " and to Dennis Keil for the ",
+    },
+    Linked { before: "", link: "aoe2companion API", url: "https://github.com/denniske/aoe2companion-api", after: "." },
+];
+const CREATED: &str = "Created by Carl Nordenbrink, alias \"Hjörleif\".";
+
+pub struct Linked {
+    pub before: &'static str,
+    pub link: &'static str,
+    pub url: &'static str,
+    pub after: &'static str,
+}
+
+impl Linked {
+    pub fn text(&self) -> String {
+        format!("{}{}{}", self.before, self.link, self.after)
+    }
+}
+
+pub fn about() -> [String; 5] {
+    [
+        format!("{TITLE}, version {}", env!("CARGO_PKG_VERSION")),
+        String::from(CREATED),
+        USAGE_RULES.text(),
+        SOURCE.text(),
+        THANKS.iter().map(Linked::text).collect(),
+    ]
+}
 const NO_TEAM: i8 = 1;
 
 #[derive(Clone, Debug, PartialEq)]

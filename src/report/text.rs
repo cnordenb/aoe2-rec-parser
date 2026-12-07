@@ -23,9 +23,17 @@ fn claims(streak: &Streak, profile: u32, count: usize) -> String {
     )
 }
 
-fn following(count: usize, within: bool) -> String {
+fn listed(names: &[String]) -> String {
+    match names.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
+        _ => names.concat(),
+    }
+}
+
+fn following(count: usize, within: bool, zips: &[String]) -> String {
     let span = if within { " within the span of the \"win streak\"" } else { "" };
-    format!("The following {count} matches are disconnects{span}. You can find their replay files in replay_files.zip.")
+    let zips = listed(zips);
+    format!("The following {count} matches are disconnects{span}. You can find their replay files in {zips}.")
 }
 
 fn match_id(file: &str) -> Option<u64> {
@@ -44,6 +52,7 @@ pub(super) fn report_text(
     (player, profile, steam): (&Selected, u32, &SteamId),
     streak: Option<&Streak>,
     included: &[&Held],
+    zips: &[String],
 ) -> String {
     let mut text = reporting(player, profile, steam);
     if violation == Violation::EloDeflation {
@@ -52,7 +61,7 @@ pub(super) fn report_text(
     }
     let count = included.len();
     text += &streak.map_or_else(String::new, |streak| claims(streak, profile, count));
-    text += &format!("{CONDUCT}\n\n{}\n\n", following(count, streak.is_some()));
+    text += &format!("{CONDUCT}\n\n{}\n\n", following(count, streak.is_some(), zips));
     included.iter().for_each(|held| text += &format!("{}\n", match_line(held)));
     text
 }

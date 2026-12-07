@@ -1,9 +1,10 @@
 [package]
 name = "aoe2-rec-parser"
-version = "0.1.0"
+version = "26.12.0"
 edition = "2024"
 license = "MIT"
 publish = false
+build = "build/resources.rs"
 
 [lib]
 path = "src/lib.rs"
@@ -25,6 +26,10 @@ winit = { version = "0.30.13", default-features = false }
 strip = true
 
 [[test]]
+name = "help"
+path = "tests/help/help_menu.rs"
+
+[[test]]
 name = "recordings_fetched"
 path = "tests/fetch/fetch_by_profile.rs"
 
@@ -39,3 +44,6 @@ path = "tests/report/report_player.rs"
 [[test]]
 name = "report_steps"
 path = "tests/report/report_steps.rs"
+
+[build-dependencies]
+winresource = "0.1.34"

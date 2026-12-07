@@ -68,97 +68,97 @@ fn zip_entries(zip: &[u8]) -> Vec<(String, Vec<u8>)> {
 }
 
 #[test]
-fn test_136_a_report_includes_only_recordings_in_which_the_player_played() {
+fn test_168_a_report_includes_only_recordings_in_which_the_player_played() {
     let held =
         [saved("played", "a", &ranked(), &[sync(SHORT)]), saved("played", "b", &without_alice(), &[sync(SHORT)])];
     assert_eq!(included(&held, Violation::DisconnectAbuse), 1);
 }
 
 #[test]
-fn test_137_elo_deflation_includes_only_ranked_matches() {
+fn test_169_elo_deflation_includes_only_ranked_matches() {
     let held = [short_loss("ranked", "a", &Game::default()), short_loss("ranked", "b", &ranked())];
     assert_eq!(included(&held, Violation::EloDeflation), 1);
 }
 
 #[test]
-fn test_138_elo_deflation_includes_only_matches_under_ten_minutes() {
+fn test_170_elo_deflation_includes_only_matches_under_ten_minutes() {
     let held = [saved("short", "a", &ranked(), &[sync(LONG), resign(1)]), short_loss("short", "b", &ranked())];
     assert_eq!(included(&held, Violation::EloDeflation), 1);
 }
 
 #[test]
-fn test_139_elo_deflation_includes_only_matches_the_player_lost() {
+fn test_171_elo_deflation_includes_only_matches_the_player_lost() {
     let held = [saved("lost", "a", &ranked(), &[sync(SHORT), resign(2)]), short_loss("lost", "b", &ranked())];
     assert_eq!(included(&held, Violation::EloDeflation), 1);
 }
 
 #[test]
-fn test_140_disconnect_abuse_includes_only_matches_with_no_recorded_winner() {
+fn test_172_disconnect_abuse_includes_only_matches_with_no_recorded_winner() {
     let held = [saved("disconnect", "a", &ranked(), &[sync(SHORT)]), short_loss("disconnect", "b", &ranked())];
     assert_eq!(included(&held, Violation::DisconnectAbuse), 1);
 }
 
 #[test]
-fn test_141_no_violating_match_says_so() {
+fn test_173_no_violating_match_says_so() {
     let held = [short_loss("none", "a", &ranked())];
     let error = make_report(&held, &alice(), &STEAM, Violation::DisconnectAbuse, None).unwrap_err();
     assert_eq!(error.to_string(), "no violating matches found");
 }
 
 #[test]
-fn test_142_the_folder_is_named_after_the_name_and_profile_id() {
+fn test_174_the_folder_is_named_after_the_name_and_profile_id() {
     assert_eq!(report_of(&[short_loss("named", "a", &ranked())], Violation::EloDeflation).folder, "Alice 1001");
 }
 
 #[test]
-fn test_143_the_folder_of_a_player_with_no_known_name_is_named_after_the_profile_id() {
+fn test_175_the_folder_of_a_player_with_no_known_name_is_named_after_the_profile_id() {
     let held = [short_loss("unnamed", "a", &ranked())];
     let player = Selected { name: None, profile_id: Some(1001) };
     assert_eq!(make_report(&held, &player, &STEAM, Violation::EloDeflation, None).unwrap().folder, "1001");
 }
 
 #[test]
-fn test_144_characters_windows_forbids_in_the_folders_name_become_underscores() {
+fn test_176_characters_windows_forbids_in_the_folders_name_become_underscores() {
     let held = [short_loss("forbidden", "a", &ranked())];
     let player = Selected { name: Some(String::from("a?b:c")), profile_id: Some(1001) };
     assert_eq!(make_report(&held, &player, &STEAM, Violation::EloDeflation, None).unwrap().folder, "a_b_c 1001");
 }
 
 #[test]
-fn test_145_the_folder_holds_report_txt() {
+fn test_177_the_folder_holds_report_txt() {
     let made =
         report_of(&[short_loss("txt", "a", &ranked())], Violation::EloDeflation).write(&folder("txt")).unwrap().folder;
     assert!(made.join("report.txt").is_file());
 }
 
 #[test]
-fn test_146_report_txt_starts_with_the_subject() {
+fn test_178_report_txt_starts_with_the_subject() {
     let text = written(&report_of(&[short_loss("subject", "a", &ranked())], Violation::EloDeflation), "subject");
     assert_eq!(text.lines().next(), Some("Subject: Elo deflation"));
 }
 
 #[test]
-fn test_147_the_body_names_the_reported_player() {
+fn test_179_the_body_names_the_reported_player() {
     let text = written(&report_of(&[short_loss("body", "a", &ranked())], Violation::EloDeflation), "body");
     let expected = "Reporting player Alice (profile ID 1001, Steam ID 76561198016676609).";
     assert_eq!(text.lines().nth(2), Some(expected));
 }
 
 #[test]
-fn test_148_the_body_has_one_line_for_each_match() {
+fn test_180_the_body_has_one_line_for_each_match() {
     let held = [short_loss("lines", "a", &ranked()), short_loss("lines", "b", &ranked())];
     assert_eq!(written(&report_of(&held, Violation::EloDeflation), "lines").lines().skip(3).count(), 2);
 }
 
 #[test]
-fn test_149_each_matchs_line_is_its_date_and_time_played_in_utc() {
+fn test_181_each_matchs_line_is_its_date_and_time_played_in_utc() {
     let held = [short_loss("date", "a", &Game { timestamp: 1_761_902_529, ..ranked() })];
     let text = written(&report_of(&held, Violation::EloDeflation), "date");
     assert_eq!(text.lines().nth(3), Some("2025-10-31 09:22:09 UTC"));
 }
 
 #[test]
-fn test_150_the_matches_are_listed_oldest_first() {
+fn test_182_the_matches_are_listed_oldest_first() {
     let newer = short_loss("order", "a", &Game { timestamp: 2_000_000_000, ..ranked() });
     let older = short_loss("order", "b", &Game { timestamp: 1_000_000_000, ..ranked() });
     let text = written(&report_of(&[newer.clone(), older.clone()], Violation::EloDeflation), "order");
@@ -167,7 +167,7 @@ fn test_150_the_matches_are_listed_oldest_first() {
 }
 
 #[test]
-fn test_151_replay_files_zip_holds_each_recording_included() {
+fn test_183_replay_files_zip_holds_each_recording_included() {
     let held = [short_loss("zip", "a", &ranked()), short_loss("zip", "b", &ranked())];
     let made = report_of(&held, Violation::EloDeflation).write(&folder("zip")).unwrap().folder;
     let expected: Vec<(String, Vec<u8>)> =
@@ -176,7 +176,7 @@ fn test_151_replay_files_zip_holds_each_recording_included() {
 }
 
 #[test]
-fn test_152_a_report_made_again_replaces_the_earlier_files() {
+fn test_184_a_report_made_again_replaces_the_earlier_files() {
     let held =
         [saved("again", "a", &ranked(), &[sync(SHORT), resign(1)]), saved("again", "b", &ranked(), &[sync(SHORT)])];
     written(&report_of(&held, Violation::EloDeflation), "again");
@@ -199,14 +199,14 @@ fn disconnects(dir: &str, streak: Option<&Streak>) -> String {
 }
 
 #[test]
-fn test_153_a_steam_id_not_known_is_left_out() {
+fn test_185_a_steam_id_not_known_is_left_out() {
     let held = [short_loss("no_steam", "a", &ranked())];
     let report = make_report(&held, &alice(), &SteamId::Missing, Violation::EloDeflation, None).unwrap();
     assert_eq!(written(&report, "no_steam").lines().nth(2), Some("Reporting player Alice (profile ID 1001)."));
 }
 
 #[test]
-fn test_154_a_name_not_known_is_left_out() {
+fn test_186_a_name_not_known_is_left_out() {
     let held = [short_loss("no_name", "a", &ranked())];
     let player = Selected { name: None, profile_id: Some(1001) };
     let report = make_report(&held, &player, &STEAM, Violation::EloDeflation, None).unwrap();
@@ -215,7 +215,7 @@ fn test_154_a_name_not_known_is_left_out() {
 }
 
 #[test]
-fn test_155_disconnect_abuse_tells_of_the_win_streak() {
+fn test_187_disconnect_abuse_tells_of_the_win_streak() {
     let text = disconnects("streak_told", Some(&streak()));
     let told = concat!(
         " They currently have a \"win streak\" of 8 according to ",
@@ -226,12 +226,12 @@ fn test_155_disconnect_abuse_tells_of_the_win_streak() {
 }
 
 #[test]
-fn test_156_disconnect_abuse_with_no_win_streak_known_tells_of_none() {
+fn test_188_disconnect_abuse_with_no_win_streak_known_tells_of_none() {
     assert!(!disconnects("streak_none", None).lines().nth(2).unwrap().contains("win streak"));
 }
 
 #[test]
-fn test_157_disconnect_abuse_ends_its_first_line_with_the_code_of_conduct() {
+fn test_189_disconnect_abuse_ends_its_first_line_with_the_code_of_conduct() {
     let ending = concat!(
         " This blatant disconnect abuse constitutes engaging in behaviour to purposefully undermine matches and ",
         "goes against the spirit of the game. This is counter to World's Edge's code of conduct."
@@ -240,7 +240,7 @@ fn test_157_disconnect_abuse_ends_its_first_line_with_the_code_of_conduct() {
 }
 
 #[test]
-fn test_158_disconnect_abuse_lists_the_disconnects_within_the_win_streak() {
+fn test_190_disconnect_abuse_lists_the_disconnects_within_the_win_streak() {
     let expected = concat!(
         "The following 2 matches are disconnects within the span of the \"win streak\". You can find their ",
         "replay files in replay_files.zip."
@@ -249,20 +249,20 @@ fn test_158_disconnect_abuse_lists_the_disconnects_within_the_win_streak() {
 }
 
 #[test]
-fn test_159_disconnect_abuse_with_no_win_streak_known_lists_the_disconnects() {
+fn test_191_disconnect_abuse_with_no_win_streak_known_lists_the_disconnects() {
     let expected = "The following 2 matches are disconnects. You can find their replay files in replay_files.zip.";
     assert_eq!(disconnects("without", None).lines().nth(4), Some(expected));
 }
 
 #[test]
-fn test_160_disconnect_abuse_includes_only_matches_within_the_win_streak() {
+fn test_192_disconnect_abuse_includes_only_matches_within_the_win_streak() {
     let held = [saved("span", "a", &at(500), &[sync(SHORT)]), saved("span", "b", &at(2_000), &[sync(SHORT)])];
     let report = make_report(&held, &alice(), &STEAM, Violation::DisconnectAbuse, Some(&streak())).unwrap();
     assert_eq!(report.recordings.len(), 1);
 }
 
 #[test]
-fn test_161_a_disconnects_line_names_its_match_date_time_and_file() {
+fn test_193_a_disconnects_line_names_its_match_date_time_and_file() {
     let held = [saved("line", "AgeIIDE_Replay_517632583", &at(1_761_902_529), &[sync(SHORT)])];
     let report = make_report(&held, &alice(), &STEAM, Violation::DisconnectAbuse, None).unwrap();
     let expected =
@@ -271,7 +271,7 @@ fn test_161_a_disconnects_line_names_its_match_date_time_and_file() {
 }
 
 #[test]
-fn test_162_a_match_id_not_known_is_left_out_of_the_line() {
+fn test_194_a_match_id_not_known_is_left_out_of_the_line() {
     let held = [saved("no_id", "a", &at(1_761_902_529), &[sync(SHORT)])];
     let report = make_report(&held, &alice(), &STEAM, Violation::DisconnectAbuse, None).unwrap();
     let expected = "Date: 2025-10-31, Time: 09:22:09 UTC, Replay: a.aoe2record";
@@ -308,40 +308,40 @@ fn zip_in(made: &std::path::Path, name: &str) -> Vec<(String, Vec<u8>)> {
 }
 
 #[test]
-fn test_163_the_subject_is_the_choice() {
+fn test_195_the_subject_is_the_choice() {
     assert_eq!(report_of(&[short_loss("subject", "a", &ranked())], Violation::EloDeflation).subject, "Elo deflation");
 }
 
 #[test]
-fn test_164_the_body_starts_with_the_reported_player() {
+fn test_196_the_body_starts_with_the_reported_player() {
     let report = report_of(&[short_loss("body", "a", &ranked())], Violation::EloDeflation);
     assert!(report.body.starts_with("Reporting player Alice (profile ID 1001, Steam ID 76561198016676609)."));
 }
 
 #[test]
-fn test_165_the_zip_files_together_hold_each_recording_included() {
+fn test_197_the_zip_files_together_hold_each_recording_included() {
     assert_eq!(zip_in(parts(), "replay_files_1.zip").len() + zip_in(parts(), "replay_files_2.zip").len(), 3);
 }
 
 #[test]
-fn test_166_no_zip_file_is_larger_than_50_000_000_bytes() {
+fn test_198_no_zip_file_is_larger_than_50_000_000_bytes() {
     let sizes = ["replay_files_1.zip", "replay_files_2.zip"].map(|name| parts().join(name).metadata().unwrap().len());
     assert!(sizes.iter().all(|&size| size <= 50_000_000));
 }
 
 #[test]
-fn test_167_a_zip_file_takes_recordings_while_they_fit() {
+fn test_199_a_zip_file_takes_recordings_while_they_fit() {
     assert_eq!(zip_in(parts(), "replay_files_1.zip").len(), 2);
 }
 
 #[test]
-fn test_168_the_recordings_are_put_in_the_zip_files_oldest_first() {
+fn test_200_the_recordings_are_put_in_the_zip_files_oldest_first() {
     let names: Vec<String> = zip_in(parts(), "replay_files_2.zip").into_iter().map(|entry| entry.0).collect();
     assert_eq!(names, vec![String::from("m02.aoe2record")]);
 }
 
 #[test]
-fn test_169_a_report_made_again_removes_the_zip_files_it_no_longer_makes() {
+fn test_201_a_report_made_again_removes_the_zip_files_it_no_longer_makes() {
     written_padded("zips_stale");
     let held = disconnects_at("zips_stale", 1);
     let report = make_report(&held, &alice(), &STEAM, Violation::DisconnectAbuse, None).unwrap();
@@ -349,7 +349,14 @@ fn test_169_a_report_made_again_removes_the_zip_files_it_no_longer_makes() {
 }
 
 #[test]
-fn test_170_more_than_5_zip_files_are_warned_of() {
+fn test_202_more_than_5_zip_files_are_warned_of() {
     let expected = "The support form takes at most 5 attachments; this report has 6 zip files.";
     assert_eq!(Written { folder: PathBuf::new(), zips: 6 }.warning().as_deref(), Some(expected));
+}
+
+#[test]
+fn test_203_disconnect_abuse_names_each_zip_file() {
+    let report = make_report(padded(), &alice(), &STEAM, Violation::DisconnectAbuse, None).unwrap();
+    let named = "You can find their replay files in replay_files_1.zip and replay_files_2.zip.";
+    assert!(report.body.lines().nth(2).unwrap().ends_with(named));
 }

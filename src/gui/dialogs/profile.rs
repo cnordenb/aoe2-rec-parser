@@ -1,9 +1,14 @@
-use std::path::Path;
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
-use aoe2_rec_parser::{Ask, Batch, FetchCount, FetchError, Progress, Stage, fetch, fetch_streak, getter};
+use aoe2_rec_parser::{
+    Ask, AutoRetry, Batch, FetchCount, FetchError, Progress, Stage, fetch, fetch_streak, getter, retrying,
+};
 use eframe::egui::{self, Context, Ui};
 
-use crate::loader::{Job, downloads};
+use crate::loader::Job;
 
 #[derive(Default)]
 pub struct Profile {
@@ -84,10 +89,22 @@ pub fn show(ctx: &Context, profile: &mut Profile, count: &mut FetchCount, idle: 
     chosen
 }
 
-pub fn fetching(wanted: Wanted) -> (Job, Progress) {
-    let job: Job = Box::new(move |report| {
-        let (mut ask, folder) = (getter(), downloads());
-        Ok(wanted.run(&folder, &mut ask, report))
+fn second_waited(left: u64, cancel: &AtomicBool, report: &mut dyn FnMut(Progress)) -> bool {
+    report(Progress { stage: Stage::Retrying(left), done: 0, total: 0 });
+    std::thread::sleep(Duration::from_secs(1));
+    !cancel.load(Ordering::Relaxed)
+}
+
+fn waited(seconds: u64, cancel: &AtomicBool, report: &mut dyn FnMut(Progress)) -> bool {
+    !cancel.load(Ordering::Relaxed) && (1..=seconds).rev().all(|left| second_waited(left, cancel, report))
+}
+
+pub fn fetching(wanted: Wanted, folder: PathBuf, auto: AutoRetry) -> (Job, Progress) {
+    let job: Job = Box::new(move |report, cancel| {
+        let report = RefCell::new(report);
+        let wait = |seconds| waited(seconds, cancel, &mut |progress| (report.borrow_mut())(progress));
+        let mut ask = retrying(auto, getter(), wait);
+        Ok(wanted.run(&folder, &mut ask, &mut |progress| (report.borrow_mut())(progress)))
     });
     (job, Progress { stage: wanted.stage(), done: 0, total: 0 })
 }

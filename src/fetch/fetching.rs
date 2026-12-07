@@ -49,10 +49,17 @@ pub struct Streak {
     pub to: crate::PlayedAt,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RetryAt {
+    pub at: crate::PlayedAt,
+    pub wait: u64,
+}
+
 #[derive(Debug)]
 pub enum Failure {
     NotFound,
-    TooMany,
+    TooMany(Option<RetryAt>),
+    Cancelled,
     Other(String),
 }
 
@@ -60,7 +67,11 @@ impl fmt::Display for Failure {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             Self::NotFound => write!(f, "no player's recording of it could be fetched"),
-            Self::TooMany => write!(f, "the server received too many requests (HTTP 429)"),
+            Self::TooMany(None) => write!(f, "the server received too many requests (HTTP 429)"),
+            Self::TooMany(Some(retry)) => {
+                write!(f, "the server received too many requests (HTTP 429) and asked for none before {}", retry.at)
+            }
+            Self::Cancelled => write!(f, "the fetch was cancelled"),
             Self::Other(why) => write!(f, "{why}"),
         }
     }
@@ -94,7 +105,7 @@ fn download(game: &Match, ask: Ask) -> Result<Vec<u8>, Failure> {
         match ask(&Request::get(recording_url(game.id, profile))) {
             Ok(zip) => return Ok(zip),
             Err(Failure::NotFound) => {}
-            Err(Failure::TooMany) => return Err(Failure::TooMany),
+            Err(stop @ (Failure::TooMany(_) | Failure::Cancelled)) => return Err(stop),
             Err(other) => failure = other,
         }
     }
@@ -130,10 +141,10 @@ pub fn fetch(
     Ok(Batch { loaded, warnings, unlimited: false, selected, streak: None })
 }
 
-fn stopped(rest: &[Match]) -> String {
+fn stopped(rest: &[Match], why: &Failure) -> String {
     let ids: Vec<String> = rest.iter().map(|game| game.id.to_string()).collect();
     let ids = ids.join(", ");
-    format!("Fetching stopped, as {}. Not fetched: {ids}.", Failure::TooMany)
+    format!("Fetching stopped, as {why}. Not fetched: {ids}.")
 }
 
 pub(super) fn fetch_all(
@@ -147,8 +158,8 @@ pub(super) fn fetch_all(
     let mut loaded = Vec::new();
     for (index, game) in games.iter().enumerate() {
         let zip = download(game, ask);
-        if matches!(zip, Err(Failure::TooMany)) {
-            return (loaded, vec![stopped(&games[index..])]);
+        if let Err(why @ (Failure::TooMany(_) | Failure::Cancelled)) = &zip {
+            return (loaded, vec![stopped(&games[index..], why)]);
         }
         loaded.push(keep(game, zip, folder));
         report(Progress { stage: Stage::Fetching, done: index + 1, total });

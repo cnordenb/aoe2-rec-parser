@@ -62,6 +62,7 @@ pub enum Stage {
     Listing,
     ReadingStreak,
     Fetching,
+    Retrying(u64),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,6 +80,7 @@ impl fmt::Display for Progress {
             Stage::Listing => f.write_str("Reading the match list..."),
             Stage::ReadingStreak => f.write_str("Reading the win streak..."),
             Stage::Fetching => write!(f, "Fetching {done}/{total}"),
+            Stage::Retrying(left) => write!(f, "Retrying in {left} seconds..."),
         }
     }
 }
@@ -162,6 +164,7 @@ impl Collection {
     fn accept_up_to(&mut self, loaded: Vec<Result<Held, LoadError>>, mode: Mode, limit: usize) {
         self.errors.clear();
         self.skipped.clear();
+        self.player = None;
         let mut kept = if mode == Mode::Add { self.recordings.clone() } else { Vec::new() };
         let before = kept.len();
         for result in loaded {
@@ -206,7 +209,11 @@ impl Collection {
         if let (Some(profile), Some(streak)) = (profile, batch.streak) {
             self.streaks.insert(profile, streak);
         }
-        self.player = batch.selected.or(self.player.take());
+        self.player = batch.selected;
+    }
+
+    pub fn start_fetch(&mut self) {
+        self.player = None;
     }
 
     pub fn select(&mut self, index: usize) {
@@ -229,6 +236,7 @@ impl Collection {
     pub fn clear(&mut self) {
         self.recordings.clear();
         self.selected = None;
+        self.player = None;
     }
 
     pub fn remove(&mut self, index: usize) {
@@ -265,4 +273,22 @@ pub fn savegame_folder(home: &Path) -> Option<PathBuf> {
     let accounts = std::fs::read_dir(home.join("Games").join("Age of Empires 2 DE")).ok()?.flatten();
     let folders = accounts.map(|account| account.path().join("savegame")).filter(|folder| folder.is_dir());
     folders.max_by_key(|folder| newest(folder))
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SaveIn {
+    Local,
+    #[default]
+    Downloads,
+    Custom(PathBuf),
+}
+
+impl SaveIn {
+    pub fn folder(&self, downloads: &Path, home: &Path) -> Result<PathBuf, String> {
+        match self {
+            Self::Local => savegame_folder(home).ok_or_else(|| String::from("savegame folder cannot be found")),
+            Self::Downloads => Ok(downloads.to_path_buf()),
+            Self::Custom(folder) => Ok(folder.clone()),
+        }
+    }
 }

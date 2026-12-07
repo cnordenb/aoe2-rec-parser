@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use aoe2_rec_parser::savegame_folder;
 use eframe::egui::{self, Context, Ui};
 
-use crate::loader::downloads;
+use crate::loader::{downloads, home};
 
 #[derive(Default)]
 pub struct OpenFrom {
@@ -18,8 +18,7 @@ fn pick(folder: Option<&Path>) -> Vec<PathBuf> {
 }
 
 fn local(state: &mut OpenFrom) -> Vec<PathBuf> {
-    let home = PathBuf::from(std::env::var_os("USERPROFILE").unwrap_or_default());
-    let folder = savegame_folder(&home);
+    let folder = savegame_folder(&home());
     state.missing = folder.is_none();
     folder.map(|folder| pick(Some(&folder))).unwrap_or_default()
 }

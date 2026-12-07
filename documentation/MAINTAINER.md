@@ -16,9 +16,9 @@ You need Git, the Rust toolchain from https://rustup.rs (stable), and the right 
 
 1. **Run the tests.** In the project's folder, run `cargo test`. Every line must end in `ok`. If you have real
    recordings in `temp/`, also run `cargo test -- --ignored`.
-2. **Raise the version.** In `Cargo.toml`, change `version = "0.1.0"` to the new version, such as `0.2.0`. Run
-   `cargo build` once so that `Cargo.lock` follows.
-3. **Commit and tag.** Commit the change, then run `git tag v0.2.0` with the same version and `git push --tags`.
+2. **Raise the version.** In `Cargo.toml`, change `version = "26.12.0"` to the new version, such as `26.12.1`. It is
+   the only place the version is written: "About" shows it. Run `cargo build` once so that `Cargo.lock` follows.
+3. **Commit and tag.** Commit the change, then run `git tag v26.12.1` with the same version and `git push --tags`.
 4. **Wait for GitHub.** The workflow `.github/workflows/release.yml` runs the tests, builds
    `aoe2-rec-parser.exe` and publishes it under **Releases** with the tag's name. If it fails, open the run in the
    **Actions** tab: the step that failed is marked red and shows its error.
@@ -53,7 +53,7 @@ library's `Collection`, so the library can be tested without a window.
 | `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the footer bar, and where each part is drawn. |
 | `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
 | `src/gui/list.rs`, `detail.rs`, `panel.rs` | The recording list, the detail pane and the averages panel. |
-| `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, the "Report player" window, `report.rs`, which also opens the report's folder and the support form, and its progress window, `progress.rs`. |
+| `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, the "Help" menu and its "Support" and "About" windows, `help.rs`, the program's icon and the external icon, `icons.rs`, the "Report player" window, `report.rs`, which also opens the report's folder and the support form, and its progress window, `progress.rs`. |
 | `src/gui/steam_ids.rs` | Looks up the selected player's Steam ID on a thread of its own, and keeps each answer until the program closes. |
 
 ### Files and folders
@@ -74,6 +74,8 @@ library's `Collection`, so the library can be tested without a window.
 | `Cargo.toml`, `Cargo.lock` | The package, its dependencies, and the exact versions of them that are used. |
 | `src/` | The code: the library, and in `src/gui/` the window. See [How the code works](#how-the-code-works). |
 | `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports. |
+| `assets/` | Files that are not code: `aoe2-rec-parser.ico`, the program's icon, and `external.ico`, shown after each link that opens a web page. |
+| `build/resources.rs` | Run by Cargo before building, as `Cargo.toml`'s `build` says: puts the program's icon into `aoe2-rec-parser.exe` with `winresource`. |
 | `temp/` | Real recordings for trying the program; Git leaves this folder out. |
 | `.github/workflows/release.yml` | Builds the program and publishes it when a tag `v*` is pushed. |
 
@@ -137,8 +139,11 @@ the parsing, that error is the place to start: compare a new recording with the 
    Without `matchId` the server answers 404. Every player uploads their own copy, so when the player's copy is
    missing (404), the other players' copies are tried in turn.
 
-`fetching.rs` puts the two together and saves each recording in `downloads` beside the program, then loads it as if
-it had been dropped. It is given the function that downloads, so the tests hand it a made-up server instead of the
+`fetching.rs` puts the two together and saves each recording in the folder that "Save fetched recordings in", in the
+Options window, chooses, then loads it as if it had been dropped. That setting is a `SaveIn` in `src/load.rs`:
+`Local`, the savegame folder; `Downloads`, the default, `downloads` beside the program; or `Custom`, a folder of the
+user's own. `SaveIn::folder` gives the folder; with `Local` and no savegame folder it gives "savegame folder cannot be
+found", and `Window::fetch` shows that and does not fetch. It is given the function that downloads, so the tests hand it a made-up server instead of the
 network; `http.rs` is the real one. When fetching stops working, open the two addresses above in a browser: if the
 list's fields have new names, change them in `sources.rs`; if the download address has moved, change `GAME_STATS`.
 
@@ -161,15 +166,22 @@ The selected player is kept in `Collection`, with the selected recording, so tha
 selected. Each fetch makes the profile ID's player the selected player, by the `selected` of its `Batch`, with the
 name ageofempires.com shows: `user.userName` of `GetFullStats`, read by `player_name` in `streak.rs`. A fetch that
 fails is turned by `Batch::failed` into a batch with no recordings, the error as its warning and the profile ID's
-player, with no name, as `selected`; `Wanted::run` in `src/gui/dialogs/profile.rs` does that.
+player, with no name, as `selected`; `Wanted::run` in `src/gui/dialogs/profile.rs` does that. Opening recordings,
+"Clear" and the start of a fetch (`Collection::start_fetch`) leave no player selected.
 
 So that a wait is never taken for a hang, a fetch first shows "Reading the match list..." or, for a win streak,
 "Reading the win streak...": `Stage::Listing` and `Stage::ReadingStreak` of `Progress` in `src/load.rs`, reported
 before the first request, then "Fetching n/m". The window shows a spinner beside the progress.
 
-When a server answers 429, too many requests, `status_failure` in `http.rs` turns it into `Failure::TooMany`, and
-`fetch_all` in `fetching.rs` stops: the recordings fetched before it are kept, and a warning names the matches not
-fetched. Any other answer that fails stays an error of its match, and the fetch goes on.
+When a server answers 429, too many requests, `status_failure` in `http.rs` turns it into `Failure::TooMany`, with a
+`RetryAt` when the answer has a `Retry-After` header: the time to try again at, from its seconds or its date, and the
+seconds to wait. `http.rs` reads the status and headers itself, as ureq is told not to turn a status into an error.
+`retrying` wraps the function that downloads: while `AutoRetry`, the Options window's checkbox, is ticked, a request
+answered 429 is made again after the wait, 60 seconds without `Retry-After`, and a 429 for that second try goes on as
+before. The window counts the wait down as `Stage::Retrying`, "Retrying in n seconds...", beside "Cancel Fetch", which
+ends the wait as `Failure::Cancelled`. Either failure makes `fetch_all` in `fetching.rs` stop: the recordings fetched
+before it are kept, and a warning says why and names the matches not fetched; the time of a `RetryAt` is in the
+message. Any other answer that fails stays an error of its match, and the fetch goes on.
 
 ### How a report is made
 
@@ -186,12 +198,16 @@ and the recordings in zip files of at most `MOST_BYTES`, 50 000 000 bytes, the m
 first, stored without compression. `parts_of` fills each zip file while the next recording fits, from the sizes of
 the files, as `entry_bytes` and `END_BYTES` reckon a zip file's size exactly. One zip file is `replay_files.zip`, more
 are `replay_files_1.zip`, `replay_files_2.zip` and so on. It first removes every such zip file already in the folder.
+`zip_name` names each zip file, and `zip_names` lists every name for the text, from the count of zip files:
+`write_zips` returns the count, and `make_report` reckons it with `zip_count` before any zip file is written.
 Each recording is read from `Held::path`. `write` returns a `Written`, whose `warning` warns of more zip files than
 `MOST_ATTACHED`, 5, the most attachments the support form takes.
 
 `make_in_steps` in `src/report/steps.rs` is what "Make report" runs, in three `Step`s, reporting each when done:
 `Finding`, `choose` in `violations.rs`; `Aggregating`, `write_zips` in `writing.rs`; and `Generating`, the subject
-and body, and `report.txt`. `make_report` and `Report::write` do the same without steps, for the tests of the text.
+and body, and `report.txt`. With fewer than `LEAST_INCLUDED`, 5, matches included it stops at `Finding` with "not
+enough data". `make_report` and `Report::write` do the same without steps and without that least, for the tests of
+the text.
 
 `src/gui/dialogs/progress.rs` runs `make_in_steps` on a thread of its own and shows its progress window, an egui
 `Modal` over the report window: each step's line, `Step::working`, with a spinner, turns into its name and a green
@@ -200,7 +216,7 @@ otherwise the progress window closes `SHOWN_FOR`, 1 second, after the last check
 
 `src/gui/dialogs/report.rs` shows the report window as a window of its own, an egui viewport
 (`show_viewport_immediate`), so that Windows moves and resizes it and it can leave the application's window. It opens
-centred on the application's window at `OPENED`, 1320 by 1040 points, or the screen's size if smaller; its place is
+centred on the application's window at `OPENED`, 800 by 650 points, or the screen's size if smaller; its place is
 set once, in `opened`, and not again while it is open. While the Steam ID is looked up, "Make report" is greyed out
 with a spinner and "Looking up the Steam ID...". When the report is made, it shows the subject and body in fields to
 edit, each with a "Copy" button, and the warning; an edit is lost when the window closes or the next report is made.
@@ -229,7 +245,7 @@ When you add, change or remove a test, update `TESTS.md`. Real recordings are ke
 names, so the tests build made-up recordings with `tests/synthetic/mod.rs`; when you learn a new field of the format,
 teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` and `tests/fetch/win_streak.rs` test
 fetching against a made-up server, `tests/fetch/server.rs`, that serves match lists, a win streak and zipped made-up
-recordings; no test uses the network.
+recordings, and answers 429 as often as `too_many_left` and `list_too_many` say; no test uses the network.
 
 Each test's name starts with its number in three digits, such as `test_042_...`. Within a file the tests run in
 the order of their names, so three digits keep `test_100` after `test_099`. Test files run in the order of their

@@ -328,7 +328,7 @@
 217. The recordings will be put in the zip files in the order the matches were played, the oldest first.
 218. When there is more than one zip file, they will be named "replay_files_1.zip", "replay_files_2.zip", and so on,
      in that order.
-223. When there is one zip file, it will be named "replay_files.zip".
+
 219. "Make report" will remove from the folder every zip file that an earlier report made and this one does not.
 
 ## More than five zip files
@@ -341,51 +341,158 @@
 221. An edit of "Subject" or "Body" will be kept until the next report is made or the report window is closed.
 222. The application will save no edit of "Subject" or "Body".
 
+## Replay files in parts
+
+223. When there is one zip file, it will be named "replay_files.zip".
+224. When there are more than one zip file, the text of Requirement 195 will name them "replay_files_1.zip",
+     "replay_files_2.zip", and so on, in place of "replay_files.zip".
+
 ## The report window
 
-224. The report window will open centred in the application's window.
-225. The user will be able to resize the report window.
-226. The report window will open twice as wide and twice as high as it opened with Requirements 165 to 223 alone.
+225. The report window will open centred in the application's window.
+226. The user will be able to resize the report window.
+227. (RESCINDED.)
 
 ## The player of a fetch that fails
 
-227. When a fetch by profile ID fails, the player of that profile ID will be the selected player.
+228. When a fetch by profile ID fails, the player of that profile ID will be the selected player.
 
 ## Zip files of at most 50 MB
 
-228. No zip file of Requirement 215 will be larger than 50 000 000 bytes.
-229. A new zip file will be started only when the next recording would make the zip file larger than 50 000 000
+229. No zip file of Requirement 215 will be larger than 50 000 000 bytes.
+230. A new zip file will be started only when the next recording would make the zip file larger than 50 000 000
      bytes.
-     
+
 ## Resizing and moving the report window
 
-230. While the user resizes the report window by a corner, that corner will stay under the pointer.
-231. While the user resizes the report window by a corner, the opposite corner will stay where it was.
-232. The user will be able to move the report window outside the application's window.
+231. While the user resizes the report window by a corner, that corner will stay under the pointer.
+232. While the user resizes the report window by a corner, the opposite corner will stay where it was.
+233. The user will be able to move the report window outside the application's window.
 
 ## Waiting
 
-233. Whenever the user has to wait for the application, the application will show a message saying what it is
+234. Whenever the user has to wait for the application, the application will show a message saying what it is
      doing.
-234. While the selected player's Steam ID is being looked up, the report window will show "Looking up the Steam
+235. While the selected player's Steam ID is being looked up, the report window will show "Looking up the Steam
      ID..." beside "Make report".
 
 ## The progress of a report
 
-235. When the user clicks "Make report", the application will show a progress window.
-236. The progress window will show the line "Finding violating matches...".
-237. The progress window will show the line "Aggregating zip files of replays...".
-238. The progress window will show the line "Generating report draft...".
-239. The progress window will show its lines in the order of Requirements 236 to 238.
-240. When the matches included in the report are chosen, the "..." of "Finding violating matches..." will be
+236. When the user clicks "Make report", the application will show a progress window.
+237. The progress window will show the line "Finding violating matches...".
+238. The progress window will show the line "Aggregating zip files of replays...".
+239. The progress window will show the line "Generating report draft...".
+240. The progress window will show its lines in the order of Requirements 237 to 239.
+241. When the matches included in the report are chosen, the "..." of "Finding violating matches..." will be
      replaced by a green checkmark.
-241. When the zip files of Requirement 215 are written, the "..." of "Aggregating zip files of replays..." will be
+242. When the zip files of Requirement 215 are written, the "..." of "Aggregating zip files of replays..." will be
      replaced by a green checkmark.
-242. When "Subject" and "Body" are filled in, the "..." of "Generating report draft..." will be replaced by a green
+243. When "Subject" and "Body" are filled in, the "..." of "Generating report draft..." will be replaced by a green
      checkmark.
 
 ## Waiting for a fetch
 
-243. While the match list of a fetch by profile ID is read, the application will show "Reading the match list...".
-244. While the win streak of a fetch by profile ID is read, the application will show "Reading the win streak...".
-245. Beside each message of Requirement 233, the application will show a spinner.
+244. While the match list of a fetch by profile ID is read, the application will show "Reading the match list...".
+245. While the win streak of a fetch by profile ID is read, the application will show "Reading the win streak...".
+246. Beside each message of Requirement 234, the application will show a spinner.
+
+## Where fetched recordings are saved
+
+247. The Options window will have a setting "Save fetched recordings in".
+248. The setting of Requirement 247 will offer the choices "Local", "Downloads" and "Custom".
+249. With "Downloads", the application will save each recording fetched in a folder "downloads" beside the
+     application's program file.
+250. With "Local", the application will save each recording fetched in the savegame folder of Requirement 117.
+251. With "Custom", the application will save each recording fetched in the folder the user chose for "Custom".
+252. Choosing "Custom" will show the Windows folder dialog for choosing its folder.
+253. When the folder dialog of Requirement 252 is closed without a folder, the setting will keep its earlier choice.
+254. The Options window will show the folder chosen for "Custom".
+255. The setting of Requirement 247 will be "Downloads" when no setting has been saved.
+256. When "Local" is set and no savegame folder can be found, a fetch will show the message "savegame folder cannot be
+     found".
+257. When "Local" is set and no savegame folder can be found, a fetch will fetch no recording.
+
+## Too few violating matches
+
+258. When 1 to 4 matches are included, "Make report" will show the message "not enough data".
+259. When 1 to 4 matches are included, "Make report" will make no report.
+
+## The player card cleared
+
+260. When recordings are opened, by drop or by "Open", there will be no selected player.
+261. When "Clear" is chosen, there will be no selected player.
+262. When a fetch by profile ID starts, there will be no selected player.
+
+## Waiting and retrying after too many requests
+
+263. The Options window will have a checkbox "Automatically wait and retry fetch for remaining recordings after HTTP
+     429".
+264. The checkbox of Requirement 263 will be ticked when no setting has been saved.
+265. While the checkbox of Requirement 263 is ticked, after a server answers a request of a fetch with HTTP status 429,
+     the application will wait and then make that request again.
+266. Requirement 265 will apply to the requests for recordings, for the match list and for the win streak alike.
+267. The wait of Requirement 265 will last the number of seconds the answer's "Retry-After" header gives.
+268. When the "Retry-After" header gives a date, the wait of Requirement 265 will last until that date.
+269. When the answer has no "Retry-After" header, the wait of Requirement 265 will last 60 seconds.
+270. During the wait of Requirement 265, the application will show "Retrying in n seconds...", with n the seconds
+     left of the wait.
+271. During the wait of Requirement 265, the application will show a button "Cancel Fetch".
+272. "Cancel Fetch" will stop the fetch.
+273. When "Cancel Fetch" stops the fetch, the application will hold the recordings fetched before it, as the setting
+     of Requirement 12 chooses.
+274. When the first request after a wait of Requirement 265 is answered with HTTP status 429, the application will
+     stop fetching.
+275. While the checkbox of Requirement 263 is ticked, Requirements 148 to 151 will hold only for the stop of
+     Requirement 274.
+276. When the "Retry-After" header of the answer that stopped fetching gave a date, the message of Requirement 149 will
+     show that date and time as YYYY-MM-DD hh:mm:ss followed by "UTC".
+277. When the "Retry-After" header of the answer that stopped fetching gave a number of seconds, the message of
+     Requirement 149 will show the date and time that many seconds after the answer, as YYYY-MM-DD hh:mm:ss followed
+     by "UTC".
+
+## Help
+
+278. The menu bar will have a "Help" menu after the "Options" item.
+279. The "Help" menu will have the items "Support", "Donate" and "About".
+280. "Support" will show a window with the text "If you have any questions or feedback regarding AoE2 Rec Parser, you
+     can reach out at nordenbrink.fi/contact. You can also DM hjoerleif on Discord."
+281. "nordenbrink.fi/contact" in the text of Requirement 280 will be a link that opens https://nordenbrink.fi/contact
+     in the default web browser.
+282. The window of "Support" will have the title "Support".
+283. The window of "Support" will have a button that closes it.
+284. "Donate" will open https://ko-fi.com/hjoerleif in the default web browser.
+285. "About" will show a window with the line "AoE2 Rec Parser, version 26.12.0".
+286. The window of "About" will show the line 'Created by Carl Nordenbrink, alias "Hjörleif".'.
+287. The window of "About" will show the line 'Age of Empires II © Microsoft Corporation. AoE2 Rec Parser was created
+     under Microsoft's "Game Content Usage Rules" using assets from Age of Empires II: Definitive Edition, and it is
+     not endorsed by or affiliated with Microsoft.'.
+288. The lines of Requirements 285 to 287 will be shown in that order.
+289. "Game Content Usage Rules" in the line of Requirement 287 will be a link that opens
+     https://www.xbox.com/en-US/developers/rules in the default web browser.
+290. The version of Requirement 285 will be the version of the application's program file.
+291. The window of "About" will have the title "About".
+292. The window of "About" will have a button that closes it.
+
+## The icon
+
+293. The application's program file will have the icon "aoe2-rec-parser.ico".
+294. The application's window will show the icon "aoe2-rec-parser.ico" in its title bar.
+295. The application's window will show the icon "aoe2-rec-parser.ico" in the taskbar.
+296. The report window will show the icon "aoe2-rec-parser.ico" in its title bar.
+
+## External links
+
+297. Every menu item, button or link that opens a page in the default web browser will show the icon "external.ico"
+     right after its text.
+     
+## About: the source and thanks
+
+298. The window of "About" will show the line "AoE2 Rec Parser is free and open source software:
+     https://github.com/cnordenb/aoe2-rec-parser".
+299. "https://github.com/cnordenb/aoe2-rec-parser" in the line of Requirement 298 will be a link that opens that
+     address in the default web browser.
+300. The window of "About" will show the line "Special thanks to happyleavesaoc for aoc-mgz and to Dennis Keil for
+     the aoe2companion API."
+301. The lines of Requirements 298 and 300 will be shown after the line of Requirement 287, in that order.
+302. "aoc-mgz" in the line of Requirement 300 will be a link that opens https://github.com/happyleavesaoc/aoc-mgz in
+     the default web browser.

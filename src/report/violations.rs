@@ -1,7 +1,9 @@
 use std::fmt;
 use std::path::PathBuf;
 
+use super::steps::failed;
 use super::text::report_text;
+use super::writing::{zip_count, zip_names};
 use crate::{Held, Outcome, Player, Recording, Selected, SteamId, Streak};
 
 const TEN_MINUTES: u64 = 600_000;
@@ -94,12 +96,17 @@ impl Chosen<'_> {
         folder_name(player.name.as_deref(), self.profile)
     }
 
+    pub(super) fn count(&self) -> usize {
+        self.included.len()
+    }
+
     pub(super) fn recordings(&self) -> Vec<(String, PathBuf)> {
         self.included.iter().map(|held| (held.file.clone(), held.path.clone())).collect()
     }
 
-    pub(super) fn draft(&self, player: &Selected, steam: &SteamId, violation: Violation) -> Report {
-        let body = report_text(violation, (player, self.profile, steam), self.streak, &self.included);
+    pub(super) fn draft(&self, player: &Selected, steam: &SteamId, violation: Violation, zips: usize) -> Report {
+        let zips = zip_names(zips);
+        let body = report_text(violation, (player, self.profile, steam), self.streak, &self.included, &zips);
         let (folder, subject) = (self.folder(player), violation.name().to_string());
         Report { folder, subject, body, recordings: self.recordings() }
     }
@@ -111,6 +118,8 @@ pub fn make_report(
     steam: &SteamId,
     violation: Violation,
     streak: Option<&Streak>,
-) -> Result<Report, NoViolations> {
-    choose(held, player, violation, streak).map(|chosen| chosen.draft(player, steam, violation))
+) -> Result<Report, String> {
+    let chosen = choose(held, player, violation, streak).map_err(|none| none.to_string())?;
+    let zips = zip_count(&chosen.recordings()).map_err(failed)?;
+    Ok(chosen.draft(player, steam, violation, zips))
 }

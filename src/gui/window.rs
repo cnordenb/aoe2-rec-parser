@@ -3,6 +3,8 @@ use std::path::PathBuf;
 use aoe2_rec_parser::{Collection, Held, MAX_HELD, Selected, SteamId, player_card, players_csv, recordings_csv};
 use eframe::egui::{self, Context, Key, KeyboardShortcut, Modifiers, ThemePreference, Ui};
 
+use crate::dialogs::help::{self, Help};
+use crate::dialogs::icons;
 use crate::dialogs::open::{self, OpenFrom};
 use crate::dialogs::options::{self, Options};
 use crate::dialogs::profile::{self, Profile, Wanted};
@@ -29,13 +31,15 @@ pub struct Window {
     report: ReportWindow,
     picked: Vec<u32>,
     notice: Option<String>,
+    help: Help,
+    external: Option<egui::TextureHandle>,
 }
 
 impl Window {
     pub fn new(cc: &eframe::CreationContext) -> Self {
         cc.egui_ctx.set_theme(ThemePreference::System);
         let options = cc.storage.and_then(|storage| eframe::get_value(storage, eframe::APP_KEY)).unwrap_or_default();
-        Self { options, ..Self::default() }
+        Self { options, external: Some(icons::external(&cc.egui_ctx)), ..Self::default() }
     }
 }
 
@@ -58,6 +62,16 @@ fn export(name: &str, text: String) -> Option<String> {
     std::fs::write(&path, text).err().map(|error| format!("Could not save {}: {error}", path.display()))
 }
 
+fn progress_row(ui: &mut Ui, loader: &Loader) {
+    ui.horizontal(|ui| {
+        ui.spinner();
+        ui.label(loader.progress.to_string());
+        if loader.waiting() && ui.button("Cancel Fetch").clicked() {
+            loader.cancel();
+        }
+    });
+}
+
 impl Window {
     fn open(&mut self, ctx: &Context, paths: Vec<PathBuf>) {
         self.waiting.extend(paths);
@@ -68,7 +82,12 @@ impl Window {
     }
 
     fn fetch(&mut self, ctx: &Context, wanted: Wanted) {
-        let (job, progress) = profile::fetching(wanted);
+        self.held.start_fetch();
+        let folder = match self.options.save_in.folder(&loader::downloads(), &loader::home()) {
+            Ok(folder) => folder,
+            Err(why) => return self.notice = Some(why),
+        };
+        let (job, progress) = profile::fetching(wanted, folder, self.options.auto_retry);
         self.loader = Some(loader::start(job, progress, self.options.mode, ctx.clone()));
     }
 
@@ -108,12 +127,18 @@ impl Window {
         }
     }
 
+    fn help_menu(&mut self, ui: &mut Ui) {
+        let Some(external) = &self.external else { return };
+        ui.menu_button("Help", |ui| help::menu(ui, &mut self.help, external));
+    }
+
     fn menu(&mut self, ui: &mut Ui) {
         egui::MenuBar::new().ui(ui, |ui| {
             ui.menu_button("File", |ui| self.file_menu(ui));
             if ui.button("Options").clicked() {
                 self.options_open = true;
             }
+            self.help_menu(ui);
         });
     }
 
@@ -127,10 +152,7 @@ impl Window {
 
     fn messages(&mut self, ui: &mut Ui) {
         if let Some(loader) = &self.loader {
-            ui.horizontal(|ui| {
-                ui.spinner();
-                ui.label(loader.progress.to_string());
-            });
+            progress_row(ui, loader);
         }
         self.dismiss_button(ui);
         let error = ui.visuals().error_fg_color;
@@ -210,6 +232,9 @@ impl eframe::App for Window {
         self.detail_pane(ui, &ctx);
         egui::CentralPanel::default().show(ui, |ui| self.central(ui));
         options::show(&ctx, &mut self.options_open, &mut self.options);
+        if let Some(external) = &self.external {
+            help::show(&ctx, &mut self.help, external);
+        }
         self.report_player(&ctx);
         let chosen = open::show(&ctx, &mut self.open_from);
         self.open(&ctx, chosen);
