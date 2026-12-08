@@ -12,7 +12,7 @@ A Windows desktop application that reads Age of Empires II: Definitive Edition r
 
 ## Usage
 
-Download `aoe2-rec-parser.exe` from the repository's Releases and run it; it needs no installation. Drop one or more
+Download `aoe2-rec-parser.exe` from the repository's [Releases](https://github.com/cnordenb/aoe2-rec-parser/releases) and run it; it needs no installation. Drop one or more
 `.aoe2record` files onto its window, or choose **File > Open** (Ctrl+O). For each recording it shows the date played,
 in UTC, and the game length, in in-game time. A file that cannot be read is named with the reason.
 
