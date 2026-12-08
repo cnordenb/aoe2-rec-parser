@@ -1,6 +1,7 @@
 # Development log, part 3
 
 - [2026-12-07](#2026-12-07)
+- [2026-12-08](#2026-12-08)
 
 Part 3 of the development log. It follows [part 2](DEVLOG2.md). The decisions made in the log are listed in
 [DECISIONS.md](../DECISIONS.md).
@@ -685,3 +686,32 @@ Part 3 of the development log. It follows [part 2](DEVLOG2.md). The decisions ma
 
 1. **Requirement 303.** It is built but not in `REQUIREMENTS.md`. Proposal: it is copied in from
    `draft_REQUIREMENTS.md`, and a test of the link is added then.
+
+## 2026-12-08
+
+### 14:15:59: no text overlapping in the Help windows
+
+#### What changed
+
+- **Why.** In "About", "aoe2companion API" was drawn over "the", at the start of the last row of the thanks.
+- **Cause.** The thanks are two `Linked` parts; the text before the second link is empty. `linked` drew it as an empty
+  label after the label " and to Dennis Keil for the ", which had wrapped onto a new row, and the empty label put the
+  next link back at the start of that row, over "the".
+- **Fix.** `words` in `src/gui/dialogs/help.rs` draws a text only when it is not empty; `linked` draws each part's text
+  before and after its link with it. The fields of `Help` are public, so that a test can open its windows.
+- **Tests.** 215, up from 214. New: Test 29, in `tests/help/help_menu.rs`, which takes in `help.rs` and `icons.rs`
+  from `src/gui/dialogs/`, draws "Support" and "About" with egui and no screen, one at a time at 1280 by 720, and
+  checks that no two rows of text overlap: every text of the windows, not only the thanks. Tests 29 to 214 became 30
+  to 215.
+- **Checked.** Test 29 failed before the fix, naming two rows at the same place on the last row of "About", and passed
+  after it. An earlier run of it failed on every label that continues a row, as the text's leading space was measured;
+  rows are measured without it. All 215 tests passed, the 3 on real recordings included, and clippy. crapper: `words`
+  6. dryer: no duplicates. `bash .github/scripts/check-rules.sh` passed. `cargo build --release` was run, and the
+  program was started and showed its window.
+- **Documents.** `TESTS.md`: Test 29, and the numbers and lines of the rest. `DECISIONS.md`.
+
+#### Not done
+
+- The window was not looked at after the fix; Test 29 stands for that.
+- crapper and mutator count `help.rs` as uncovered, as the test builds the file from its own place and not from
+  `src/`; its functions were not mutated.

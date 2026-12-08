@@ -55,48 +55,48 @@ fn seen_in(dir: &str, file: &str) -> Vec<(Step, bool)> {
 }
 
 #[test]
-fn test_204_the_first_line_is_finding_violating_matches() {
+fn test_205_the_first_line_is_finding_violating_matches() {
     assert_eq!(Step::Finding.working(), "Finding violating matches...");
 }
 
 #[test]
-fn test_205_the_second_line_is_aggregating_zip_files_of_replays() {
+fn test_206_the_second_line_is_aggregating_zip_files_of_replays() {
     assert_eq!(Step::Aggregating.working(), "Aggregating zip files of replays...");
 }
 
 #[test]
-fn test_206_the_third_line_is_generating_report_draft() {
+fn test_207_the_third_line_is_generating_report_draft() {
     assert_eq!(Step::Generating.working(), "Generating report draft...");
 }
 
 #[test]
-fn test_207_the_lines_are_in_the_order_of_their_steps() {
+fn test_208_the_lines_are_in_the_order_of_their_steps() {
     assert_eq!(Step::ALL, [Step::Finding, Step::Aggregating, Step::Generating]);
 }
 
 #[test]
-fn test_208_finding_violating_matches_is_done_first() {
+fn test_209_finding_violating_matches_is_done_first() {
     assert_eq!(seen_in("finding", "report.txt")[0].0, Step::Finding);
 }
 
 #[test]
-fn test_209_aggregating_is_done_once_the_zip_file_is_written() {
+fn test_210_aggregating_is_done_once_the_zip_file_is_written() {
     let seen = seen_in("aggregating", "replay_files.zip");
     assert!(seen.contains(&(Step::Aggregating, true)));
 }
 
 #[test]
-fn test_210_generating_is_done_once_the_body_is_written() {
+fn test_211_generating_is_done_once_the_body_is_written() {
     let seen = seen_in("generating", "report.txt");
     assert!(seen.contains(&(Step::Generating, true)));
 }
 
 #[test]
-fn test_211_fewer_than_5_violating_matches_are_not_enough_data() {
+fn test_212_fewer_than_5_violating_matches_are_not_enough_data() {
     assert_eq!(made_from("not_enough", 4).1, Err(String::from("not enough data")));
 }
 
 #[test]
-fn test_212_fewer_than_5_violating_matches_make_no_report() {
+fn test_213_fewer_than_5_violating_matches_make_no_report() {
     assert!(!made_from("no_report", 4).0.exists());
 }

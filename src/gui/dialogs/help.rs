@@ -7,8 +7,8 @@ const WIDTH: f32 = 420.0;
 
 #[derive(Default)]
 pub struct Help {
-    support: bool,
-    about: bool,
+    pub support: bool,
+    pub about: bool,
 }
 
 fn marker(ui: &Ui, external: &TextureHandle) -> Image<'static> {
@@ -24,14 +24,20 @@ pub fn menu(ui: &mut Ui, help: &mut Help, external: &TextureHandle) {
     help.about |= ui.button("About").clicked();
 }
 
+fn words(ui: &mut Ui, text: &str) {
+    if !text.is_empty() {
+        ui.label(text);
+    }
+}
+
 fn linked(ui: &mut Ui, line: &[Linked], external: &TextureHandle) {
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         for part in line {
-            ui.label(part.before);
+            words(ui, part.before);
             ui.hyperlink_to(part.link, part.url);
             ui.add(marker(ui, external));
-            ui.label(part.after);
+            words(ui, part.after);
         }
     });
 }

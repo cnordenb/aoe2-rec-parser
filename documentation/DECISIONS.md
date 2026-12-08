@@ -403,6 +403,9 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Three-digit test numbers.** A test's name starts with its number in three digits, `test_001_`, so that the
   order of names within a file is the order of numbers.
   [2026-12-06 12:38:15](DEVLOG/DEVLOG1.md#123815-ticked-recordings-a-choice-of-where-to-open-from-and-the-selected-player)
+- **A window's text is tested where it is drawn.** Test 29 takes in the Help windows' code from `src/gui/dialogs/`
+  and draws it with egui and no screen, checking that no two rows of text overlap in "Support" or "About".
+  [2026-12-08 14:15:59](DEVLOG/DEVLOG3.md#141559-no-text-overlapping-in-the-help-windows)
 
 ## Documents
 

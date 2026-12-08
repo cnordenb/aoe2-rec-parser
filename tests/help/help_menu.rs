@@ -1,4 +1,15 @@
 use aoe2_rec_parser::{DONATE, SOURCE, SUPPORT, THANKS, USAGE_RULES, about};
+use eframe::egui::{Context, Pos2, RawInput, Rect, Shape, Vec2, epaint::ClippedShape};
+
+#[allow(dead_code)]
+mod dialogs {
+    #[path = "../../../src/gui/dialogs/help.rs"]
+    pub mod help;
+    #[path = "../../../src/gui/dialogs/icons.rs"]
+    pub mod icons;
+}
+
+use dialogs::help::{self, Help};
 
 #[test]
 fn test_017_support_shows_its_text() {
@@ -71,4 +82,48 @@ fn test_027_about_ends_with_its_thanks() {
 #[test]
 fn test_028_aoc_mgz_links_its_repository() {
     assert_eq!((THANKS[0].link, THANKS[0].url), ("aoc-mgz", "https://github.com/happyleavesaoc/aoc-mgz"));
+}
+
+fn drawn(help: &mut Help) -> Vec<ClippedShape> {
+    let ctx = Context::default();
+    let external = dialogs::icons::external(&ctx);
+    let input = || RawInput {
+        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1280.0, 720.0))),
+        ..RawInput::default()
+    };
+    let mut shapes = Vec::new();
+    for _ in 0..3 {
+        let mut output = ctx.run_ui(input(), |ui| help::show(ui.ctx(), help, &external));
+        output.textures_delta.clear();
+        shapes = output.shapes;
+    }
+    shapes
+}
+
+fn text_rows(shapes: &[ClippedShape]) -> Vec<Rect> {
+    let texts = shapes.iter().filter_map(|clipped| match &clipped.shape {
+        Shape::Text(text) => Some(text),
+        _ => None,
+    });
+    texts
+        .flat_map(|text| {
+            text.galley
+                .rows
+                .iter()
+                .filter(|row| !row.glyphs.is_empty())
+                .map(|row| row.rect_without_leading_space().translate(text.pos.to_vec2()))
+        })
+        .collect()
+}
+
+fn overlapping(rows: &[Rect]) -> Option<(Rect, Rect)> {
+    let pairs = rows.iter().enumerate().flat_map(|(i, a)| rows[i + 1..].iter().map(move |b| (*a, *b)));
+    pairs.into_iter().find(|(a, b)| a.shrink(0.5).intersects(b.shrink(0.5)))
+}
+
+#[test]
+fn test_029_no_text_of_the_help_windows_overlaps() {
+    let windows = [Help { support: true, about: false }, Help { support: false, about: true }];
+    let found: Vec<_> = windows.into_iter().filter_map(|mut help| overlapping(&text_rows(&drawn(&mut help)))).collect();
+    assert_eq!(found, [], "text drawn over other text");
 }
