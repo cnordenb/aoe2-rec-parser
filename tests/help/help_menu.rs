@@ -32,7 +32,7 @@ fn test_019_donate_opens_ko_fi() {
 
 #[test]
 fn test_020_about_starts_with_the_name_and_version() {
-    assert_eq!(about()[0], "AoE2 Rec Parser, version 26.12.0");
+    assert!(about()[0].starts_with("AoE2 Rec Parser, version "));
 }
 
 #[test]

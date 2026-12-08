@@ -715,3 +715,40 @@ Part 3 of the development log. It follows [part 2](DEVLOG2.md). The decisions ma
 - The window was not looked at after the fix; Test 29 stands for that.
 - crapper and mutator count `help.rs` as uncovered, as the test builds the file from its own place and not from
   `src/`; its functions were not mutated.
+
+### 23:42:55: a "Contact Support" link in the report window, and the version written in Cargo.toml alone
+
+#### What changed
+
+- **Why.** The support form does not always open by itself when a report is made; the report window now offers a
+  link to it.
+- **The link.** Once a report is made, the row of "Make report" shows "Contact Support" at its right end, with the
+  icon "external.ico" after it (Requirement 297). It opens the same address as Requirement 188. It is drawn by
+  `contact` in `src/gui/dialogs/report.rs`; `ReportWindow` loads the icon the first time it is drawn. `marker` in
+  `src/gui/dialogs/help.rs` is public, so that both windows draw the icon the same way.
+- **The version.** `Cargo.toml` says 26.12.1. Test 20 compared the first line of "About" with "AoE2 Rec Parser,
+  version 26.12.0", copied from Requirement 285, and so failed at every new version, though the version is written in
+  `Cargo.toml` alone. It now checks only that the line starts with "AoE2 Rec Parser, version "; Test 24 checks the
+  version itself (Requirement 290).
+- **Tests.** 215, unchanged. Test 20 changed.
+- **Checked.** All tests passed, and `bash .github/scripts/check-rules.sh`. `cargo build --release` made
+  `target/release/aoe2-rec-parser.exe`, version 26.12.1.
+- **Documents.** `TESTS.md`: the expectation of Test 20. `DECISIONS.md`.
+
+#### Not done
+
+- No requirement covers the link, so no test checks it (Rule 25).
+- Requirement 285 still names version 26.12.0; only the chief developer may change it (Rule 2).
+- The release binary was not started, and the link was not seen in the window.
+- The tag and the release on GitHub are not made: they need a commit (Rule 0).
+
+#### Questions
+
+1. **A requirement for the link.** Proposal: 'When the report is made, the report window will show a link "Contact
+   Support" at the right end of the row of "Make report", that opens the address of Requirement 188 in the default
+   web browser.'
+2. **Requirement 285.** It names version 26.12.0, against the decision that the version is written in `Cargo.toml`
+   alone. Proposal: '"About" will show a window whose first line is "AoE2 Rec Parser, version v", with v the version
+   of Requirement 290.'
+3. **The link's place.** It stands at the right end of the row; the picture given put it a little in from the edge.
+   Proposal: kept at the right end.

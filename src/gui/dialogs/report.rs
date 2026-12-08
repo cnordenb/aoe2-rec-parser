@@ -2,8 +2,11 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use aoe2_rec_parser::{Report, Violation, Written};
-use eframe::egui::{self, Context, Pos2, ScrollArea, TextEdit, Ui, Vec2, ViewportBuilder, ViewportId};
+use eframe::egui::{
+    self, Align, Context, Layout, Pos2, ScrollArea, TextEdit, TextureHandle, Ui, Vec2, ViewportBuilder, ViewportId,
+};
 
+use super::help::marker;
 use super::icons;
 use super::progress::{self, Asked, Making};
 
@@ -11,6 +14,7 @@ const OPENED: Vec2 = Vec2::new(800.0, 650.0);
 const BODY_ROWS: usize = 32;
 const SUPPORT: &str = "https://support.ageofempires.com/hc/en-us/requests/new?ticket_form_id=360001706471";
 const STEAM_WAIT: &str = "Looking up the Steam ID...";
+const CONTACT: &str = "Contact Support";
 
 struct Made {
     subject: String,
@@ -24,11 +28,13 @@ pub struct ReportWindow {
     made: Option<Made>,
     making: Option<Making>,
     opened: Option<(Pos2, Vec2)>,
+    external: Option<TextureHandle>,
 }
 
 impl Default for ReportWindow {
     fn default() -> Self {
-        Self { open: false, choice: Violation::EloDeflation, made: None, making: None, opened: None }
+        let choice = Violation::EloDeflation;
+        Self { open: false, choice, made: None, making: None, opened: None, external: None }
     }
 }
 
@@ -38,6 +44,14 @@ fn copyable(ui: &mut Ui, label: &str, text: &str) {
         if ui.button("Copy").clicked() {
             ui.ctx().copy_text(text.to_owned());
         }
+    });
+}
+
+fn contact(ui: &mut Ui, external: &TextureHandle) {
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.add(marker(ui, external));
+        ui.hyperlink_to(CONTACT, SUPPORT);
     });
 }
 
@@ -53,24 +67,26 @@ fn fields(ui: &mut Ui, made: &mut Made) {
     });
 }
 
-fn make_button(ui: &mut Ui, ready: bool, idle: bool) -> bool {
+fn make_button(ui: &mut Ui, ready: bool, idle: bool, link: Option<&TextureHandle>) -> bool {
     ui.horizontal(|ui| {
         let clicked = ui.add_enabled(ready & idle, egui::Button::new("Make report")).clicked();
         if !ready {
             ui.spinner();
             ui.label(STEAM_WAIT);
         }
+        link.into_iter().for_each(|external| contact(ui, external));
         clicked
     })
     .inner
 }
 
 fn contents(ui: &mut Ui, window: &mut ReportWindow, ready: bool) -> Option<Violation> {
-    let ReportWindow { choice, made, making, .. } = window;
+    let ReportWindow { choice, made, making, external, .. } = window;
     Violation::ALL.iter().for_each(|&violation| {
         ui.radio_value(choice, violation, violation.name());
     });
-    let clicked = make_button(ui, ready, making.is_none()).then_some(*choice);
+    let external = &*external.get_or_insert_with(|| icons::external(ui.ctx()));
+    let clicked = make_button(ui, ready, making.is_none(), made.as_ref().map(|_| external)).then_some(*choice);
     made.iter_mut().for_each(|made| fields(ui, made));
     progress::show(ui.ctx(), making).into_iter().for_each(|(report, written)| finished(made, report, written));
     clicked

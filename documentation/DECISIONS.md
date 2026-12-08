@@ -118,9 +118,13 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Every open clears the card**, also one that loads nothing; a fetch clears it as it starts, and its player is
   selected as it ends.
   [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
-- **The version in `Cargo.toml` only.** The version is 26.12.0, written once, in `Cargo.toml`; "About" shows the
-  version the program was built with (drafted Requirement 290).
+- **The version in `Cargo.toml` only.** The version is written once, in `Cargo.toml`; "About" shows the version the
+  program was built with (drafted Requirement 290), and no test names a version.
   [2026-12-07 20:24:12](DEVLOG/DEVLOG3.md#202412-the-questions-on-the-help-menu-answered)
+  [2026-12-08 23:42:55](DEVLOG/DEVLOG3.md#234255-a-contact-support-link-in-the-report-window-and-the-version-written-in-cargotoml-alone)
+- **"Contact Support" in the report window.** Once a report is made, a link to the support form stands at the right
+  end of the row of "Make report", with the external icon; no requirement covers it yet.
+  [2026-12-08 23:42:55](DEVLOG/DEVLOG3.md#234255-a-contact-support-link-in-the-report-window-and-the-version-written-in-cargotoml-alone)
 - **The Help menu** (drafted Requirements 278 to 292). "Support" and "About" are windows titled as their items, each
   with a button that closes it; "nordenbrink.fi/contact" is a link, "hjoerleif" plain text; "About" is worded as asked.
   [2026-12-07 20:24:12](DEVLOG/DEVLOG3.md#202412-the-questions-on-the-help-menu-answered)

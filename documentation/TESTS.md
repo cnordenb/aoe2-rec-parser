@@ -466,7 +466,7 @@ Verify that "Donate" opens the Ko-fi page (Req. 284).
 Verify that "About" starts with the name and version (Req. 285).
 
 ### Assertion expectation:
-The first line of `about()` is `AoE2 Rec Parser, version 26.12.0`.
+The first line of `about()` starts with `AoE2 Rec Parser, version `; Test 24 checks the version itself.
 
 ## Test 21
 

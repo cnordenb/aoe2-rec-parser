@@ -11,7 +11,7 @@ pub struct Help {
     pub about: bool,
 }
 
-fn marker(ui: &Ui, external: &TextureHandle) -> Image<'static> {
+pub fn marker(ui: &Ui, external: &TextureHandle) -> Image<'static> {
     let height = ui.text_style_height(&TextStyle::Body);
     Image::new((external.id(), Vec2::new(height / EXTERNAL_SHRUNK as f32, height)))
 }

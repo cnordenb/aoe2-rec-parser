@@ -461,7 +461,7 @@
 282. The window of "Support" will have the title "Support".
 283. The window of "Support" will have a button that closes it.
 284. "Donate" will open https://ko-fi.com/hjoerleif in the default web browser.
-285. "About" will show a window with the line "AoE2 Rec Parser, version 26.12.0".
+285. "About" will show a window with the line "AoE2 Rec Parser, version [VERSION]" where version is current version number.
 286. The window of "About" will show the line 'Created by Carl Nordenbrink, alias "Hjörleif".'.
 287. The window of "About" will show the line 'Age of Empires II © Microsoft Corporation. AoE2 Rec Parser was created
      under Microsoft's "Game Content Usage Rules" using assets from Age of Empires II: Definitive Edition, and it is

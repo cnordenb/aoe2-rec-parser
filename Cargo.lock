@@ -190,7 +190,7 @@ dependencies = [
 
 [[package]]
 name = "aoe2-rec-parser"
-version = "26.12.0"
+version = "26.12.1"
 dependencies = [
  "eframe",
  "miniz_oxide 0.9.1",
