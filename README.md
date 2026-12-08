@@ -32,9 +32,10 @@ To keep aoe2-rec-parser working and up to date, see [MAINTAINER.md](documentatio
 
 Development of aoe2-rec-parser was accelerated with Claude Opus 5.5.
 
-The layout of the recording format was learned from [aoc-mgz](https://github.com/happyleavesaoc/aoc-mgz), and the
+The layout of the recording format was learned from [aoc-mgz](https://github.com/happyleavesaoc/aoc-mgz) by happyleavesaoc, and the
 names of maps, game types and settings come from
 [aoc-reference-data](https://github.com/SiegeEngineers/aoc-reference-data).
 
-The match lists of "Fetch by profile ID" come from [aoe2companion](https://www.aoe2companion.com), and the recordings
-from the game's own server.
+The match lists of "Fetch by profile ID" come from the [aoe2companion API](https://github.com/denniske/aoe2companion-api) by Dennis Keil.
+
+Recordings are fetched via the game's official site (aoe.ms / api.ageofempires.com).
