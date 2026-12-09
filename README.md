@@ -18,6 +18,31 @@ in UTC, and the game length, in in-game time. A file that cannot be read is name
 
 Recordings are found in `%USERPROFILE%\Games\Age of Empires 2 DE\<your id>\savegame`.
 
+
+
+**Notable use case: reporting elo cheaters (disconnect abusers or early resigners).**   
+[Demo video](https://youtu.be/7V01xIzgX6U)  
+Steps:  
+1. Find and copy the cheater's profile id (available in the official site's url or via eg. aoe2insights.com or aoe2companion.com, see my profile below for example how to find the id)
+
+<img width="1000" height="577" alt="image" src="https://github.com/user-attachments/assets/aba60105-312a-45d7-b70c-253a0ca04391" />  
+
+  
+2. Click file->Open->fetch by profile ID
+  
+<img width="227" height="255" alt="image" src="https://github.com/user-attachments/assets/4ec8388f-5993-431a-bddc-48d9ce5795c7" />  
+  
+3. Paste the cheater's profile ID and select how many of their recent matches you want to fetch then click Fetch
+  
+<img width="377" height="160" alt="image" src="https://github.com/user-attachments/assets/544e43cc-6eda-4c25-aca5-23272a723a82" />
+  
+4. Click "Report player"
+  
+<img width="1012" height="616" alt="image" src="https://github.com/user-attachments/assets/d54f4ab9-4bc4-4c81-8a05-a86b74ab5710" />  
+  
+5. Select Elo deflation (for early resigners) or Disconnect abuse (for droppers)  
+6. If 5 or more violating matches of the selected type are detected, the report with all needed details will automatically generate and a folder with recs in zip files will open as well as the report form in your default web browser. Copy paste the report message, drag and drop the zip files into attachments, fill out other needed details and submit.  
+
 ## Contributing
 
 Anyone is welcome to open an [issue](https://github.com/cnordenb/aoe2-rec-parser/issues) to submit a bug report or suggest a new feature. Alternatively, you may fork or copy the repository and take it in any direction you wish.
