@@ -40,8 +40,8 @@ Steps:
   
 <img width="1012" height="616" alt="image" src="https://github.com/user-attachments/assets/d54f4ab9-4bc4-4c81-8a05-a86b74ab5710" />  
   
-5. Select Elo deflation (for early resigners) or Disconnect abuse (for droppers)  
-6. If 5 or more violating matches of the selected type are detected, the report with all needed details will automatically generate and a folder with recs in zip files will open as well as the report form in your default web browser. Copy paste the report message, drag and drop the zip files into attachments, fill out other needed details and submit.  
+5. Select Elo deflation (for early resigners), Disconnect abuse (for droppers), or Custom for your own selection of matches (selected matches without reported player will not be included)  
+6. The report with all needed details will automatically generate and a folder with recs in zip files will open as well as the report form in your default web browser. If you selected Custom, remember to add details to the report message explaining for what reason you are reporting the matches. Copy paste the report message, drag and drop the zip files into attachments, fill out other needed details and submit.  
 
 ## Compilation
 
