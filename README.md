@@ -20,7 +20,7 @@ Recordings are found in `%USERPROFILE%\Games\Age of Empires 2 DE\<your id>\saveg
 
 
 
-**Notable use case: reporting elo cheaters (disconnect abusers or early resigners).**   
+**Notable use case: reporting obvious elo cheaters (disconnect abusers or early resigners).**   
 [Demo video](https://youtu.be/7V01xIzgX6U)  
 Steps:  
 1. Find and copy the cheater's profile id (available in the official site's url or via eg. aoe2insights.com or aoe2companion.com, see my profile below for example how to find the id)
