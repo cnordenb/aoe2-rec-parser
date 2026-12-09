@@ -74,3 +74,5 @@ names of maps, game types and settings come from
 The match lists of "Fetch by profile ID" come from the [aoe2companion API](https://github.com/denniske/aoe2companion-api) by Dennis Keil.
 
 Recordings are fetched via the game's official site (aoe.ms / api.ageofempires.com).
+
+Age of Empires II © Microsoft Corporation. AoE2 Rec Parser was created under Microsoft's "[Game Content Usage Rules](https://www.xbox.com/en-us/developers/rules)" using assets from Age of Empires II: Definitive Edition, and it is not endorsed by or affiliated with Microsoft.
