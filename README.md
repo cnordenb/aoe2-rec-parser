@@ -32,9 +32,9 @@ Steps:
   
 <img width="227" height="255" alt="image" src="https://github.com/user-attachments/assets/4ec8388f-5993-431a-bddc-48d9ce5795c7" />  
   
-3. Paste the cheater's profile ID and select how many of their recent matches you want to fetch then click Fetch
+3. Paste the cheater's profile ID and select how many of their recent matches you want to fetch then click Fetch. Click "Any" if the games you are looking for are not 1v1s.
   
-<img width="377" height="160" alt="image" src="https://github.com/user-attachments/assets/544e43cc-6eda-4c25-aca5-23272a723a82" />
+<img width="394" height="172" alt="image" src="https://github.com/user-attachments/assets/2329d34e-dc93-405f-8c06-a337cd24b2de" />  
   
 4. Click "Report player". If no player is selected, select a match, then select the player name from the detail panel on the right hand side of the application.
   
