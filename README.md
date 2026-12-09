@@ -6,6 +6,9 @@
 
 # AoE2 Rec Parser
 
+<img width="1349" height="751" alt="image" src="https://github.com/user-attachments/assets/4d16f975-ed04-44d4-be2b-2234d88053b4" />
+
+
 ## Description
 
 A Windows desktop application that reads Age of Empires II: Definitive Edition recorded games (.aoe2record files), opened by drag and drop or a file dialog, and shows their match data, player data, chat and averages, for players who want to review their games.
