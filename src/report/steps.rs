@@ -15,12 +15,10 @@ pub enum Step {
 impl Step {
     pub const ALL: [Self; 3] = [Self::Finding, Self::Aggregating, Self::Generating];
 
+    const NAMES: [&str; 3] = ["Finding violating matches", "Aggregating zip files of replays", "Generating report draft"];
+
     pub fn name(self) -> &'static str {
-        match self {
-            Self::Finding => "Finding violating matches",
-            Self::Aggregating => "Aggregating zip files of replays",
-            Self::Generating => "Generating report draft",
-        }
+        Self::NAMES[self as usize]
     }
 
     pub fn working(self) -> String {

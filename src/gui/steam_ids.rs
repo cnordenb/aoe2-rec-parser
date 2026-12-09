@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 
-use aoe2_rec_parser::{SteamId, getter, steam_id};
+use crate::{SteamId, getter, steam_id};
 use eframe::egui::Context;
 
 pub struct SteamIds {

@@ -93,7 +93,7 @@
 71. Each chat message will show the in-game time it was sent, as hh:mm:ss.
 72. Each chat message will show its sender.
 73. Each chat message will show whether it was sent to all, to the team or to one player.
-74. A taunt will be shown as its text.
+74. A taunt will be shown as its text in brackets after its number, eg. "1 (Yes)" for taunt 1.
 75. The detail pane will not show chat sent before the game started.
 
 ## Missing values
@@ -437,7 +437,7 @@
 269. When the answer has no "Retry-After" header, the wait of Requirement 265 will last 60 seconds.
 270. During the wait of Requirement 265, the application will show "Retrying in n seconds...", with n the seconds
      left of the wait.
-271. During the wait of Requirement 265, the application will show a button "Cancel Fetch".
+271. While fetching, the application will show a button "Cancel Fetch".
 272. "Cancel Fetch" will stop the fetch.
 273. When "Cancel Fetch" stops the fetch, the application will hold the recordings fetched before it, as the setting
      of Requirement 12 chooses.

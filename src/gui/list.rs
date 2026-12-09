@@ -1,4 +1,4 @@
-use aoe2_rec_parser::{Collection, Column};
+use crate::{Collection, Column};
 use eframe::egui::{self, Ui};
 
 pub enum Choice {

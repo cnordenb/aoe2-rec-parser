@@ -2,10 +2,10 @@ use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 use std::time::Duration;
 
-use aoe2_rec_parser::{Held, Report, Selected, SteamId, Step, Streak, Violation, Written, make_in_steps};
+use crate::{Held, Report, Selected, SteamId, Step, Streak, Violation, Written, make_in_steps};
 use eframe::egui::{Color32, Context, Id, Modal, Ui};
 
-use crate::loader::reports;
+use crate::gui::loader::reports;
 
 const SHOWN_FOR: f64 = 1.0;
 const GREEN: Color32 = Color32::from_rgb(40, 170, 60);
@@ -75,16 +75,8 @@ impl Making {
     }
 
     fn finish(&mut self, finished: Made, now: f64) -> Option<(Report, Written)> {
-        match finished {
-            Ok(made) => {
-                self.finished_at = Some(now);
-                Some(made)
-            }
-            Err(error) => {
-                self.failed = Some(error);
-                None
-            }
-        }
+        self.finished_at = finished.is_ok().then_some(now).or(self.finished_at);
+        finished.map_err(|error| self.failed = Some(error)).ok()
     }
 
     fn look(&self, index: usize) -> Look {

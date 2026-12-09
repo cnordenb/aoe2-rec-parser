@@ -1,4 +1,4 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use super::count::FetchCount;
 use super::fetching::Request;
@@ -64,8 +64,13 @@ struct Team {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Entry {
+    #[serde(default, deserialize_with = "real_profile")]
     profile_id: Option<u32>,
     won: Option<bool>,
+}
+
+fn real_profile<'de, D: Deserializer<'de>>(json: D) -> Result<Option<u32>, D::Error> {
+    Ok(Option::<i64>::deserialize(json)?.and_then(|id| u32::try_from(id).ok()))
 }
 
 fn iso_seconds(text: &str) -> Option<i64> {

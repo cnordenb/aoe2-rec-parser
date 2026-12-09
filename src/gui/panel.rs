@@ -1,4 +1,4 @@
-use aoe2_rec_parser::{Averages, Recording, averages, pickable, shown};
+use crate::{Averages, Recording, averages, pickable, shown};
 use eframe::egui::{self, Ui};
 
 fn percent(rate: Option<f64>) -> String {

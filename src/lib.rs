@@ -11,6 +11,23 @@ mod fetch {
 }
 mod format;
 mod load;
+pub mod gui {
+    pub mod detail;
+    pub mod dialogs {
+        pub mod help;
+        pub mod icons;
+        pub mod open;
+        pub mod options;
+        pub mod profile;
+        pub mod progress;
+        pub mod report;
+    }
+    pub mod list;
+    pub mod loader;
+    pub mod panel;
+    pub mod steam_ids;
+    pub mod window;
+}
 mod names;
 mod report {
     pub mod steps;
@@ -27,7 +44,7 @@ pub use export::{players_csv, recordings_csv};
 pub use fetch::count::FetchCount;
 pub use fetch::fetching::{Ask, Batch, Failure, FetchError, Loaded, Request, RetryAt, Streak, fetch};
 pub use fetch::sources::FetchKind;
-pub use fetch::http::{AutoRetry, getter, retrying, status_failure};
+pub use fetch::http::{AutoRetry, cancellable, getter, retrying, status_failure};
 pub use fetch::steam::{SteamId, steam_id};
 pub use fetch::streak::fetch_streak;
 pub use format::{GameLength, PlayedAt, shown};

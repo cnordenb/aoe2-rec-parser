@@ -100,8 +100,8 @@ fn test_064_chat_that_reached_one_other_player_was_sent_to_that_player() {
 }
 
 #[test]
-fn test_065_a_taunt_is_shown_as_its_text() {
-    assert_eq!(one_game(&[sync(1000), taunt(1, 14)]).chat[0].text, "Start the Game Already");
+fn test_065_a_taunt_is_shown_as_its_text_in_brackets_after_its_number() {
+    assert_eq!(one_game(&[sync(1000), taunt(1, 14)]).chat[0].text, "14 (Start the Game Already)");
 }
 
 #[test]

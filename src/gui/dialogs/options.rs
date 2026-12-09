@@ -1,4 +1,4 @@
-use aoe2_rec_parser::{AutoRetry, FetchCount, FetchKind, Mode, SaveIn};
+use crate::{AutoRetry, FetchCount, FetchKind, Mode, SaveIn};
 use eframe::egui::{self, Context};
 use serde::{Deserialize, Serialize};
 

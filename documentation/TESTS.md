@@ -93,7 +93,7 @@ Functional completeness & correctness tests:
 - [Test 62](#test-62): chat on channel 1 was sent to all
 - [Test 63](#test-63): chat on channel 0 was sent to the team
 - [Test 64](#test-64): chat to one player names that player
-- [Test 65](#test-65): a taunt is shown as its text
+- [Test 65](#test-65): a taunt is shown as its text in brackets after its number
 - [Test 66](#test-66): chat before the game started is left out
 - [Test 67](#test-67): notices written by the game are left out
 - [Test 68](#test-68): the selected player's name is shown
@@ -258,11 +258,29 @@ Functional completeness & correctness tests:
 - [Test 227](#test-227): any asks for every leaderboard
 - [Test 228](#test-228): any fetches every leaderboard
 - [Test 229](#test-229): any with no matches says so
+- [Test 230](#test-230): a profile ID of -1 does not stop a fetch (regression)
+- [Test 231](#test-231): a cancelled fetch keeps what it fetched
+- [Test 232](#test-232): a cancelled fetch asks for no more recordings
+- [Test 233](#test-233): clear removes every recording
+- [Test 234](#test-234): open shows where to open from
+- [Test 235](#test-235): fetch by profile ID shows its window
+- [Test 236](#test-236): "+" raises the number to fetch
+- [Test 237](#test-237): "-" lowers the number to fetch
+- [Test 238](#test-238): a heading click sorts the list
+- [Test 239](#test-239): a second heading click reverses the sort
+- [Test 240](#test-240): "Remove" removes its row
+- [Test 241](#test-241): "Remove selected" removes the ticked
+- [Test 242](#test-242): a selected row is shown in the detail pane
+- [Test 243](#test-243): a file not loaded is named
+- [Test 244](#test-244): "Dismiss errors" removes the messages
+- [Test 245](#test-245): Ctrl+O shows where to open from
+- [Test 246](#test-246): "Options" shows its window
+- [Test 247](#test-247): a picked player is counted
 
 Maintainability tests:
 
-- [Test 230](#test-230): no function is longer than 60 lines
-- [Test 231](#test-231): the code has no comments
+- [Test 248](#test-248): no function is longer than 60 lines
+- [Test 249](#test-249): the code has no comments
 
 ## Test 1
 
@@ -443,7 +461,7 @@ The text starts with U+FEFF.
 ## Test 17
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 14-21
+`tests/help/help_menu.rs`, lines 6-13
 
 ### Purpose:
 Verify that "Support" shows its text (Req. 280).
@@ -454,7 +472,7 @@ Verify that "Support" shows its text (Req. 280).
 ## Test 18
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 23-26
+`tests/help/help_menu.rs`, lines 15-18
 
 ### Purpose:
 Verify that "nordenbrink.fi/contact" links its page (Req. 281).
@@ -465,7 +483,7 @@ Verify that "nordenbrink.fi/contact" links its page (Req. 281).
 ## Test 19
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 28-31
+`tests/help/help_menu.rs`, lines 20-23
 
 ### Purpose:
 Verify that "Donate" opens the Ko-fi page (Req. 284).
@@ -476,7 +494,7 @@ Verify that "Donate" opens the Ko-fi page (Req. 284).
 ## Test 20
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 33-36
+`tests/help/help_menu.rs`, lines 25-28
 
 ### Purpose:
 Verify that "About" starts with the name and version (Req. 285).
@@ -487,7 +505,7 @@ The first line of `about()` starts with `AoE2 Rec Parser, version `; Test 24 che
 ## Test 21
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 38-41
+`tests/help/help_menu.rs`, lines 30-33
 
 ### Purpose:
 Verify that "About" names its creator (Req. 286).
@@ -498,7 +516,7 @@ The second line of `about()` is `Created by Carl Nordenbrink, alias "Hjörleif".
 ## Test 22
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 43-51
+`tests/help/help_menu.rs`, lines 35-43
 
 ### Purpose:
 Verify that "About" shows the Game Content Usage Rules line third (Req. 287, 288).
@@ -509,7 +527,7 @@ The third line of `about()` is the line of Requirement 287, word for word.
 ## Test 23
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 53-57
+`tests/help/help_menu.rs`, lines 45-49
 
 ### Purpose:
 Verify that "Game Content Usage Rules" links its page (Req. 289).
@@ -520,7 +538,7 @@ Verify that "Game Content Usage Rules" links its page (Req. 289).
 ## Test 24
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 59-62
+`tests/help/help_menu.rs`, lines 51-54
 
 ### Purpose:
 Verify that "About" shows the version of `Cargo.toml` (Req. 290).
@@ -531,7 +549,7 @@ The first line of `about()` ends with `version` and the package version Cargo bu
 ## Test 25
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 64-68
+`tests/help/help_menu.rs`, lines 56-60
 
 ### Purpose:
 Verify that "About" says where its source is, fourth (Req. 298, 301).
@@ -542,7 +560,7 @@ The fourth line of `about()` is the line of Requirement 298, word for word.
 ## Test 26
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 70-74
+`tests/help/help_menu.rs`, lines 62-66
 
 ### Purpose:
 Verify that the source's address is a link to itself (Req. 299).
@@ -553,7 +571,7 @@ Verify that the source's address is a link to itself (Req. 299).
 ## Test 27
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 76-80
+`tests/help/help_menu.rs`, lines 68-72
 
 ### Purpose:
 Verify that "About" ends with its thanks (Req. 300, 301).
@@ -564,7 +582,7 @@ The fifth line of `about()` is the line of Requirement 300, word for word.
 ## Test 28
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 82-85
+`tests/help/help_menu.rs`, lines 74-77
 
 ### Purpose:
 Verify that "aoc-mgz" links its repository (Req. 302).
@@ -575,7 +593,7 @@ The first link of `THANKS` is `aoc-mgz`, to `https://github.com/happyleavesaoc/a
 ## Test 29
 
 ### File residence:
-`tests/help/help_menu.rs`, lines 124-129
+`tests/help/help_menu.rs`, lines 116-121
 
 ### Purpose:
 Prevent text drawn over other text in a Help window (regression).
@@ -974,10 +992,10 @@ A message whose destination map reaches only Bob has the audience `Player("Bob")
 `tests/players_and_chat.rs`, lines 102-105
 
 ### Purpose:
-Verify that a taunt is shown as its text (Req. 74).
+Verify that a taunt is shown as its text in brackets after its number (Req. 74).
 
 ### Assertion expectation:
-Taunt 14 is shown as `Start the Game Already`.
+Taunt 14 is shown as `14 (Start the Game Already)`.
 
 ## Test 66
 
@@ -2613,7 +2631,7 @@ After `make_in_steps` with 4 disconnects, the reports folder does not exist.
 `tests/report/custom_report.rs`, lines 43-48
 
 ### Purpose:
-Verify that a report for "Disconnect abuse" includes only ranked matches (Draft Req. 312).
+Verify that a report for "Disconnect abuse" includes only ranked matches (Req. 312).
 
 ### Assertion expectation:
 Of one unranked and one ranked disconnect, the report includes 1 recording.
@@ -2624,7 +2642,7 @@ Of one unranked and one ranked disconnect, the report includes 1 recording.
 `tests/report/custom_report.rs`, lines 50-55
 
 ### Purpose:
-Verify that a report for "Custom" includes only the ticked recordings (Draft Req. 313).
+Verify that a report for "Custom" includes only the ticked recordings (Req. 313).
 
 ### Assertion expectation:
 Of one ticked and one unticked recording of the player, the report includes 1 recording.
@@ -2635,7 +2653,7 @@ Of one ticked and one unticked recording of the player, the report includes 1 re
 `tests/report/custom_report.rs`, lines 57-61
 
 ### Purpose:
-Verify that "Custom" says the matches are attached in the zip files (Draft Req. 314).
+Verify that "Custom" says the matches are attached in the zip files (Req. 314).
 
 ### Assertion expectation:
 The third line of the body is "The following concerned matches are attached in replay_files.zip."
@@ -2646,7 +2664,7 @@ The third line of the body is "The following concerned matches are attached in r
 `tests/report/custom_report.rs`, lines 63-67
 
 ### Purpose:
-Verify that "Custom" lists each match as "Disconnect abuse" does (Draft Req. 315).
+Verify that "Custom" lists each match as "Disconnect abuse" does (Req. 315).
 
 ### Assertion expectation:
 The fifth line of the body is "Match: 42, Date: 2025-10-31, Time: 09:22:09 UTC, Replay: ...".
@@ -2657,7 +2675,7 @@ The fifth line of the body is "Match: 42, Date: 2025-10-31, Time: 09:22:09 UTC, 
 `tests/report/custom_report.rs`, lines 69-75
 
 ### Purpose:
-Verify that a report for "Custom" is made from fewer than 5 matches (Draft Req. 316).
+Verify that a report for "Custom" is made from fewer than 5 matches (Req. 316).
 
 ### Assertion expectation:
 `make_in_steps` for "Custom" with 1 ticked recording succeeds.
@@ -2668,7 +2686,7 @@ Verify that a report for "Custom" is made from fewer than 5 matches (Draft Req. 
 `tests/report/custom_report.rs`, lines 77-81
 
 ### Purpose:
-Verify that "Custom" with no ticked match of the player says so (Draft Req. 317).
+Verify that "Custom" with no ticked match of the player says so (Req. 317).
 
 ### Assertion expectation:
 The error is "no ticked matches with the selected player".
@@ -2679,7 +2697,7 @@ The error is "no ticked matches with the selected player".
 `tests/report/custom_report.rs`, lines 83-88
 
 ### Purpose:
-Verify that "Custom" writes "Subject: " with nothing after it in report.txt (Draft Req. 318).
+Verify that "Custom" writes "Subject: " with nothing after it in report.txt (Req. 318).
 
 ### Assertion expectation:
 The first line of `report.txt` is "Subject: ".
@@ -2690,7 +2708,7 @@ The first line of `report.txt` is "Subject: ".
 `tests/report/custom_report.rs`, lines 90-93
 
 ### Purpose:
-Verify that the subject of a report for "Custom" is empty (Draft Req. 319).
+Verify that the subject of a report for "Custom" is empty (Req. 319).
 
 ### Assertion expectation:
 `Report::subject` is "".
@@ -2701,10 +2719,10 @@ Verify that the subject of a report for "Custom" is empty (Draft Req. 319).
 `tests/report/custom_report.rs`, lines 95-99
 
 ### Purpose:
-Verify the tooltip of "Elo deflation" (Draft Req. 320).
+Verify the tooltip of "Elo deflation" (Req. 320).
 
 ### Assertion expectation:
-`Violation::EloDeflation.tooltip()` is the text of Draft Req. 320.
+`Violation::EloDeflation.tooltip()` is the text of Req. 320.
 
 ## Test 223
 
@@ -2712,10 +2730,10 @@ Verify the tooltip of "Elo deflation" (Draft Req. 320).
 `tests/report/custom_report.rs`, lines 101-105
 
 ### Purpose:
-Verify the tooltip of "Disconnect abuse" (Draft Req. 321).
+Verify the tooltip of "Disconnect abuse" (Req. 321).
 
 ### Assertion expectation:
-`Violation::DisconnectAbuse.tooltip()` is the text of Draft Req. 321.
+`Violation::DisconnectAbuse.tooltip()` is the text of Req. 321.
 
 ## Test 224
 
@@ -2723,10 +2741,10 @@ Verify the tooltip of "Disconnect abuse" (Draft Req. 321).
 `tests/report/custom_report.rs`, lines 107-110
 
 ### Purpose:
-Verify the tooltip of "Custom" (Draft Req. 322).
+Verify the tooltip of "Custom" (Req. 322).
 
 ### Assertion expectation:
-`Violation::Custom.tooltip()` is the text of Draft Req. 322.
+`Violation::Custom.tooltip()` is the text of Req. 322.
 
 ## Test 225
 
@@ -2734,7 +2752,7 @@ Verify the tooltip of "Custom" (Draft Req. 322).
 `tests/fetch/kinds_of_matches.rs`, lines 14-17
 
 ### Purpose:
-Verify that "Ranked 1v1" is chosen when no choice has been saved (Draft Req. 305).
+Verify that "Ranked 1v1" is chosen when no choice has been saved (Req. 305).
 
 ### Assertion expectation:
 `FetchKind::default()` is `FetchKind::Ranked1v1`.
@@ -2745,7 +2763,7 @@ Verify that "Ranked 1v1" is chosen when no choice has been saved (Draft Req. 305
 `tests/fetch/kinds_of_matches.rs`, lines 19-23
 
 ### Purpose:
-Verify that the kind of matches is read back as saved, so it is kept between runs (Draft Req. 306).
+Verify that the kind of matches is read back as saved, so it is kept between runs (Req. 306).
 
 ### Assertion expectation:
 `FetchKind::Any` saved as JSON reads back as `FetchKind::Any`.
@@ -2756,7 +2774,7 @@ Verify that the kind of matches is read back as saved, so it is kept between run
 `tests/fetch/kinds_of_matches.rs`, lines 25-31
 
 ### Purpose:
-Verify that "Any" asks for the matches of every leaderboard (Draft Req. 307).
+Verify that "Any" asks for the matches of every leaderboard (Req. 307).
 
 ### Assertion expectation:
 The match list is asked for with no `leaderboard_ids`.
@@ -2767,7 +2785,7 @@ The match list is asked for with no `leaderboard_ids`.
 `tests/fetch/kinds_of_matches.rs`, lines 33-37
 
 ### Purpose:
-Verify that "Any" fetches matches of every leaderboard (Draft Req. 307).
+Verify that "Any" fetches matches of every leaderboard (Req. 307).
 
 ### Assertion expectation:
 Of matches of `ew_1v1`, `rm_1v1` and `unranked`, 3 are fetched.
@@ -2778,12 +2796,210 @@ Of matches of `ew_1v1`, `rm_1v1` and `unranked`, 3 are fetched.
 `tests/fetch/kinds_of_matches.rs`, lines 39-43
 
 ### Purpose:
-Verify that "Any" with an empty match list says the profile ID has no matches (Draft Req. 309).
+Verify that "Any" with an empty match list says the profile ID has no matches (Req. 309).
 
 ### Assertion expectation:
 The error is "Profile ID 8908806 has no matches."
 
 ## Test 230
+
+### File residence:
+`tests/fetch/kinds_of_matches.rs`, lines 45-50
+
+### Purpose:
+Prevent a fetch with "Any" from failing on a player listed with profile ID -1 (regression).
+
+### Assertion expectation:
+A match whose list gives one player profile ID -1 is fetched: 1 recording is loaded.
+
+## Test 231
+
+### File residence:
+`tests/fetch/cancelled_fetch.rs`, lines 29-32
+
+### Purpose:
+Verify that a fetch cancelled between two downloads keeps the recordings fetched before it (Req. 273).
+
+### Assertion expectation:
+Of matches 1, 2 and 3, cancelled after match 1 is downloaded, only match 1 is fetched.
+
+## Test 232
+
+### File residence:
+`tests/fetch/cancelled_fetch.rs`, lines 34-39
+
+### Purpose:
+Verify that a fetch cancelled between two downloads asks for no more recordings (Draft Req. 324).
+
+### Assertion expectation:
+Cancelled after match 1 is downloaded, the recording of match 2 is never asked for.
+
+## Test 233
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 51-57
+
+### Purpose:
+Verify that "Clear" in the "File" menu removes every recording held, clicked in the window (Req. 22, Rule 25).
+
+### Assertion expectation:
+With 2 recordings held, after "File" and "Clear" the footer shows `0 matches`.
+
+## Test 234
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 59-65
+
+### Purpose:
+Verify that "Open" in the "File" menu shows the choice of where to open from (Req. 115, Rule 25).
+
+### Assertion expectation:
+After "File" and "Open", `Previous downloads` is shown.
+
+## Test 235
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 67-73
+
+### Purpose:
+Verify that "Fetch by profile ID" shows a window with a "Fetch" button (Req. 95, Rule 25).
+
+### Assertion expectation:
+After "File" and "Fetch by profile ID", `Fetch` is shown.
+
+## Test 236
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 82-87
+
+### Purpose:
+Verify that "+" raises the number of matches to fetch by 1, clicked in the window (Req. 137, Rule 25).
+
+### Assertion expectation:
+From the default of 50, one click of "+" shows `51`.
+
+## Test 237
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 89-94
+
+### Purpose:
+Verify that "-" lowers the number of matches to fetch by 1, clicked in the window (Req. 138, Rule 25).
+
+### Assertion expectation:
+From the default of 50, one click of "-" shows `49`.
+
+## Test 238
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 96-101
+
+### Purpose:
+Verify that clicking a column's heading in the window sorts the recording list by it (Req. 33, Rule 25).
+
+### Assertion expectation:
+Held in the order 3 s, 1 s, after a click of "Length" the row `00:00:01` is above `00:00:03`.
+
+## Test 239
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 103-109
+
+### Purpose:
+Verify that clicking the same heading again in the window reverses the sort (Req. 34, Rule 25).
+
+### Assertion expectation:
+After "Length" and "Length ▲", the row `00:00:03` is above `00:00:01`.
+
+## Test 240
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 111-116
+
+### Purpose:
+Verify that a row's "Remove" in the window removes its recording (Req. 35, Rule 25).
+
+### Assertion expectation:
+With 2 recordings held, after the first "Remove" the footer shows `1 match`.
+
+## Test 241
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 118-125
+
+### Purpose:
+Verify that a ticked checkbox and "Remove selected" in the window remove that recording (Req. 110, 113, Rule 25).
+
+### Assertion expectation:
+With 2 recordings held, one ticked, after "Remove selected" the footer shows `1 match`.
+
+## Test 242
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 127-132
+
+### Purpose:
+Verify that selecting a row in the window shows its recording in the detail pane (Req. 36, Rule 25).
+
+### Assertion expectation:
+After a click of the row's length, the detail pane's heading `Match` is shown.
+
+## Test 243
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 134-137
+
+### Purpose:
+Verify that the window names a dropped file that cannot be loaded (Req. 9, Rule 25).
+
+### Assertion expectation:
+After a drop of a file that is no recording, `Could not load broken.aoe2record` is shown.
+
+## Test 244
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 139-144
+
+### Purpose:
+Verify that "Dismiss errors" in the window removes the error messages (Req. 205, Rule 25).
+
+### Assertion expectation:
+After "Dismiss errors", no text holding `Could not load` is shown.
+
+## Test 245
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 146-151
+
+### Purpose:
+Verify that Ctrl+O in the window shows the same choice as "Open" (Req. 5, Rule 25).
+
+### Assertion expectation:
+After Ctrl+O, `Previous downloads` is shown.
+
+## Test 246
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 153-158
+
+### Purpose:
+Verify that "Options" shows the setting of replacing or adding recordings (Req. 12, Rule 25).
+
+### Assertion expectation:
+After "Options", `Add to the recordings held` is shown.
+
+## Test 247
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 160-167
+
+### Purpose:
+Verify that a player picked in the averages panel is counted as picked (Req. 85, Rule 25).
+
+### Assertion expectation:
+After "0 picked" and a click of "Alice" in its list, `1 picked` is shown.
+
+## Test 248
 
 ### File residence:
 `tests/rules.rs`, lines 48-54
@@ -2794,7 +3010,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 231
+## Test 249
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

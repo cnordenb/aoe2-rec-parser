@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use ureq::Agent;
@@ -32,6 +33,13 @@ pub fn retrying<'a>(
         }
         answer => answer,
     }
+}
+
+pub fn cancellable<'a>(
+    mut ask: impl FnMut(&Request) -> Result<Vec<u8>, Failure> + 'a,
+    cancel: &'a AtomicBool,
+) -> impl FnMut(&Request) -> Result<Vec<u8>, Failure> + 'a {
+    move |request| if cancel.load(Ordering::Relaxed) { Err(Failure::Cancelled) } else { ask(request) }
 }
 
 fn http_date(text: &str) -> Option<i64> {
@@ -74,14 +82,18 @@ fn checked(status: u16, retry_after: Option<&str>) -> Result<(), Failure> {
 }
 
 fn answer(agent: &Agent, request: &Request) -> Result<ureq::http::Response<ureq::Body>, ureq::Error> {
-    match &request.body {
-        Some(body) => agent.post(&request.url).header("Content-Type", "application/json").send(body),
-        None => agent.get(&request.url).call(),
+    if let Some(body) = &request.body {
+        agent.post(&request.url).header("Content-Type", "application/json").send(body)
+    } else {
+        agent.get(&request.url).call()
     }
 }
 
 fn send(agent: &Agent, request: &Request) -> Result<Vec<u8>, Failure> {
-    let mut response = answer(agent, request).map_err(failure)?;
+    answer(agent, request).map_err(failure).and_then(read)
+}
+
+fn read(mut response: ureq::http::Response<ureq::Body>) -> Result<Vec<u8>, Failure> {
     let retry_after = response.headers().get("Retry-After").and_then(|value| value.to_str().ok());
     checked(response.status().as_u16(), retry_after)?;
     response.body_mut().with_config().limit(LIMIT).read_to_vec().map_err(failure)

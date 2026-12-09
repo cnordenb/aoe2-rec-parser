@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use aoe2_rec_parser::{Report, Violation, Written};
+use crate::{Report, Violation, Written};
 use eframe::egui::{
     self, Align, Context, Layout, Pos2, ScrollArea, TextEdit, TextureHandle, Ui, Vec2, ViewportBuilder, ViewportId,
 };

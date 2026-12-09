@@ -34,9 +34,9 @@ https://rustup.rs (stable), Windows, and the right to push to the repository on 
 
 ## How the code works
 
-The project is one Cargo package with two parts. The library in `src/` reads a recording and knows nothing of the
-window; the program in `src/gui/` draws the window and calls the library. Everything the window shows comes from the
-library's `Collection`, so the library can be tested without a window.
+The project is one Cargo package with two parts. The library in `src/` reads a recording, and its module `gui`, in
+`src/gui/`, draws the window; the program, `src/gui/main.rs` alone, only opens that window. Everything the window
+shows comes from the library's `Collection`. As the window is part of the library, the tests can draw it too.
 
 | File | What it does |
 | --- | --- |
@@ -55,7 +55,7 @@ library's `Collection`, so the library can be tested without a window.
 | `src/export.rs` | The two CSV exports. |
 | `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
 | `src/report/` | Reporting a player: which matches are included, `violations.rs`, the body, `text.rs`, the folder with `report.txt` and the zip files, `writing.rs`, and the three steps of making it, `steps.rs`; see [How a report is made](#how-a-report-is-made). |
-| `src/gui/main.rs` | Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
+| `src/gui/main.rs` | The program, and the only file of `src/gui/` outside the library. Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
 | `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the footer bar, and where each part is drawn. |
 | `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
 | `src/gui/list.rs`, `detail.rs`, `panel.rs` | The recording list, the detail pane and the averages panel. |
@@ -79,7 +79,7 @@ library's `Collection`, so the library can be tested without a window.
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 | `Cargo.toml`, `Cargo.lock` | The package, its dependencies, and the exact versions of them that are used. |
 | `src/` | The code: the library, and in `src/gui/` the window. See [How the code works](#how-the-code-works). |
-| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports. |
+| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports, `tests/gui/` those of the window and `tests/help/` those of the "Help" menu. |
 | `assets/` | Files that are not code: `aoe2-rec-parser.ico`, the program's icon, and `external.ico`, shown after each link that opens a web page. |
 | `build/resources.rs` | Run by Cargo before building, as `Cargo.toml`'s `build` says: puts the program's icon into `aoe2-rec-parser.exe` with `winresource`. |
 | `temp/` | Real recordings for trying the program; Git leaves this folder out. |
@@ -186,10 +186,12 @@ When a server answers 429, too many requests, `status_failure` in `http.rs` turn
 seconds to wait. `http.rs` reads the status and headers itself, as ureq is told not to turn a status into an error.
 `retrying` wraps the function that downloads: while `AutoRetry`, the Options window's checkbox, is ticked, a request
 answered 429 is made again after the wait, 60 seconds without `Retry-After`, and a 429 for that second try goes on as
-before. The window counts the wait down as `Stage::Retrying`, "Retrying in n seconds...", beside "Cancel Fetch", which
-ends the wait as `Failure::Cancelled`. Either failure makes `fetch_all` in `fetching.rs` stop: the recordings fetched
-before it are kept, and a warning says why and names the matches not fetched; the time of a `RetryAt` is in the
-message. Any other answer that fails stays an error of its match, and the fetch goes on.
+before. The window counts the wait down as `Stage::Retrying`, "Retrying in n seconds...". "Cancel Fetch" is shown for
+the whole fetch: it ends a wait as `Failure::Cancelled`, and `cancellable` in `http.rs`, wrapped round `retrying`,
+answers every later request with `Failure::Cancelled` without sending it. Either failure makes `fetch_all` in
+`fetching.rs` stop: the recordings fetched before it are kept, and a warning says why and names the matches not
+fetched; the time of a `RetryAt` is in the message. Any other answer that fails stays an error of its match, and the
+fetch goes on.
 
 ### How a report is made
 
@@ -255,8 +257,15 @@ When you add, change or remove a test, update `TESTS.md`. Real recordings are ke
 names, so the tests build made-up recordings with `tests/synthetic/mod.rs`; when you learn a new field of the format,
 teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` and `tests/fetch/win_streak.rs` test
 fetching against a made-up server, `tests/fetch/server.rs`, and `tests/fetch/kinds_of_matches.rs` the choice of "Any"
-or "Ranked 1v1" against it; `tests/report/custom_report.rs` tests the "Custom" report. The server serves match lists, a win streak and zipped made-up
-recordings, and answers 429 as often as `too_many_left` and `list_too_many` say; no test uses the network.
+or "Ranked 1v1" against it, and `tests/fetch/cancelled_fetch.rs` "Cancel Fetch"; `tests/report/custom_report.rs`
+tests the "Custom" report. The server serves match lists, a win streak and zipped made-up recordings, and answers 429
+as often as `too_many_left` and `list_too_many` say; no test uses the network.
+
+`tests/gui/window_drawn.rs` tests the window itself. `tests/gui/driver.rs` draws `Window::draw` with egui and no
+screen, at 1280 by 720: it drops files on the window, clicks a text that is shown, presses keys, and reads back the
+texts shown and where they are. Each click lets a tenth of a second pass per frame, so that two clicks are not taken
+for a double click. A test never clicks what opens a native file dialog, as nobody would close it, nor what reaches the
+network, such as "Fetch" or a player in the detail pane.
 
 Each test's name starts with its number in three digits, such as `test_042_...`. Within a file the tests run in
 the order of their names, so three digits keep `test_100` after `test_099`. Test files run in the order of their
@@ -293,6 +302,10 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 - No folder over 7 files, except `documentation/DEVLOG/`; the main folder may hold 8.
 - No two files with the same name, except `SKILL.md`.
 - No comments in the code. Explain what needs explaining in this guide instead.
+- Every function scores under 10 with crapper (Rule 25 allows a test written for that). Keep drawing functions
+  short and test them through `tests/gui/driver.rs`. A choice that a test cannot click, such as one that opens a file
+  dialog, goes in a table of its own, as `FILE_ITEMS` in `window.rs` and `SOURCES` in `open.rs`, so that its function
+  has no branch left.
 - Give every new button a tooltip with `.on_hover_text("...")`: one simple sentence that starts with a verb in the
   imperative, such as "Remove this recording.". egui shows none while the button is disabled. What only opens a menu,
   such as "File" or "Open", is not a button and gets none.

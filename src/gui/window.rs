@@ -1,19 +1,19 @@
 use std::path::PathBuf;
 
-use aoe2_rec_parser::{Collection, Held, MAX_HELD, Selected, SteamId, player_card, players_csv, recordings_csv};
+use crate::{Collection, Held, MAX_HELD, Selected, SteamId, player_card, players_csv, recordings_csv};
 use eframe::egui::{self, Context, Key, KeyboardShortcut, Modifiers, ThemePreference, Ui};
 
-use crate::dialogs::help::{self, Help};
-use crate::dialogs::icons;
-use crate::dialogs::open::{self, OpenFrom};
-use crate::dialogs::options::{self, Options};
-use crate::dialogs::profile::{self, Profile, Wanted};
-use crate::dialogs::progress::Asked;
-use crate::dialogs::report::{self, ReportWindow};
-use crate::list::{self, Choice};
-use crate::loader::{self, Loader};
-use crate::steam_ids::SteamIds;
-use crate::{detail, panel};
+use crate::gui::dialogs::help::{self, Help};
+use crate::gui::dialogs::icons;
+use crate::gui::dialogs::open::{self, OpenFrom};
+use crate::gui::dialogs::options::{self, Options};
+use crate::gui::dialogs::profile::{self, Profile, Wanted};
+use crate::gui::dialogs::progress::Asked;
+use crate::gui::dialogs::report::{self, ReportWindow};
+use crate::gui::list::{self, Choice};
+use crate::gui::loader::{self, Loader};
+use crate::gui::steam_ids::SteamIds;
+use crate::gui::{detail, panel};
 
 const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::O);
 const HINT: &str = "Drop .aoe2record files here, or choose File > Open (Ctrl+O).";
@@ -63,11 +63,55 @@ fn export(name: &str, text: String) -> Option<String> {
     std::fs::write(&path, text).err().map(|error| format!("Could not save {}: {error}", path.display()))
 }
 
+type Action = fn(&mut Window, &Ui);
+
+struct Item {
+    label: &'static str,
+    tooltip: Option<&'static str>,
+    action: Action,
+}
+
+impl Item {
+    fn clicked(&self, ui: &mut Ui) -> bool {
+        let button = ui.button(self.label);
+        self.tooltip.map_or(button.clone(), |tooltip| button.on_hover_text(tooltip)).clicked()
+    }
+}
+
+const FILE_ITEMS: [Item; 6] = [
+    Item { label: "Open", tooltip: None, action: |window, _| window.open_from.open = true },
+    Item {
+        label: "Fetch by profile ID",
+        tooltip: Some("Fetch a player's recorded games by their profile ID."),
+        action: |window, _| window.profile.open = true,
+    },
+    Item {
+        label: "Export recordings",
+        tooltip: Some("Save the recording list as a CSV file."),
+        action: |window, _| window.notice = export("recordings.csv", recordings_csv(&window.held.recordings)),
+    },
+    Item {
+        label: "Export players",
+        tooltip: Some("Save the players of the recordings as a CSV file."),
+        action: |window, _| window.notice = export("players.csv", players_csv(&window.held.recordings)),
+    },
+    Item {
+        label: "Clear",
+        tooltip: Some("Remove every recording from the list."),
+        action: |window, _| window.held.clear(),
+    },
+    Item {
+        label: "Exit",
+        tooltip: Some("Close the application."),
+        action: |_, ui| ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
+    },
+];
+
 fn progress_row(ui: &mut Ui, loader: &Loader) {
     ui.horizontal(|ui| {
         ui.spinner();
         ui.label(loader.progress.to_string());
-        if loader.waiting() && ui.button("Cancel Fetch").on_hover_text("Stop fetching.").clicked() {
+        if loader.fetching() && ui.button("Cancel Fetch").on_hover_text("Stop fetching.").clicked() {
             loader.cancel();
         }
     });
@@ -84,12 +128,12 @@ impl Window {
 
     fn fetch(&mut self, ctx: &Context, wanted: Wanted) {
         self.held.start_fetch();
-        let folder = match self.options.save_in.folder(&loader::downloads(), &loader::home()) {
-            Ok(folder) => folder,
-            Err(why) => return self.notice = Some(why),
-        };
-        let (job, progress) = profile::fetching(wanted, folder, self.options.auto_retry);
-        self.loader = Some(loader::start(job, progress, self.options.mode, ctx.clone()));
+        let folder = self.options.save_in.folder(&loader::downloads(), &loader::home());
+        self.notice = folder.as_ref().err().cloned();
+        if let Ok(folder) = folder {
+            let (job, progress) = profile::fetching(wanted, folder, self.options.auto_retry);
+            self.loader = Some(loader::start(job, progress, self.options.mode, ctx.clone()));
+        }
     }
 
     fn receive(&mut self, ctx: &Context) {
@@ -108,25 +152,8 @@ impl Window {
     }
 
     fn file_menu(&mut self, ui: &mut Ui) {
-        if ui.button("Open").clicked() {
-            self.open_from.open = true;
-        }
-        let fetch = ui.button("Fetch by profile ID");
-        if fetch.on_hover_text("Fetch a player's recorded games by their profile ID.").clicked() {
-            self.profile.open = true;
-        }
-        if ui.button("Export recordings").on_hover_text("Save the recording list as a CSV file.").clicked() {
-            self.notice = export("recordings.csv", recordings_csv(&self.held.recordings));
-        }
-        if ui.button("Export players").on_hover_text("Save the players of the recordings as a CSV file.").clicked() {
-            self.notice = export("players.csv", players_csv(&self.held.recordings));
-        }
-        if ui.button("Clear").on_hover_text("Remove every recording from the list.").clicked() {
-            self.held.clear();
-        }
-        if ui.button("Exit").on_hover_text("Close the application.").clicked() {
-            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-        }
+        let clicked: Vec<Action> = FILE_ITEMS.iter().filter(|item| item.clicked(ui)).map(|item| item.action).collect();
+        clicked.into_iter().for_each(|action| action(self, ui));
     }
 
     fn help_menu(&mut self, ui: &mut Ui) {
@@ -222,8 +249,8 @@ impl Window {
     }
 }
 
-impl eframe::App for Window {
-    fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+impl Window {
+    pub fn draw(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
         self.open(&ctx, dropped(&ctx));
         if ctx.input_mut(|input| input.consume_shortcut(&OPEN)) {
@@ -247,6 +274,13 @@ impl eframe::App for Window {
             self.notice = None;
             self.fetch(&ctx, wanted);
         }
+    }
+
+}
+
+impl eframe::App for Window {
+    fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        self.draw(ui);
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {

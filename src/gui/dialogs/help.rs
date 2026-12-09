@@ -1,4 +1,4 @@
-use aoe2_rec_parser::{DONATE, Linked, SOURCE, SUPPORT, THANKS, USAGE_RULES, about};
+use crate::{DONATE, Linked, SOURCE, SUPPORT, THANKS, USAGE_RULES, about};
 use eframe::egui::{self, Context, Image, OpenUrl, TextStyle, TextureHandle, Ui, Vec2};
 
 use super::icons::EXTERNAL_SHRUNK;

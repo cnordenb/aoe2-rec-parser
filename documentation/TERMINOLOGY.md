@@ -22,10 +22,12 @@ command - an action that a player gave, one operation each
 resignation - a command by which a player gives up the game
 recorded winner - the one team none of whose players resigned, in a recording with at least one resignation
 postgame block - the operation that ends some recordings and holds the players' ratings
-taunt - a numbered chat message that the game turns into a fixed text, e.g. taunt 14, "Start the Game Already"
+taunt - a numbered chat message that the game turns into a fixed text, e.g. taunt 14, "14 (Start the Game Already)"
 held - of a recording: loaded by the application and not removed or cleared since; at most 500, save a win streak
 recording list - the table at the window's left with one row for each recording held, sortable by each column
 detail pane - the part of the window at the right that shows the recording selected in the recording list
+CRAP score - how risky a function is to change, from how complex it is and how much of it the tests run; under 10
+window driver - test code that draws the window with no screen, drops files on it, clicks it and reads what it shows
 averages panel - the part above the recording list that shows averages over every recording held
 footer bar - the strip along the bottom of the window that shows the number of rows of the recording list
 team format - the size of each team in a game joined by "v", AI players counted, e.g. "1v1", "2v1", "1v1v1"

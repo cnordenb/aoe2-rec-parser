@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use aoe2_rec_parser::savegame_folder;
+use crate::savegame_folder;
 use eframe::egui::{self, Context, Ui};
 
-use crate::loader::{downloads, home};
+use crate::gui::loader::{downloads, home};
 
 #[derive(Default)]
 pub struct OpenFrom {
@@ -29,18 +29,25 @@ fn previous_downloads() -> Vec<PathBuf> {
     pick(Some(&folder))
 }
 
+type Source = fn(&mut OpenFrom) -> Vec<PathBuf>;
+
+const SOURCES: [(&str, &str, Source); 3] = [
+    ("Local", "Open recordings from the game's savegame folder.", local),
+    ("Previous downloads", "Open recordings fetched before.", |_| previous_downloads()),
+    ("Explore...", "Open recordings from any folder.", |_| pick(None)),
+];
+
+fn clicked(ui: &mut Ui, (label, tooltip, _): &(&str, &str, Source)) -> bool {
+    ui.button(*label).on_hover_text(*tooltip).clicked()
+}
+
 fn explore(ui: &mut Ui) -> bool {
-    ui.button("Explore...").on_hover_text("Open recordings from any folder.").clicked()
+    clicked(ui, &SOURCES[2])
 }
 
 fn choices(ui: &mut Ui, state: &mut OpenFrom) -> Option<Vec<PathBuf>> {
-    if ui.button("Local").on_hover_text("Open recordings from the game's savegame folder.").clicked() {
-        return Some(local(state));
-    }
-    if ui.button("Previous downloads").on_hover_text("Open recordings fetched before.").clicked() {
-        return Some(previous_downloads());
-    }
-    explore(ui).then(|| pick(None))
+    let chosen: Vec<Source> = SOURCES.iter().filter(|source| clicked(ui, source)).map(|source| source.2).collect();
+    chosen.first().map(|source| source(state))
 }
 
 fn missing(ctx: &Context, state: &mut OpenFrom) -> Option<Vec<PathBuf>> {

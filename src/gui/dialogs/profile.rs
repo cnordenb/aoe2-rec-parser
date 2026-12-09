@@ -3,12 +3,13 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use aoe2_rec_parser::{
-    Ask, AutoRetry, Batch, FetchCount, FetchError, FetchKind, Progress, Stage, fetch, fetch_streak, getter, retrying,
+use crate::{
+    Ask, AutoRetry, Batch, FetchCount, FetchError, FetchKind, Progress, Stage, cancellable, fetch, fetch_streak, getter,
+    retrying,
 };
 use eframe::egui::{self, Context, Ui};
 
-use crate::loader::Job;
+use crate::gui::loader::Job;
 
 #[derive(Default)]
 pub struct Profile {
@@ -28,9 +29,10 @@ impl Wanted {
     }
 
     fn attempt(self, folder: &Path, ask: Ask, report: &mut dyn FnMut(Progress)) -> Result<Batch, FetchError> {
-        match self {
-            Self::Latest(id, wanted) => fetch(id, wanted, folder, ask, report),
-            Self::Streak(id) => fetch_streak(id, folder, ask, report),
+        if let Self::Latest(id, wanted) = self {
+            fetch(id, wanted, folder, ask, report)
+        } else {
+            fetch_streak(self.id(), folder, ask, report)
         }
     }
 
@@ -114,7 +116,7 @@ pub fn fetching(wanted: Wanted, folder: PathBuf, auto: AutoRetry) -> (Job, Progr
     let job: Job = Box::new(move |report, cancel| {
         let report = RefCell::new(report);
         let wait = |seconds| waited(seconds, cancel, &mut |progress| (report.borrow_mut())(progress));
-        let mut ask = retrying(auto, getter(), wait);
+        let mut ask = cancellable(retrying(auto, getter(), wait), cancel);
         Ok(wanted.run(&folder, &mut ask, &mut |progress| (report.borrow_mut())(progress)))
     });
     (job, Progress { stage: wanted.stage(), done: 0, total: 0 })

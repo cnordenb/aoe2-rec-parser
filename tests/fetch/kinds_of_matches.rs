@@ -41,3 +41,10 @@ fn test_229_any_with_an_empty_match_list_says_the_profile_id_has_no_matches() {
     let error = fetched_any(&mut Server::with(Vec::new()), "any_empty").unwrap_err();
     assert_eq!(error.to_string(), "Profile ID 8908806 has no matches.");
 }
+
+#[test]
+fn test_230_a_player_listed_with_profile_id_minus_1_does_not_stop_the_fetch() {
+    let mut game = listed(1, "unranked");
+    game["teams"][0]["players"][0]["profileId"] = serde_json::json!(-1);
+    assert_eq!(fetched_any(&mut Server::with(vec![game]), "minus_one").unwrap().loaded.len(), 1);
+}

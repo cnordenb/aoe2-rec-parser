@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 
-use aoe2_rec_parser::{Batch, Mode, Progress, Stage, load_held};
+use crate::{Batch, Mode, Progress, Stage, load_held};
 use eframe::egui::Context;
 
 pub type Job = Box<dyn FnOnce(&mut dyn FnMut(Progress), &AtomicBool) -> Result<Batch, String> + Send>;
@@ -55,8 +55,8 @@ impl Loader {
         self.cancel.store(true, Ordering::Relaxed);
     }
 
-    pub fn waiting(&self) -> bool {
-        matches!(self.progress.stage, Stage::Retrying(_))
+    pub fn fetching(&self) -> bool {
+        self.progress.stage != Stage::Parsing
     }
 
     pub fn poll(&mut self) -> Option<Result<Batch, String>> {

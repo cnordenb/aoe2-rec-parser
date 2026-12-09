@@ -373,3 +373,145 @@ Part 4 of the development log. It follows [part 3](DEVLOG3.md). The decisions ma
 - No test checks the tooltips of buttons (Draft Req. 310, 311) nor where the radio buttons stand (Draft Req. 304):
   egui's drawing is not tested in this project.
 - The version in `Cargo.toml` was not raised; the binary is to be tried, not released.
+
+### 12:46:37: a player listed with profile ID -1 is passed over
+
+#### What changed
+
+- **Why.** A fetch of the last 100 matches with "Any" stopped with "Could not read the match list: invalid value:
+  integer `-1`, expected u32". The match list of aoe2companion.com can give a player the profile ID -1, which was
+  read as a `u32`. Ranked 1v1 lists had never shown one.
+- **Reading the list.** In `src/fetch/sources.rs`, `real_profile` reads a player's `profileId` as any integer and keeps
+  only one that fits a `u32`; any other, such as -1, is read as no profile ID, as a missing one already was. Such a
+  player is left out of the match's profile IDs.
+- **Tests.** 232, up from 231: Test 230, a regression test in `tests/fetch/kinds_of_matches.rs`, fetches with "Any" a
+  match whose list gives a player profile ID -1. The rule tests are renumbered from 230 and 231 to 231 and 232.
+- **Checked.** Test 230 failed before the change with the same message as the fetch, and passed after it. All 229
+  tests that run without the real recordings passed; 3 are ignored.
+- **Documents.** `TESTS.md`: Test 230, and Tests 231 and 232. `DECISIONS.md`.
+
+#### Not done
+
+- What a profile ID of -1 stands for is not known; an AI player or an empty slot is likely, but was not checked.
+- The fetch was not tried again against the real servers with the profile ID that failed; a new release binary was
+  built for that.
+
+### 12:59:26: a taunt shown as its text in brackets after its number
+
+#### What changed
+
+- **Why.** Requirement 74 was amended: a taunt is shown as its text in brackets after its number, e.g. "1 (Yes)" for
+  taunt 1. Before, only its text was shown.
+- **Chat.** `message` in `src/parse/chat.rs` writes a taunt as `{number} ({text})`. A taunt number with no known text
+  still shows the chat line's own message, as before.
+- **Tests.** 232, as before: Test 65 is renamed to `test_065_a_taunt_is_shown_as_its_text_in_brackets_after_its_number`
+  and now expects `14 (Start the Game Already)` for taunt 14.
+- **Checked.** Test 65 failed before the change, showing `Start the Game Already`, and passed after it. All 229 tests
+  that run without the real recordings passed, and the 3 ignored tests of the real recordings in `temp/` passed.
+  crapper gives `message` 5.0.
+- **Documents.** `TESTS.md`: Test 65. `TERMINOLOGY.md`: the example of taunt. `DECISIONS.md`.
+
+#### Not done
+
+- The window was not tried by hand.
+- mutator was not run; Test 65 failing on the old code stands in for it.
+
+### 13:07:26: "Cancel Fetch" shown for the whole fetch
+
+#### What changed
+
+- **Why.** "Cancel Fetch" was shown only during the wait after an answer of HTTP status 429 (Requirement 271). It is
+  now to be shown for the whole fetch; a click stops the fetch, and the recordings fetched before it go into the list
+  of recordings.
+- **Requirements.** `draft_REQUIREMENTS.md` was made again, as it had been taken away when its earlier drafts went
+  into `REQUIREMENTS.md`. It drafts Requirements 323 and 324, which replace Requirement 271.
+- **Stopping.** `cancellable` in `src/fetch/http.rs` wraps the function that downloads: once "Cancel Fetch" was
+  clicked, it answers every request with `Failure::Cancelled` without sending it. `fetching` in
+  `src/gui/dialogs/profile.rs` wraps `retrying` in it. `fetch_all` already stopped on `Failure::Cancelled`, kept
+  the recordings fetched and named the matches not fetched in a warning.
+- **The button.** `Loader::waiting` in `src/gui/loader.rs` became `Loader::fetching`, true for every stage but
+  `Stage::Parsing`; `progress_row` in `src/gui/window.rs` shows "Cancel Fetch" while it is true.
+- **Tests.** 234, up from 232: Tests 231 and 232 in the new `tests/fetch/cancelled_fetch.rs`, Cargo target
+  "requests_cancelled", cancel a fetch of 3 matches after match 1 is downloaded. Test 231 checks that match 1 is kept,
+  Test 232 that match 2 is never asked for. The rule tests are renumbered to 233 and 234.
+- **Checked.** The new tests did not build before `cancellable` existed. With the check of the cancel taken out of
+  `cancellable`, both failed; it was put back. All 231 tests that run without the real recordings passed; 3 are
+  ignored.
+- **Formatting undone.** `cargo fmt` was run by mistake and rewrote every `.rs` file at 100 columns. Every `.rs`
+  file was written back from the last commit and the changes since it made again by hand; `git diff` then showed only
+  those changes.
+- **Documents.** `TESTS.md`: Tests 231 to 234, and "Draft Req." made "Req." in Tests 214 to 229, now that those
+  drafts are in `REQUIREMENTS.md`. `MAINTAINER.md`: "Cancel Fetch" and `cancellable` in the fetch section, and the
+  new test file. `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- The window was not tried by hand, and no test checks that "Cancel Fetch" is shown: the GUI's drawing is not tested.
+- A download already under way when "Cancel Fetch" is clicked is not broken off; it ends, and its recording is kept.
+- Cancelled while the match list or the win streak is read, the fetch ends with "Could not read the match list: the
+  fetch was cancelled." or "Could not read the current win streak: the fetch was cancelled.", and nothing is loaded.
+- mutator was not run; the hand-made breakage above stands in for it.
+
+#### Questions
+
+1. **A cancel before any recording.** Cancelled while the match list is read, the message says the list could not be
+   read. Should it say only that the fetch was cancelled? Proposal: say "The fetch was cancelled." with no other words.
+
+### 13:10:39: each line of RULES.md a line of its own when shown
+
+#### What changed
+
+- **Why.** Shown as Markdown, the lines of a rule written over two or more lines ran together into one.
+- **RULES.md.** Every line of text, all but the title, ends in two spaces, which Markdown shows as a line break. No
+  word was changed: `git diff -w` shows nothing.
+- **Checked.** `bash .github/scripts/check-rules.sh` passed.
+- **Documents.** `RULES.md`.
+
+#### Not done
+
+- The look of `RULES.md` on GitHub was not checked.
+
+### 13:36:42: every function under CRAP 10, the window drawn by the tests
+
+#### What changed
+
+- **Why.** Rule 25 was amended: a test may now be written to keep a function's CRAP score under 10, or its DRY score
+  under 0.8. 25 functions scored 10 or more, all but two of them in `src/gui/`, the highest `Window::file_menu` at 56.
+- **The cause.** The window was a module of the program, not of the library. Test 29 took `help.rs` in by a path
+  under `tests/`, which `cargo llvm-cov` leaves out, so no line of the window counted as run by a test.
+- **The window in the library.** `src/lib.rs` now holds the module `gui`, the files of `src/gui/`, and
+  `src/gui/main.rs` alone is the program. In those files `aoe2_rec_parser::` became `crate::`, and `crate::`
+  became `crate::gui::`. Test 29 uses `aoe2_rec_parser::gui::dialogs` instead of its own paths; at once crapper
+  counted `help.rs` as run. `Window::draw` holds what `eframe::App::ui` did, so that a test can draw the window.
+- **The window driver.** `tests/gui/driver.rs` draws `Window::draw` with egui and no screen, drops files on it,
+  clicks a text shown, presses keys and reads back the texts shown and their places. Each frame lets a tenth of a
+  second pass.
+- **Split.** Where a test would open a native file dialog or reach the network, the function was split instead:
+  - `Window::file_menu` draws the table `FILE_ITEMS`, one `Item` with its label, tooltip and action for each item.
+  - `open::choices` draws the table `SOURCES`; `explore` takes its label and tooltip from it.
+  - `Window::fetch` sets the notice from the folder's error and fetches only with a folder.
+  - `Making::finish` and `Wanted::attempt` lost their `match`.
+  - `http::send` hands the answer to the new `read`; `answer` chooses with `if let`.
+  - `main` builds the event loop and hands it to the new `run`.
+  The program works as before.
+- **Tests.** 249, up from 234: Tests 233 to 247, in the new `tests/gui/window_drawn.rs`, Cargo target
+  "reviewed_window", click through the window: "Clear", "Open", "Fetch by profile ID", "+", "-", a heading once and
+  twice, "Remove", a checkbox with "Remove selected", a row, a file that cannot be loaded, "Dismiss errors", Ctrl+O,
+  "Options" and the player picker. The rule tests are renumbered from 233 and 234 to 248 and 249.
+- **Checked.** All 246 tests that run without the real recordings passed; 3 are ignored. clippy found nothing.
+  crapper scores no function of 330 at 10 or more; the highest is `parse::body::operation`, 9.1. With "Clear" made
+  to do nothing, Test 233 failed; with sorting made to do nothing, Tests 238 and 239 failed; with "Dismiss errors"
+  made to keep the notice, Test 244 failed. Each breakage was undone. `bash .github/scripts/check-rules.sh` passed.
+- **Documents.** `TESTS.md`: Tests 233 to 249, and the lines of Tests 17 to 29, as `tests/help/help_menu.rs` lost
+  8 lines. `MAINTAINER.md`: the two parts of the package, the row of `src/gui/main.rs` and of `tests/`, the window
+  driver, and a rule on CRAP scores. `TERMINOLOGY.md`: CRAP score, window driver. `DECISIONS.md`.
+
+#### Not done
+
+- mutator was not run; the three breakages above stand in for it.
+- dryer still finds `Step::name` and `Violation::name` alike, at 1.00; they were left, as decided before.
+- No window test clicks "Export recordings", "Export players", "Exit", "Local", "Previous downloads", "Explore...",
+  "Custom", "Fetch", "Current win streak" or a player in the detail pane, as each opens a native file dialog, closes
+  the window or reaches the network.
+- A file `tests/gui/zz_debug.rs`, used to look at the drawn texts while writing the driver, was moved to
+  `deletion/`.

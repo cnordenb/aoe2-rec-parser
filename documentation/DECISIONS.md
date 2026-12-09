@@ -452,3 +452,22 @@ an earlier one, the earlier one is named after it, with its own link.
 - **What opens a window or a dialog is a button.** "Fetch by profile ID", "Options", "Report player", "Support",
   "About", "Local", "Previous downloads" and "Explore..." have tooltips; the link "Contact Support" has none.
   [2026-12-09 10:54:52](DEVLOG/DEVLOG4.md#105452-the-kind-of-matches-to-fetch-the-custom-report-and-tooltips-built)
+- **A profile ID that is not a `u32` is no profile ID.** A player listed with profile ID -1 is left out of the match's
+  profile IDs, and the match is fetched.
+  [2026-12-09 12:46:37](DEVLOG/DEVLOG4.md#124637-a-player-listed-with-profile-id--1-is-passed-over)
+- **A taunt with no known text keeps the chat line's message.** Requirement 74's "number (text)" form is used only for
+  a taunt number the table of taunts knows.
+  [2026-12-09 12:59:26](DEVLOG/DEVLOG4.md#125926-a-taunt-shown-as-its-text-in-brackets-after-its-number)
+- **A cancel stops every later request of a fetch.** `cancellable` refuses each request after "Cancel Fetch" with
+  `Failure::Cancelled`; a download under way is let finish and its recording kept.
+  [2026-12-09 13:07:26](DEVLOG/DEVLOG4.md#130726-cancel-fetch-shown-for-the-whole-fetch)
+- **"Cancel Fetch" is shown for every stage of a fetch.** Listing, reading the streak, fetching and waiting alike.
+  [2026-12-09 13:07:26](DEVLOG/DEVLOG4.md#130726-cancel-fetch-shown-for-the-whole-fetch)
+- **The window is part of the library.** `src/gui/` is the library's module `gui`; only `src/gui/main.rs` is the
+  program, so that the tests' runs of the window count for crapper.
+  [2026-12-09 13:36:42](DEVLOG/DEVLOG4.md#133642-every-function-under-crap-10-the-window-drawn-by-the-tests)
+- **The window is tested through a window driver.** `tests/gui/driver.rs` draws it with no screen and clicks texts.
+  [2026-12-09 13:36:42](DEVLOG/DEVLOG4.md#133642-every-function-under-crap-10-the-window-drawn-by-the-tests)
+- **What a test cannot click is split, not tested.** A native file dialog, the network or closing the window: such a
+  choice goes in a table, as `FILE_ITEMS` and `SOURCES`, so that its function has no branch.
+  [2026-12-09 13:36:42](DEVLOG/DEVLOG4.md#133642-every-function-under-crap-10-the-window-drawn-by-the-tests)

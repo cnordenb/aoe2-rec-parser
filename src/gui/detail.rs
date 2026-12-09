@@ -1,4 +1,4 @@
-use aoe2_rec_parser::{Player, Recording, SteamId, player_card, shown, team_name};
+use crate::{Player, Recording, SteamId, player_card, shown, team_name};
 use eframe::egui::{self, Color32, Ui};
 
 const PLAYER_HEADINGS: [&str; 8] = ["", "Colour", "Name", "Civilization", "Rating", "Profile ID", "APM", "Outcome"];

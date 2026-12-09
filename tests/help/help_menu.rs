@@ -1,15 +1,7 @@
 use aoe2_rec_parser::{DONATE, SOURCE, SUPPORT, THANKS, USAGE_RULES, about};
 use eframe::egui::{Context, Pos2, RawInput, Rect, Shape, Vec2, epaint::ClippedShape};
 
-#[allow(dead_code)]
-mod dialogs {
-    #[path = "../../../src/gui/dialogs/help.rs"]
-    pub mod help;
-    #[path = "../../../src/gui/dialogs/icons.rs"]
-    pub mod icons;
-}
-
-use dialogs::help::{self, Help};
+use aoe2_rec_parser::gui::dialogs::{self, help::{self, Help}};
 
 #[test]
 fn test_017_support_shows_its_text() {

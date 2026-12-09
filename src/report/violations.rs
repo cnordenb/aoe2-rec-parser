@@ -20,12 +20,10 @@ pub enum Violation {
 impl Violation {
     pub const ALL: [Self; 3] = [Self::EloDeflation, Self::DisconnectAbuse, Self::Custom];
 
+    const NAMES: [&str; 3] = ["Elo deflation", "Disconnect abuse", "Custom"];
+
     pub fn name(self) -> &'static str {
-        match self {
-            Self::EloDeflation => "Elo deflation",
-            Self::DisconnectAbuse => "Disconnect abuse",
-            Self::Custom => "Custom",
-        }
+        Self::NAMES[self as usize]
     }
 
     pub fn tooltip(self) -> &'static str {

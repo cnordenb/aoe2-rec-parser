@@ -27,8 +27,9 @@ fn message(at: GameLength, text: &[u8], players: &[Player]) -> Option<ChatMessag
     let line: Line = serde_json::from_slice(text).ok()?;
     let sent = at.millis() > 0 && !line.shown_in_game.is_empty() && !line.message.contains(GAME_NOTICE);
     let sender = players.iter().find(|player| player.number == line.player).filter(|_| sent)?;
-    let taunt = u32::try_from(line.taunt).ok().and_then(names::taunt);
-    let text = taunt.map_or_else(|| line.message.trim().to_owned(), str::to_owned);
+    let number = u32::try_from(line.taunt).ok();
+    let taunt = number.and_then(|number| Some(format!("{number} ({})", names::taunt(number)?)));
+    let text = taunt.unwrap_or_else(|| line.message.trim().to_owned());
     let audience = audience(&line, sender, players);
     Some(ChatMessage { at, sender: sender.name.clone(), audience, text })
 }
