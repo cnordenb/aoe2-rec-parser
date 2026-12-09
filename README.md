@@ -36,7 +36,7 @@ Steps:
   
 <img width="377" height="160" alt="image" src="https://github.com/user-attachments/assets/544e43cc-6eda-4c25-aca5-23272a723a82" />
   
-4. Click "Report player"
+4. Click "Report player". If no player is selected, select a match, then select the player name from the detail panel on the right hand side of the application.
   
 <img width="1012" height="616" alt="image" src="https://github.com/user-attachments/assets/d54f4ab9-4bc4-4c81-8a05-a86b74ab5710" />  
   
