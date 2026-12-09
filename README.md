@@ -6,6 +6,9 @@
 
 # AoE2 Rec Parser
 
+<img width="1349" height="751" alt="image" src="https://github.com/user-attachments/assets/4d16f975-ed04-44d4-be2b-2234d88053b4" />
+
+
 ## Description
 
 A Windows desktop application that reads Age of Empires II: Definitive Edition recorded games (.aoe2record files), opened by drag and drop or a file dialog, and shows their match data, player data, chat and averages, for players who want to review their games.
@@ -32,16 +35,16 @@ Steps:
   
 <img width="227" height="255" alt="image" src="https://github.com/user-attachments/assets/4ec8388f-5993-431a-bddc-48d9ce5795c7" />  
   
-3. Paste the cheater's profile ID and select how many of their recent matches you want to fetch then click Fetch
+3. Paste the cheater's profile ID and select how many of their recent matches you want to fetch then click Fetch. Click "Any" if the games you are looking for are not 1v1s.
   
-<img width="377" height="160" alt="image" src="https://github.com/user-attachments/assets/544e43cc-6eda-4c25-aca5-23272a723a82" />
+<img width="394" height="172" alt="image" src="https://github.com/user-attachments/assets/2329d34e-dc93-405f-8c06-a337cd24b2de" />  
   
 4. Click "Report player". If no player is selected, select a match, then select the player name from the detail panel on the right hand side of the application.
   
 <img width="1012" height="616" alt="image" src="https://github.com/user-attachments/assets/d54f4ab9-4bc4-4c81-8a05-a86b74ab5710" />  
   
-5. Select Elo deflation (for early resigners) or Disconnect abuse (for droppers)  
-6. If 5 or more violating matches of the selected type are detected, the report with all needed details will automatically generate and a folder with recs in zip files will open as well as the report form in your default web browser. Copy paste the report message, drag and drop the zip files into attachments, fill out other needed details and submit.  
+5. Select Elo deflation (for early resigners), Disconnect abuse (for droppers), or Custom for your own selection of matches (selected matches without reported player will not be included)  
+6. The report with all needed details will automatically generate and a folder with recs in zip files will open as well as the report form in your default web browser. If you selected Custom, remember to add details to the report message explaining for what reason you are reporting the matches. Copy paste the report message, drag and drop the zip files into attachments, fill out other needed details and submit.  
 
 ## Compilation
 
@@ -74,3 +77,5 @@ names of maps, game types and settings come from
 The match lists of "Fetch by profile ID" come from the [aoe2companion API](https://github.com/denniske/aoe2companion-api) by Dennis Keil.
 
 Recordings are fetched via the game's official site (aoe.ms / api.ageofempires.com).
+
+Age of Empires II © Microsoft Corporation. AoE2 Rec Parser was created under Microsoft's "[Game Content Usage Rules](https://www.xbox.com/en-us/developers/rules)" using assets from Age of Empires II: Definitive Edition, and it is not endorsed by or affiliated with Microsoft.
