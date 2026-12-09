@@ -28,7 +28,7 @@ Steps:
 <img width="1000" height="577" alt="image" src="https://github.com/user-attachments/assets/aba60105-312a-45d7-b70c-253a0ca04391" />  
 
   
-2. Click file->Open->fetch by profile ID
+2. Click File-> Open -> Fetch by profile ID
   
 <img width="227" height="255" alt="image" src="https://github.com/user-attachments/assets/4ec8388f-5993-431a-bddc-48d9ce5795c7" />  
   
