@@ -15,7 +15,8 @@ pub enum Step {
 impl Step {
     pub const ALL: [Self; 3] = [Self::Finding, Self::Aggregating, Self::Generating];
 
-    const NAMES: [&str; 3] = ["Finding violating matches", "Aggregating zip files of replays", "Generating report draft"];
+    const NAMES: [&str; 3] = ["Finding violating matches", "Aggregating zip files of replays",
+                                "Generating report draft"];
 
     pub fn name(self) -> &'static str {
         Self::NAMES[self as usize]
