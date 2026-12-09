@@ -4,44 +4,70 @@ use std::path::PathBuf;
 use super::steps::failed;
 use super::text::report_text;
 use super::writing::{zip_count, zip_names};
-use crate::{Held, Outcome, Player, Recording, Selected, SteamId, Streak};
+use crate::{Held, Outcome, Player, Selected, SteamId, Streak};
 
 const TEN_MINUTES: u64 = 600_000;
+const LEAST_INCLUDED: usize = 5;
 const FORBIDDEN: [char; 9] = ['<', '>', ':', '"', '/', '\u{5c}', '|', '?', '*'];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Violation {
     EloDeflation,
     DisconnectAbuse,
+    Custom,
 }
 
 impl Violation {
-    pub const ALL: [Self; 2] = [Self::EloDeflation, Self::DisconnectAbuse];
+    pub const ALL: [Self; 3] = [Self::EloDeflation, Self::DisconnectAbuse, Self::Custom];
 
     pub fn name(self) -> &'static str {
         match self {
             Self::EloDeflation => "Elo deflation",
             Self::DisconnectAbuse => "Disconnect abuse",
+            Self::Custom => "Custom",
         }
     }
 
-    fn broken_by(self, player: &Player, recording: &Recording) -> bool {
+    pub fn tooltip(self) -> &'static str {
+        match self {
+            Self::EloDeflation => "Report the ranked matches shorter than 10 minutes that the reported player lost.",
+            Self::DisconnectAbuse => {
+                "Report every ranked match found with no recorded winner in which the reported player played."
+            }
+            Self::Custom => "Report the ticked matches in which the reported player played.",
+        }
+    }
+
+    fn subject(self) -> &'static str {
+        if self == Self::Custom { "" } else { self.name() }
+    }
+
+    pub(super) fn least_included(self) -> usize {
+        if self == Self::Custom { 1 } else { LEAST_INCLUDED }
+    }
+
+    fn broken_by(self, player: &Player, held: &Held) -> bool {
+        let recording = &held.recording;
         match self {
             Self::EloDeflation => {
                 let short = recording.length.millis() < TEN_MINUTES;
                 recording.settings.ranked && short && player.outcome == Some(Outcome::Lost)
             }
-            Self::DisconnectAbuse => !recording.has_winner(),
+            Self::DisconnectAbuse => recording.settings.ranked && !recording.has_winner(),
+            Self::Custom => held.ticked,
         }
     }
 }
 
 #[derive(Debug)]
-pub struct NoViolations;
+pub struct NoViolations(Violation);
 
 impl fmt::Display for NoViolations {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "no violating matches found")
+        match self.0 {
+            Violation::Custom => write!(f, "no ticked matches with the selected player"),
+            _ => write!(f, "no violating matches found"),
+        }
     }
 }
 
@@ -61,7 +87,7 @@ fn folder_name(name: Option<&str>, profile: u32) -> String {
 fn violating(held: &Held, profile: u32, violation: Violation) -> bool {
     let recording = &held.recording;
     let player = recording.players.iter().find(|player| !player.ai && player.profile_id == Some(profile));
-    player.is_some_and(|player| violation.broken_by(player, recording))
+    player.is_some_and(|player| violation.broken_by(player, held))
 }
 
 fn within(held: &Held, streak: Option<&Streak>) -> bool {
@@ -80,12 +106,12 @@ pub(super) fn choose<'a>(
     violation: Violation,
     streak: Option<&'a Streak>,
 ) -> Result<Chosen<'a>, NoViolations> {
-    let profile = player.profile_id.ok_or(NoViolations)?;
+    let profile = player.profile_id.ok_or(NoViolations(violation))?;
     let streak = streak.filter(|_| violation == Violation::DisconnectAbuse);
     let kept = |held: &&Held| violating(held, profile, violation) && within(held, streak);
     let mut included: Vec<&Held> = held.iter().filter(kept).collect();
     if included.is_empty() {
-        return Err(NoViolations);
+        return Err(NoViolations(violation));
     }
     included.sort_by_key(|held| held.recording.played_at);
     Ok(Chosen { profile, streak, included })
@@ -107,7 +133,7 @@ impl Chosen<'_> {
     pub(super) fn draft(&self, player: &Selected, steam: &SteamId, violation: Violation, zips: usize) -> Report {
         let zips = zip_names(zips);
         let body = report_text(violation, (player, self.profile, steam), self.streak, &self.included, &zips);
-        let (folder, subject) = (self.folder(player), violation.name().to_string());
+        let (folder, subject) = (self.folder(player), violation.subject().to_string());
         Report { folder, subject, body, recordings: self.recordings() }
     }
 }

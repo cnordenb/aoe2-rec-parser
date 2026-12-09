@@ -17,7 +17,7 @@ fn has_comment(path: &Path) -> bool {
 }
 
 #[test]
-fn test_215_the_code_has_no_comments() {
+fn test_231_the_code_has_no_comments() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let files = ["src", "tests"].iter().flat_map(|folder| rust_files(&root.join(folder)));
     let named = files.filter(|path| has_comment(path)).map(|path| path.display().to_string());
@@ -46,7 +46,7 @@ fn long_functions(path: &Path) -> Vec<String> {
 }
 
 #[test]
-fn test_214_no_function_is_longer_than_60_lines() {
+fn test_230_no_function_is_longer_than_60_lines() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let files = ["src", "tests"].iter().flat_map(|folder| rust_files(&root.join(folder)));
     let long: Vec<String> = files.flat_map(|path| long_functions(&path)).collect();

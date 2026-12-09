@@ -41,7 +41,8 @@ impl Default for ReportWindow {
 fn copyable(ui: &mut Ui, label: &str, text: &str) {
     ui.horizontal(|ui| {
         ui.label(label);
-        if ui.button("Copy").clicked() {
+        let tooltip = format!("Copy the {} to the clipboard.", label.to_lowercase());
+        if ui.button("Copy").on_hover_text(tooltip).clicked() {
             ui.ctx().copy_text(text.to_owned());
         }
     });
@@ -69,7 +70,8 @@ fn fields(ui: &mut Ui, made: &mut Made) {
 
 fn make_button(ui: &mut Ui, ready: bool, idle: bool, link: Option<&TextureHandle>) -> bool {
     ui.horizontal(|ui| {
-        let clicked = ui.add_enabled(ready & idle, egui::Button::new("Make report")).clicked();
+        let button = ui.add_enabled(ready & idle, egui::Button::new("Make report"));
+        let clicked = button.on_hover_text("Make the report and open the support form.").clicked();
         if !ready {
             ui.spinner();
             ui.label(STEAM_WAIT);
@@ -83,7 +85,7 @@ fn make_button(ui: &mut Ui, ready: bool, idle: bool, link: Option<&TextureHandle
 fn contents(ui: &mut Ui, window: &mut ReportWindow, ready: bool) -> Option<Violation> {
     let ReportWindow { choice, made, making, external, .. } = window;
     Violation::ALL.iter().for_each(|&violation| {
-        ui.radio_value(choice, violation, violation.name());
+        ui.radio_value(choice, violation, violation.name()).on_hover_text(violation.tooltip());
     });
     let external = &*external.get_or_insert_with(|| icons::external(ui.ctx()));
     let clicked = make_button(ui, ready, making.is_none(), made.as_ref().map(|_| external)).then_some(*choice);

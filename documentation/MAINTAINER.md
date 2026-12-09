@@ -12,19 +12,25 @@
 
 ## Publish a release
 
-You need Git, the Rust toolchain from https://rustup.rs (stable), and the right to push to the repository on GitHub.
+Releases are made by hand: no workflow builds or publishes them. You need Git, the Rust toolchain from
+https://rustup.rs (stable), Windows, and the right to push to the repository on GitHub. It takes about ten minutes.
 
-1. **Run the tests.** In the project's folder, run `cargo test`. Every line must end in `ok`. If you have real
-   recordings in `temp/`, also run `cargo test -- --ignored`.
-2. **Raise the version.** In `Cargo.toml`, change `version = "26.12.0"` to the new version, such as `26.12.1`. It is
-   the only place the version is written: "About" shows it. Run `cargo build` once so that `Cargo.lock` follows.
-3. **Commit and tag.** Commit the change, then run `git tag v26.12.1` with the same version and `git push --tags`.
-4. **Wait for GitHub.** The workflow `.github/workflows/release.yml` runs the tests, builds
-   `aoe2-rec-parser.exe` and publishes it under **Releases** with the tag's name. If it fails, open the run in the
-   **Actions** tab: the step that failed is marked red and shows its error.
-
-To try the application without publishing, run `cargo build --release`: the program is
-`target/release/aoe2-rec-parser.exe`.
+1. **Raise the version.** In `Cargo.toml`, change `version = "26.12.1"` to the new version, such as `26.12.2`. It is
+   the only place the version is written: "About" shows it.
+2. **Run the tests.** In the project's folder, run `cargo test`. Every line must end in `ok`. If you have real
+   recordings in `temp/`, also run `cargo test -- --ignored`. The tests also bring `Cargo.lock` in step with the new
+   version; GitHub's checks fail if it is not committed with `Cargo.toml`.
+3. **Build the program.** Run `cargo build --release`. The program is `target/release/aoe2-rec-parser.exe`. Start it
+   once and check that "Help", "About" shows the new version.
+4. **Commit and push.** Commit `Cargo.toml` and `Cargo.lock` with the version as the message, and push to `master`.
+   On GitHub, the **Actions** tab must show the run of "Checks" for that commit in green.
+5. **Draft the release.** On the repository's page on GitHub, open **Releases**, then **Draft a new release**. Under
+   **Choose a tag**, type `v26.12.2`, the new version with a `v` before it, and pick **Create new tag on publish**,
+   with `master` as the target. Give the release the same name, `v26.12.2`.
+6. **Attach the program.** Drag `target/release/aoe2-rec-parser.exe` into the box for binaries, and wait until it
+   has uploaded. Keep that name: `README.md` tells users to download `aoe2-rec-parser.exe`.
+7. **Publish.** Press **Publish release**. The release, with the program, now shows under **Releases**, and GitHub
+   has made the tag.
 
 ## How the code works
 
@@ -60,7 +66,7 @@ library's `Collection`, so the library can be tested without a window.
 
 | File or folder | What it holds |
 | --- | --- |
-| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
+| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `draft_REQUIREMENTS.md` (requirements drafted and not yet added), `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
 | `README.md` | Introduces the project. |
 | `LICENSE` | The terms under which anyone may use the project. |
 | `AGENTS.md` | What an AI agent must know before it changes anything here: what to read first, what it must never do, and when a change is done. |
@@ -77,7 +83,6 @@ library's `Collection`, so the library can be tested without a window.
 | `assets/` | Files that are not code: `aoe2-rec-parser.ico`, the program's icon, and `external.ico`, shown after each link that opens a web page. |
 | `build/resources.rs` | Run by Cargo before building, as `Cargo.toml`'s `build` says: puts the program's icon into `aoe2-rec-parser.exe` with `winresource`. |
 | `temp/` | Real recordings for trying the program; Git leaves this folder out. |
-| `.github/workflows/release.yml` | Builds the program and publishes it when a tag `v*` is pushed. |
 
 ### Diagram
 
@@ -134,6 +139,9 @@ the parsing, that error is the place to start: compare a new recording with the 
    `https://data.aoe2companion.com/api/matches?profile_ids=8908806&leaderboard_ids=rm_1v1&page=1&per_page=50`.
    `per_page` is the number of matches to fetch, a `FetchCount` in `count.rs`, kept between 1 and 100 and saved
    with the options. Only `matchId`, `leaderboardId`, `started` and each player's `profileId` and `won` are read.
+   `leaderboard_ids=rm_1v1` is asked for only with the radio button "Ranked 1v1": `FetchKind` in `sources.rs`, with
+   `Ranked1v1` the default and `Any`, which leaves `leaderboard_ids` out and keeps every match listed. It is saved
+   with the options, in `fetch_kind`. "Current win streak" always reads ranked 1v1 Random Map matches.
 2. **Each recording**, from the game's own server, as a zip file that holds one `.aoe2record`:
    `https://api.ageofempires.com/api/GameStats/AgeII/GetMatchReplay/?gameId=1&profileId=8908806&matchId=1`.
    Without `matchId` the server answers 404. Every player uploads their own copy, so when the player's copy is
@@ -187,10 +195,12 @@ message. Any other answer that fails stays an error of its match, and the fetch 
 
 "Report player", beside the player card, reports the selected player. `make_report` in
 `src/report/violations.rs` picks, among the recordings held, those in which the player played that break the
-`Violation` chosen: `EloDeflation`, a ranked match under 00:10:00 that the player lost, or `DisconnectAbuse`, a match
-with no recorded winner, within the player's win streak if one is known. Its text is written by `report_text` in
+`Violation` chosen: `EloDeflation`, a ranked match under 00:10:00 that the player lost; `DisconnectAbuse`, a ranked
+match with no recorded winner, within the player's win streak if one is known; or `Custom`, a ticked recording.
+`Violation` also holds each choice's tooltip, its subject (empty for `Custom`) and the least number of matches a
+report needs (`least_included`: 5, or 1 for `Custom`). Its text is written by `report_text` in
 `src/report/text.rs`, and the folder's name, such as `Hera 8908806`, by `folder_name`. A field not known is left out
-of the text, never shown as "N/A". A `Report` holds a `subject`, the violation's name, and a `body`. The win streak is the `Streak` that "Current win streak" read: `fetch_streak` puts
+of the text, never shown as "N/A". A `Report` holds a `subject` and a `body`. The win streak is the `Streak` that "Current win streak" read: `fetch_streak` puts
 it in its `Batch`, and `Collection::take` keeps it in `streaks`, by profile ID, until the program closes. A report
 asks no server.
 `Report::write` in `src/report/writing.rs` then writes the folder in `reports` beside the program, with `report.txt`
@@ -205,7 +215,7 @@ Each recording is read from `Held::path`. `write` returns a `Written`, whose `wa
 
 `make_in_steps` in `src/report/steps.rs` is what "Make report" runs, in three `Step`s, reporting each when done:
 `Finding`, `choose` in `violations.rs`; `Aggregating`, `write_zips` in `writing.rs`; and `Generating`, the subject
-and body, and `report.txt`. With fewer than `LEAST_INCLUDED`, 5, matches included it stops at `Finding` with "not
+and body, and `report.txt`. With fewer than `least_included` matches included it stops at `Finding` with "not
 enough data". `make_report` and `Report::write` do the same without steps and without that least, for the tests of
 the text.
 
@@ -244,7 +254,8 @@ rule. A `todo` does not fail: it lists the placeholders, names in double braces,
 When you add, change or remove a test, update `TESTS.md`. Real recordings are kept out of Git, as they hold players'
 names, so the tests build made-up recordings with `tests/synthetic/mod.rs`; when you learn a new field of the format,
 teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` and `tests/fetch/win_streak.rs` test
-fetching against a made-up server, `tests/fetch/server.rs`, that serves match lists, a win streak and zipped made-up
+fetching against a made-up server, `tests/fetch/server.rs`, and `tests/fetch/kinds_of_matches.rs` the choice of "Any"
+or "Ranked 1v1" against it; `tests/report/custom_report.rs` tests the "Custom" report. The server serves match lists, a win streak and zipped made-up
 recordings, and answers 429 as often as `too_many_left` and `list_too_many` say; no test uses the network.
 
 Each test's name starts with its number in three digits, such as `test_042_...`. Within a file the tests run in
@@ -282,6 +293,9 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 - No folder over 7 files, except `documentation/DEVLOG/`; the main folder may hold 8.
 - No two files with the same name, except `SKILL.md`.
 - No comments in the code. Explain what needs explaining in this guide instead.
+- Give every new button a tooltip with `.on_hover_text("...")`: one simple sentence that starts with a verb in the
+  imperative, such as "Remove this recording.". egui shows none while the button is disabled. What only opens a menu,
+  such as "File" or "Open", is not a button and gets none.
 - `REQUIREMENTS.md` defines what the project does, and only the chief developer may change it.
 - Record what you change, and why, in the last part of `documentation/DEVLOG/`, under the day's date, and list any
   decision in `DECISIONS.md`.

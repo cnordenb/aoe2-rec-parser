@@ -54,7 +54,8 @@ fn card(ui: &mut Ui, player: Option<&Selected>, steam: &mut SteamIds) -> bool {
         ui.heading("Player");
         detail::pairs(ui, "player card", &player_card(player, &steam));
     });
-    ui.add_enabled(profile.is_some(), egui::Button::new("Report player")).clicked()
+    let button = ui.add_enabled(profile.is_some(), egui::Button::new("Report player"));
+    button.on_hover_text("Report the selected player to the game's support.").clicked()
 }
 
 fn export(name: &str, text: String) -> Option<String> {
@@ -66,7 +67,7 @@ fn progress_row(ui: &mut Ui, loader: &Loader) {
     ui.horizontal(|ui| {
         ui.spinner();
         ui.label(loader.progress.to_string());
-        if loader.waiting() && ui.button("Cancel Fetch").clicked() {
+        if loader.waiting() && ui.button("Cancel Fetch").on_hover_text("Stop fetching.").clicked() {
             loader.cancel();
         }
     });
@@ -110,19 +111,20 @@ impl Window {
         if ui.button("Open").clicked() {
             self.open_from.open = true;
         }
-        if ui.button("Fetch by profile ID").clicked() {
+        let fetch = ui.button("Fetch by profile ID");
+        if fetch.on_hover_text("Fetch a player's recorded games by their profile ID.").clicked() {
             self.profile.open = true;
         }
-        if ui.button("Export recordings").clicked() {
+        if ui.button("Export recordings").on_hover_text("Save the recording list as a CSV file.").clicked() {
             self.notice = export("recordings.csv", recordings_csv(&self.held.recordings));
         }
-        if ui.button("Export players").clicked() {
+        if ui.button("Export players").on_hover_text("Save the players of the recordings as a CSV file.").clicked() {
             self.notice = export("players.csv", players_csv(&self.held.recordings));
         }
-        if ui.button("Clear").clicked() {
+        if ui.button("Clear").on_hover_text("Remove every recording from the list.").clicked() {
             self.held.clear();
         }
-        if ui.button("Exit").clicked() {
+        if ui.button("Exit").on_hover_text("Close the application.").clicked() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
@@ -135,7 +137,8 @@ impl Window {
     fn menu(&mut self, ui: &mut Ui) {
         egui::MenuBar::new().ui(ui, |ui| {
             ui.menu_button("File", |ui| self.file_menu(ui));
-            if ui.button("Options").clicked() {
+            let options = ui.button("Options");
+            if options.on_hover_text("Choose where recordings are saved and how new ones are added.").clicked() {
                 self.options_open = true;
             }
             self.help_menu(ui);
@@ -144,7 +147,7 @@ impl Window {
 
     fn dismiss_button(&mut self, ui: &mut Ui) {
         let shown = self.held.has_messages() || self.notice.is_some();
-        if shown && ui.button("Dismiss errors").clicked() {
+        if shown && ui.button("Dismiss errors").on_hover_text("Hide the error messages.").clicked() {
             self.held.dismiss();
             self.notice = None;
         }
@@ -239,7 +242,8 @@ impl eframe::App for Window {
         let chosen = open::show(&ctx, &mut self.open_from);
         self.open(&ctx, chosen);
         let idle = self.loader.is_none();
-        if let Some(wanted) = profile::show(&ctx, &mut self.profile, &mut self.options.fetch_count, idle) {
+        let wanted = (&mut self.options.fetch_count, &mut self.options.fetch_kind);
+        if let Some(wanted) = profile::show(&ctx, &mut self.profile, wanted, idle) {
             self.notice = None;
             self.fetch(&ctx, wanted);
         }

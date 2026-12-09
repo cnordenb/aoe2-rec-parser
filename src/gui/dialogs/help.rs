@@ -17,11 +17,12 @@ pub fn marker(ui: &Ui, external: &TextureHandle) -> Image<'static> {
 }
 
 pub fn menu(ui: &mut Ui, help: &mut Help, external: &TextureHandle) {
-    help.support |= ui.button("Support").clicked();
-    if ui.button(("Donate", marker(ui, external))).clicked() {
+    help.support |= ui.button("Support").on_hover_text("Show where to send questions and feedback.").clicked();
+    let donate = ui.button(("Donate", marker(ui, external)));
+    if donate.on_hover_text("Open the donation page in your web browser.").clicked() {
         ui.ctx().open_url(OpenUrl::new_tab(DONATE));
     }
-    help.about |= ui.button("About").clicked();
+    help.about |= ui.button("About").on_hover_text("Show the version, the licences and the thanks.").clicked();
 }
 
 fn words(ui: &mut Ui, text: &str) {

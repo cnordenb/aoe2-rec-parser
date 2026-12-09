@@ -4,13 +4,14 @@ mod server;
 mod synthetic;
 
 use aoe2_rec_parser::{
-    AutoRetry, Batch, Collection, Failure, FetchCount, FetchError, Mode, Progress, Request, Stage, SteamId, fetch,
-    player_card, retrying, status_failure,
+    AutoRetry, Batch, Collection, Failure, FetchCount, FetchError, FetchKind, Mode, Progress, Request, Stage, SteamId,
+    fetch, player_card, retrying, status_failure,
 };
 use server::{OPPONENT, PROFILE, Server, downloads, fetched_ids, listed};
 
 fn fetch_with(server: &mut Server, count: FetchCount, folder: &str) -> Result<Batch, FetchError> {
-    fetch(PROFILE, count, &downloads(folder), &mut |request| server.ask(request), &mut |_| {})
+    let wanted = (count, FetchKind::Ranked1v1);
+    fetch(PROFILE, wanted, &downloads(folder), &mut |request| server.ask(request), &mut |_| {})
 }
 
 fn fetched(server: &mut Server, folder: &str) -> Result<Batch, FetchError> {
@@ -197,7 +198,8 @@ fn test_146_the_profile_ids_player_is_selected_after_a_fetch_that_fails() {
 fn test_147_a_fetch_says_while_it_reads_the_match_list() {
     let mut shown = Vec::new();
     let mut server = one(1);
-    fetch(PROFILE, FetchCount::default(), &downloads("listing"), &mut |request| server.ask(request), &mut |progress| {
+    let wanted = (FetchCount::default(), FetchKind::Ranked1v1);
+    fetch(PROFILE, wanted, &downloads("listing"), &mut |request| server.ask(request), &mut |progress| {
         shown.push(progress.to_string())
     })
     .unwrap();
@@ -216,7 +218,8 @@ fn fetched_retrying(server: &mut Server, folder: &str, waits: &mut Vec<u64>, go_
             go_on
         },
     );
-    fetch(PROFILE, FetchCount::default(), &downloads(folder), &mut ask, &mut |_| {}).unwrap()
+    let wanted = (FetchCount::default(), FetchKind::Ranked1v1);
+    fetch(PROFILE, wanted, &downloads(folder), &mut ask, &mut |_| {}).unwrap()
 }
 
 fn waits_for(header: Option<&str>) -> Vec<u64> {

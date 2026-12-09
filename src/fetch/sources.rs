@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::count::FetchCount;
 use super::fetching::Request;
@@ -9,6 +9,26 @@ const COMPANION: &str = "https://data.aoe2companion.com/api";
 const GAME_STATS: &str = "https://api.ageofempires.com/api/GameStats/AgeII";
 const RANKED_1V1: u32 = 3;
 const PAGE: u32 = 100;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum FetchKind {
+    Any,
+    #[default]
+    Ranked1v1,
+}
+
+impl FetchKind {
+    fn leaderboard(self) -> Option<&'static str> {
+        match self {
+            Self::Any => None,
+            Self::Ranked1v1 => Some(LEADERBOARD),
+        }
+    }
+
+    fn keeps(self, listed: &Listed) -> bool {
+        self.leaderboard().is_none_or(|board| listed.leaderboard_id.as_deref() == Some(board))
+    }
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Match {
@@ -69,9 +89,10 @@ impl Listed {
     }
 }
 
-pub fn list_url(profile: u32, count: FetchCount) -> String {
+pub fn list_url(profile: u32, (count, kind): (FetchCount, FetchKind)) -> String {
+    let board = kind.leaderboard().map_or_else(String::new, |board| format!("&leaderboard_ids={board}"));
     let count = count.get();
-    format!("{COMPANION}/matches?profile_ids={profile}&leaderboard_ids={LEADERBOARD}&page=1&per_page={count}")
+    format!("{COMPANION}/matches?profile_ids={profile}{board}&page=1&per_page={count}")
 }
 
 pub fn profile_url(profile: u32) -> String {
@@ -82,10 +103,10 @@ pub fn recording_url(id: u64, profile: u32) -> String {
     format!("{GAME_STATS}/GetMatchReplay/?gameId={id}&profileId={profile}&matchId={id}")
 }
 
-pub fn matches(json: &[u8], profile: u32, count: FetchCount) -> Result<Vec<Match>, String> {
+pub fn matches(json: &[u8], profile: u32, (count, kind): (FetchCount, FetchKind)) -> Result<Vec<Match>, String> {
     let page: Page = serde_json::from_slice(json).map_err(|error| error.to_string())?;
-    let ranked = page.matches.into_iter().filter(|listed| listed.leaderboard_id.as_deref() == Some(LEADERBOARD));
-    Ok(ranked.take(count.get() as usize).map(|listed| listed.into_match(profile)).collect())
+    let kept = page.matches.into_iter().filter(|listed| kind.keeps(listed));
+    Ok(kept.take(count.get() as usize).map(|listed| listed.into_match(profile)).collect())
 }
 
 pub fn streak_list_url(profile: u32, page: u32) -> String {
@@ -102,6 +123,6 @@ pub fn stats_request(profile: u32, what: &str) -> Request {
 
 pub fn page_of(json: &[u8], profile: u32) -> Result<Vec<Played>, String> {
     let page: Page = serde_json::from_slice(json).map_err(|error| error.to_string())?;
-    let ranked = page.matches.into_iter().filter(|listed| listed.leaderboard_id.as_deref() == Some(LEADERBOARD));
+    let ranked = page.matches.into_iter().filter(|listed| FetchKind::Ranked1v1.keeps(listed));
     Ok(ranked.map(|listed| listed.into_played(profile)).collect())
 }

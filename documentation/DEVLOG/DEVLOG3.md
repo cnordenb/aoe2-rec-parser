@@ -2,10 +2,9 @@
 
 - [2026-12-07](#2026-12-07)
 - [2026-12-08](#2026-12-08)
-- [2026-12-09](#2026-12-09)
 
-Part 3 of the development log. It follows [part 2](DEVLOG2.md). The decisions made in the log are listed in
-[DECISIONS.md](../DECISIONS.md).
+Part 3 of the development log. It follows [part 2](DEVLOG2.md) and goes on in [part 4](DEVLOG4.md). The decisions
+made in the log are listed in [DECISIONS.md](../DECISIONS.md).
 
 ## 2026-12-07
 
@@ -753,36 +752,3 @@ Part 3 of the development log. It follows [part 2](DEVLOG2.md). The decisions ma
    of Requirement 290.'
 3. **The link's place.** It stands at the right end of the row; the picture given put it a little in from the edge.
    Proposal: kept at the right end.
-
-## 2026-12-09
-
-### 00:05:19: why the release workflow failed
-
-#### What changed
-
-- **Why.** Both runs of `.github/workflows/release.yml`, for the tags `v26.12.0` and `v26.12.1`, failed. The workflow
-  is to be removed, as releases are made by hand for now; the cause is recorded here.
-- **Found.** In both runs the steps "Get the code", "Install the Rust toolchain", "Run the tests" and "Build the
-  application" passed, and "Publish the release" failed with exit code 1.
-- **Cause.** Each release was published by hand on GitHub, which made its tag; the tag started the workflow two
-  seconds later (v26.12.0: published 20:37:04 UTC, run started 20:37:06; v26.12.1: 21:46:25 and 21:46:27). When the
-  workflow reached `gh release create` 22 and 7 minutes later, a release for the tag already existed, and
-  `gh release create` does not add to a release that exists. Both releases on GitHub hold the `aoe2-rec-parser.exe`
-  uploaded by hand; the workflow changed neither.
-- **How it was found.** From GitHub's public API: the runs, their jobs and steps with their times, the annotations
-  ("Process completed with exit code 1.") and the times of the releases.
-- **Tests.** 215, unchanged; no code was changed.
-- **Documents.** None but this log.
-
-#### Not done
-
-- The log of the failed step was not read: GitHub serves it only when signed in, and `gh` is not installed here. That
-  `gh release create` failed because the release existed is inferred from the times, not read from the log.
-- `MAINTAINER.md` still describes releases made by the workflow, in its first chapter, "Publish a release", and its
-  table of files names `release.yml`. Both are to change when the workflow is removed (Rules 7 and 8).
-
-#### Questions
-
-1. **The steps of a release by hand.** Proposal for the first chapter of `MAINTAINER.md`: raise the version in
-   `Cargo.toml`, run `cargo test` and `cargo build --release`, commit and push, then on GitHub draft a new release
-   with a new tag `v<version>`, attach `target/release/aoe2-rec-parser.exe`, and publish it.

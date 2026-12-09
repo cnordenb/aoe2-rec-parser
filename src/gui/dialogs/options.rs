@@ -1,4 +1,4 @@
-use aoe2_rec_parser::{AutoRetry, FetchCount, Mode, SaveIn};
+use aoe2_rec_parser::{AutoRetry, FetchCount, FetchKind, Mode, SaveIn};
 use eframe::egui::{self, Context};
 use serde::{Deserialize, Serialize};
 
@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 pub struct Options {
     pub mode: Mode,
     pub fetch_count: FetchCount,
+    pub fetch_kind: FetchKind,
     pub save_in: SaveIn,
     pub auto_retry: AutoRetry,
 }

@@ -1,6 +1,6 @@
 [package]
 name = "aoe2-rec-parser"
-version = "26.12.1"
+version = "26.12.2"
 edition = "2024"
 license = "MIT"
 publish = false
@@ -44,6 +44,14 @@ path = "tests/report/report_player.rs"
 [[test]]
 name = "report_steps"
 path = "tests/report/report_steps.rs"
+
+[[test]]
+name = "reported_custom"
+path = "tests/report/custom_report.rs"
+
+[[test]]
+name = "requested_kinds"
+path = "tests/fetch/kinds_of_matches.rs"
 
 [build-dependencies]
 winresource = "0.1.34"

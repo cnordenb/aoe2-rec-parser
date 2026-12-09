@@ -127,8 +127,8 @@
 
 94. The "File" menu will have an item "Fetch by profile ID".
 95. "Fetch by profile ID" will show a window with a field for a profile ID and a "Fetch" button.
-96. "Fetch" will fetch the recordings of the latest ranked 1v1 Random Map matches in the match list of the profile ID
-    entered, as many as the number of matches to fetch.
+96. When "Ranked 1v1" is chosen, "Fetch" will fetch the recordings of the latest ranked 1v1 Random Map matches in the
+    match list of the profile ID entered, as many as the number of matches to fetch.
 97. The matches fetched will include matches that have no recorded winner.
 98. When the player of the profile ID saved no recording of a match, the application will fetch one saved by another
     player of that match.
@@ -240,7 +240,7 @@
 
 165. The window will have a "Report player" button to the right of the player card.
 166. "Report player" will be disabled while there is no selected player with a profile ID.
-167. "Report player" will show a window with a choice of "Elo deflation" and "Disconnect abuse".
+167. "Report player" will show a window with a choice of "Elo deflation", "Disconnect abuse" and "Custom".
 168. The window will have a "Make report" button.
 169. A report will include only recordings held in which the selected player played.
 170. A report for "Elo deflation" will include only ranked matches.
@@ -254,7 +254,8 @@
 177. When the selected player's name is not known, the folder will be named after the profile ID alone.
 178. A character that Windows does not allow in a folder name will be replaced by "_" in the folder's name.
 179. The folder will hold a text file "report.txt".
-180. The first line of "report.txt" will be "Subject: " followed by the choice of Requirement 167.
+180. The first line of "report.txt" will be "Subject: " followed by the choice of Requirement 167, save for a report
+     for "Custom".
 181. The body of "report.txt" will start with "Reporting player name (profile ID n, Steam ID s)." with the selected
      player's name, profile ID and Steam ID.
 182. After the line of Requirement 181, "report.txt" will have one line for each match included.
@@ -496,3 +497,47 @@
 301. The lines of Requirements 298 and 300 will be shown after the line of Requirement 287, in that order.
 302. "aoc-mgz" in the line of Requirement 300 will be a link that opens https://github.com/happyleavesaoc/aoc-mgz in
      the default web browser.
+
+## The kind of matches to fetch
+
+303. The "Fetch by profile ID" window will have the radio buttons "Any" and "Ranked 1v1".
+304. The radio buttons of Requirement 303 will stand to the right of the "Current win streak" button, on its row.
+305. "Ranked 1v1" will be chosen when no choice has been saved.
+306. The application will keep the choice of Requirement 303 between runs, in the file that keeps the number of
+     matches to fetch.
+307. When "Any" is chosen, "Fetch" will fetch the recordings of the latest publicly available matches of every kind in
+     the match list of the profile ID entered, as many as the number of matches to fetch.
+308. The choice of Requirement 303 will not change which matches "Current win streak" fetches.
+309. When "Any" is chosen and the match list of the profile ID is empty, the message of Requirement 104 will say that
+     the profile ID has no matches.
+
+## Tooltips on buttons
+
+A button is what performs an action when clicked, such as "Fetch"; what only opens a menu, such as "File" or "Open",
+is not one.
+
+310. A button will have a tooltip when the mouse cursor hovers over it.
+311. A tooltip will be a simple sentence starting with a verb in imperative.
+
+## Reports of ranked matches, and the custom report
+
+312. A report for "Disconnect abuse" will include only ranked matches.
+313. A report for "Custom" will include only the ticked recordings.
+314. After the line of Requirement 181 and a blank line, "report.txt" for "Custom" will go on with "The following
+     concerned matches are attached in z.", with z the names of the zip files as Requirement 224 gives them.
+315. After a blank line, "report.txt" for "Custom" will have one line for each match included, as Requirement 200
+     gives it.
+316. Requirements 258 and 259 will not apply to a report for "Custom".
+317. When no ticked recording has the selected player, "Make report" for "Custom" will show the message "no ticked
+     matches with the selected player".
+318. For a report for "Custom", the first line of "report.txt" will be "Subject: " with nothing after it.
+319. For a report for "Custom", the text field "Subject" of Requirement 207 will be empty.
+
+## Tooltips on the choices of a report
+
+320. "Elo deflation" in the report window will have the tooltip "Report the ranked matches shorter than 10 minutes
+     that the reported player lost."
+321. "Disconnect abuse" in the report window will have the tooltip "Report every ranked match found with no recorded
+     winner in which the reported player played."
+322. "Custom" in the report window will have the tooltip "Report the ticked matches in which the reported player
+     played."

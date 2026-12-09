@@ -196,6 +196,20 @@ an earlier one, the earlier one is named after it, with its own link.
   ID and Steam ID before the matches; a report made again replaces the files. Drafted as Requirements 165 to 188.
   [2026-12-06 15:22:31](DEVLOG/DEVLOG1.md#152231-requirements-drafted-for-reporting-a-player)
   [2026-12-06 15:28:03](DEVLOG/DEVLOG1.md#152803-the-questions-on-reporting-a-player-answered)
+- **What "Any" and "Ranked 1v1" fetch.** "Any" fetches every publicly available match the match list's sources can
+  find; "Ranked 1v1" fetches ranked 1v1 Random Map matches. "Current win streak" is not changed by the choice.
+  [2026-12-09 10:30:27](DEVLOG/DEVLOG4.md#103027-the-kind-of-matches-to-fetch-answered-and-a-custom-report-drafted)
+- **Reports of ranked matches only.** Reports for "Elo deflation" and "Disconnect abuse" include ranked matches only,
+  of any team size.
+  [2026-12-09 10:30:27](DEVLOG/DEVLOG4.md#103027-the-kind-of-matches-to-fetch-answered-and-a-custom-report-drafted)
+- **The custom report.** "Custom" reports the ticked recordings in which the selected player played, from 1 match
+  up, with an empty subject; the body names the player, says the matches are attached in the zip files, and lists
+  them as "Disconnect abuse" does. With none, "no ticked matches with the selected player".
+  [2026-12-09 10:32:46](DEVLOG/DEVLOG4.md#103246-the-custom-report-answered-and-the-drafts-in-draft_requirementsmd)
+- **The fetch choice kept with the options.** The choice of "Any" or "Ranked 1v1" is kept between runs in the file
+  that already keeps the options, with no file of its own. On first use it is "Ranked 1v1".
+  [2026-12-09 10:38:50](DEVLOG/DEVLOG4.md#103850-the-fetch-choice-kept-with-the-options-and-what-a-button-is)
+  [2026-12-09 10:41:54](DEVLOG/DEVLOG4.md#104154-the-default-fetch-choice-and-the-text-of-each-tooltip-drafted)
 - **The support form left empty.** The form a report opens is not filled in, as it cannot be from its address; the
   user fills it in from `report.txt` and attaches `replay_files.zip`.
   [2026-12-06 15:32:17](DEVLOG/DEVLOG1.md#153217-the-support-form-is-not-filled-in)
@@ -282,9 +296,12 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Accessibility.** WCAG 2.2 AA, as far as egui and AccessKit allow. What they cannot meet is recorded in
   `.github/ACCESSIBILITY.md`.
   [2026-12-06 00:03:51](DEVLOG/DEVLOG1.md#000351-the-project-set-up-and-its-requirements-drafted)
-- **Releases.** Pushing a tag `v*` makes CI build a portable `.exe` and attach it to a GitHub Release. There is no
-  installer.
+- **Releases by hand.** A release is made by hand: the version raised in `Cargo.toml`, the tests run, the program
+  built with `cargo build --release`, the commit pushed, then a GitHub Release drafted with a new tag `v<version>`
+  and the portable `aoe2-rec-parser.exe` attached. There is no installer and no release workflow. Replaced: pushing
+  a tag `v*` made CI build the `.exe` and attach it to a GitHub Release.
   [2026-12-06 00:03:51](DEVLOG/DEVLOG1.md#000351-the-project-set-up-and-its-requirements-drafted)
+  [2026-12-09 09:59:04](DEVLOG/DEVLOG4.md#095904-releases-made-by-hand)
 - **The postgame block ends the body.** An operation of kind 6 is the postgame block; the parse takes the rest of
   the body there and adds nothing to the game length.
   [2026-12-06 02:11:02](DEVLOG/DEVLOG1.md#021102-game-length-read-from-every-sample-recording)
@@ -416,3 +433,22 @@ an earlier one, the earlier one is named after it, with its own link.
 - **A day split only past 1000 lines.** A day that alone passes 1000 lines goes on in the next part from one of its
   sections (Rule 22 as amended); `check-rules.sh` allows it at the end of one part and the start of the next.
   [2026-12-06 16:06:59](DEVLOG/DEVLOG2.md#160659-a-day-longer-than-a-part-and-the-win-streak-kept-while-the-application-runs)
+- **README.md tells how to compile.** Its chapter "Compilation", after "Usage", gives the steps to clone the
+  repository, run the tests and build the release binary.
+  [2026-12-09 10:18:17](DEVLOG/DEVLOG4.md#101817-readmemd-tells-how-to-compile)
+- **Drafts of requirements in their own file.** Requirements drafted and not yet in `REQUIREMENTS.md` are kept in
+  `documentation/draft_REQUIREMENTS.md`, and taken out of it once moved.
+  [2026-12-09 10:32:46](DEVLOG/DEVLOG4.md#103246-the-custom-report-answered-and-the-drafts-in-draft_requirementsmd)
+- **Buttons and their tooltips.** A button is what performs an action when clicked; what only opens a menu, such as
+  "File" or "Open", is not one. A disabled button shows no tooltip. Two drafted requirements cover every tooltip:
+  a button has one on hover, and it is a simple sentence starting with a verb in the imperative. Replaced: each
+  button's tooltip text as a requirement of its own.
+  [2026-12-09 10:38:50](DEVLOG/DEVLOG4.md#103850-the-fetch-choice-kept-with-the-options-and-what-a-button-is)
+  [2026-12-09 10:41:54](DEVLOG/DEVLOG4.md#104154-the-default-fetch-choice-and-the-text-of-each-tooltip-drafted)
+  [2026-12-09 10:43:32](DEVLOG/DEVLOG4.md#104332-two-requirements-for-tooltips)
+- **Drafts built before they are requirements.** Drafted requirements may be built when asked; their tests name them
+  "Draft Req." until they are in `REQUIREMENTS.md`.
+  [2026-12-09 10:54:52](DEVLOG/DEVLOG4.md#105452-the-kind-of-matches-to-fetch-the-custom-report-and-tooltips-built)
+- **What opens a window or a dialog is a button.** "Fetch by profile ID", "Options", "Report player", "Support",
+  "About", "Local", "Previous downloads" and "Explore..." have tooltips; the link "Contact Support" has none.
+  [2026-12-09 10:54:52](DEVLOG/DEVLOG4.md#105452-the-kind-of-matches-to-fetch-the-custom-report-and-tooltips-built)

@@ -98,7 +98,7 @@ impl Making {
         });
         let Some(error) = &self.failed else { return false };
         ui.colored_label(RED, error);
-        ui.button("Close").clicked()
+        ui.button("Close").on_hover_text("Close this window.").clicked()
     }
 
     fn over(&self, ctx: &Context, now: f64) -> bool {

@@ -5,7 +5,7 @@ use serde::de::DeserializeOwned;
 
 use super::fetching::Streak;
 use super::fetching::{Ask, Batch, FetchError, Request, fetch_all};
-use super::sources::{Match, Played, page_of, stats_request, streak_list_url};
+use super::sources::{FetchKind, Match, Played, page_of, stats_request, streak_list_url};
 use crate::format::unix_seconds;
 use crate::{PlayedAt, Progress, Selected, Stage};
 
@@ -115,7 +115,7 @@ pub fn fetch_streak(
     let bounds = span(profile, streak, ask)?;
     let played = played_within(bounds, profile, ask)?;
     if played.is_empty() {
-        return Err(FetchError::Empty(profile));
+        return Err(FetchError::Empty(profile, FetchKind::Ranked1v1));
     }
     let mut warnings: Vec<String> = played.iter().filter(|game| game.lost).map(warning).collect();
     let games: Vec<Match> = played.into_iter().map(|game| game.game).collect();

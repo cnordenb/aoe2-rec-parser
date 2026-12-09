@@ -2,7 +2,7 @@ use std::fmt;
 use std::path::Path;
 
 use super::count::FetchCount;
-use super::sources::{Match, list_url, matches, recording_url};
+use super::sources::{FetchKind, Match, list_url, matches, recording_url};
 use super::streak::player_name;
 use super::zip::unzip;
 use crate::{Held, LoadError, Progress, Selected, Stage, load_held};
@@ -80,7 +80,7 @@ impl fmt::Display for Failure {
 #[derive(Debug)]
 pub enum FetchError {
     List(String),
-    Empty(u32),
+    Empty(u32, FetchKind),
     NoStreak(u32),
     Streak(String),
 }
@@ -89,7 +89,10 @@ impl fmt::Display for FetchError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             Self::List(why) => write!(f, "Could not read the match list: {why}"),
-            Self::Empty(profile) => write!(f, "Profile ID {profile} has no ranked 1v1 Random Map matches."),
+            Self::Empty(profile, FetchKind::Any) => write!(f, "Profile ID {profile} has no matches."),
+            Self::Empty(profile, FetchKind::Ranked1v1) => {
+                write!(f, "Profile ID {profile} has no ranked 1v1 Random Map matches.")
+            }
             Self::NoStreak(profile) => write!(
                 f,
                 "Profile ID {profile} is currently not on a win streak, so fetching by win streak is unavailable."
@@ -125,16 +128,16 @@ fn keep(game: &Match, zip: Result<Vec<u8>, Failure>, folder: &Path) -> Result<He
 
 pub fn fetch(
     profile: u32,
-    count: FetchCount,
+    wanted: (FetchCount, FetchKind),
     folder: &Path,
     ask: Ask,
     report: &mut dyn FnMut(Progress),
 ) -> Result<Batch, FetchError> {
     report(Progress { stage: Stage::Listing, done: 0, total: 0 });
-    let list = ask(&Request::get(list_url(profile, count))).map_err(|failure| FetchError::List(failure.to_string()))?;
-    let games = matches(&list, profile, count).map_err(FetchError::List)?;
+    let list = ask(&Request::get(list_url(profile, wanted))).map_err(|failure| FetchError::List(failure.to_string()))?;
+    let games = matches(&list, profile, wanted).map_err(FetchError::List)?;
     if games.is_empty() {
-        return Err(FetchError::Empty(profile));
+        return Err(FetchError::Empty(profile, wanted.1));
     }
     let selected = Some(Selected { name: player_name(profile, ask), profile_id: Some(profile) });
     let (loaded, warnings) = fetch_all(&games, folder, ask, report);

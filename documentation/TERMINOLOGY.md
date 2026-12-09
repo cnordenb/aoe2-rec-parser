@@ -41,6 +41,7 @@ match list - the matches of a profile ID, newest first, as aoe2companion lists t
 fetch - to download a match's recording from the game's servers and load it, as if it had been dropped on the window
 downloads - the folder beside the program file where recordings fetched are saved unless another is chosen
 number of matches to fetch - how many of the latest matches of the match list "Fetch" fetches, 1 to 100, at first 50
+kind of matches to fetch - "Any" (every match listed) or "Ranked 1v1" (ranked 1v1 Random Map), at first "Ranked 1v1"
 current win streak - the latest wins in a row of a profile ID in ranked 1v1, as many as ageofempires.com shows
 win streak span - from the oldest to the newest win of the current win streak, as "Current win streak" read it
 win streak fetch - "Current win streak": every match from the oldest to the newest win of the current win streak
@@ -56,11 +57,14 @@ player card - the box above the recording list, right of the averages panel, sho
 Winner - the row of the detail pane naming the recorded winner: the name for a team of one, else "Team n"
 report - a folder in "reports" beside the program with report.txt and zip files of replays, about the selected player
 Elo deflation - the choice of a report that takes ranked matches under 00:10:00 that the reported player lost
-Disconnect abuse - the choice of a report that takes matches with no recorded winner
-report subject - the first part of a report's text: Elo deflation or Disconnect abuse, as chosen
+Disconnect abuse - the choice of a report that takes ranked matches with no recorded winner
+Custom - the choice of a report that takes the ticked recordings in which the reported player played
+report subject - the first part of a report's text: Elo deflation or Disconnect abuse as chosen, empty for Custom
 report body - the rest of a report's text, from the line naming the reported player
 report window - the window of its own in which a report is chosen and made, and its report subject and body shown
 report step - a part of making a report: finding its matches, writing its zip files, or writing its subject and body
 progress window - the window over the report window that lists each report step, with a green checkmark once done
 Help menu - the menu after "Options" with "Support", "Donate" and "About"
 external icon - external.ico, shown right after the text of whatever opens a web page, e.g. "Donate"
+button - what performs an action when clicked, e.g. "Fetch"; what only opens a menu, e.g. "File" or "Open", is not one
+tooltip - a sentence shown beside a button while the pointer rests on it, saying what the button does

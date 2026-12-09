@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use aoe2_rec_parser::{
-    Ask, AutoRetry, Batch, FetchCount, FetchError, Progress, Stage, fetch, fetch_streak, getter, retrying,
+    Ask, AutoRetry, Batch, FetchCount, FetchError, FetchKind, Progress, Stage, fetch, fetch_streak, getter, retrying,
 };
 use eframe::egui::{self, Context, Ui};
 
@@ -18,7 +18,7 @@ pub struct Profile {
 
 #[derive(Clone, Copy)]
 pub enum Wanted {
-    Latest(u32, FetchCount),
+    Latest(u32, (FetchCount, FetchKind)),
     Streak(u32),
 }
 
@@ -29,7 +29,7 @@ impl Wanted {
 
     fn attempt(self, folder: &Path, ask: Ask, report: &mut dyn FnMut(Progress)) -> Result<Batch, FetchError> {
         match self {
-            Self::Latest(id, count) => fetch(id, count, folder, ask, report),
+            Self::Latest(id, wanted) => fetch(id, wanted, folder, ask, report),
             Self::Streak(id) => fetch_streak(id, folder, ask, report),
         }
     }
@@ -43,8 +43,8 @@ impl Wanted {
         self.attempt(folder, ask, report).unwrap_or_else(|error| Batch::failed(self.id(), &error))
     }
 
-    fn chosen(id: u32, count: FetchCount, latest: bool, streak: bool) -> Option<Self> {
-        if latest { Some(Self::Latest(id, count)) } else { streak.then_some(Self::Streak(id)) }
+    fn chosen(id: u32, wanted: (FetchCount, FetchKind), latest: bool, streak: bool) -> Option<Self> {
+        if latest { Some(Self::Latest(id, wanted)) } else { streak.then_some(Self::Streak(id)) }
     }
 }
 
@@ -54,36 +54,47 @@ fn number_to_fetch(ui: &mut Ui, count: &mut FetchCount) {
         let mut typed = i64::from(count.get());
         ui.add(egui::DragValue::new(&mut typed)).labelled_by(label.id);
         *count = FetchCount::new(typed);
-        *count = if ui.button("-").clicked() { count.lower() } else { *count };
-        *count = if ui.button("+").clicked() { count.raise() } else { *count };
+        *count = if ui.button("-").on_hover_text("Fetch one match fewer.").clicked() { count.lower() } else { *count };
+        *count = if ui.button("+").on_hover_text("Fetch one match more.").clicked() { count.raise() } else { *count };
         let mut slid = count.get();
         ui.add(egui::Slider::new(&mut slid, FetchCount::LEAST..=FetchCount::MOST).show_value(false));
         *count = FetchCount::new(i64::from(slid));
     });
 }
 
-fn buttons(ui: &mut Ui, enabled: bool) -> (bool, bool) {
+fn button(ui: &mut Ui, enabled: bool, label: &str, tooltip: &str) -> bool {
+    ui.add_enabled(enabled, egui::Button::new(label)).on_hover_text(tooltip).clicked()
+}
+
+fn buttons(ui: &mut Ui, enabled: bool, kind: &mut FetchKind) -> (bool, bool) {
     let shown = ui.horizontal(|ui| {
-        let latest = ui.add_enabled(enabled, egui::Button::new("Fetch")).clicked();
-        (latest, ui.add_enabled(enabled, egui::Button::new("Current win streak")).clicked())
+        let latest = button(ui, enabled, "Fetch", "Fetch the recordings of the latest matches of this profile ID.");
+        let tooltip = "Fetch the recordings of this profile ID's current win streak.";
+        let streak = button(ui, enabled, "Current win streak", tooltip);
+        ui.radio_value(kind, FetchKind::Any, "Any");
+        ui.radio_value(kind, FetchKind::Ranked1v1, "Ranked 1v1");
+        (latest, streak)
     });
     shown.inner
 }
 
-fn form(ui: &mut Ui, text: &mut String, count: &mut FetchCount, idle: bool) -> Option<Wanted> {
+fn form(ui: &mut Ui, text: &mut String, wanted: Choices, idle: bool) -> Option<Wanted> {
     ui.horizontal(|ui| {
         let label = ui.label("Profile ID:");
         ui.text_edit_singleline(text).labelled_by(label.id);
     });
+    let (count, kind) = wanted;
     number_to_fetch(ui, count);
     let id = text.trim().parse::<u32>().ok();
-    let (latest, streak) = buttons(ui, idle && id.is_some());
-    Wanted::chosen(id?, *count, latest, streak)
+    let (latest, streak) = buttons(ui, idle && id.is_some(), kind);
+    Wanted::chosen(id?, (*count, *kind), latest, streak)
 }
 
-pub fn show(ctx: &Context, profile: &mut Profile, count: &mut FetchCount, idle: bool) -> Option<Wanted> {
+type Choices<'a> = (&'a mut FetchCount, &'a mut FetchKind);
+
+pub fn show(ctx: &Context, profile: &mut Profile, wanted: Choices, idle: bool) -> Option<Wanted> {
     let window = egui::Window::new("Fetch by profile ID").open(&mut profile.open).resizable(false).collapsible(false);
-    let shown = window.show(ctx, |ui| form(ui, &mut profile.text, count, idle));
+    let shown = window.show(ctx, |ui| form(ui, &mut profile.text, wanted, idle));
     let chosen = shown.and_then(|shown| shown.inner.flatten());
     profile.open &= chosen.is_none();
     chosen

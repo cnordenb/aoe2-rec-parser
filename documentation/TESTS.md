@@ -242,11 +242,27 @@ Functional completeness & correctness tests:
 - [Test 211](#test-211): the draft step is done once the body is made
 - [Test 212](#test-212): fewer than 5 matches are not enough data
 - [Test 213](#test-213): fewer than 5 matches make no report
+- [Test 214](#test-214): disconnect abuse takes ranked matches only
+- [Test 215](#test-215): custom takes the ticked recordings
+- [Test 216](#test-216): custom names the zip files
+- [Test 217](#test-217): custom lists each match
+- [Test 218](#test-218): custom needs no 5 matches
+- [Test 219](#test-219): custom with nothing ticked says so
+- [Test 220](#test-220): custom writes an empty subject
+- [Test 221](#test-221): custom leaves the subject empty
+- [Test 222](#test-222): the tooltip of elo deflation
+- [Test 223](#test-223): the tooltip of disconnect abuse
+- [Test 224](#test-224): the tooltip of custom
+- [Test 225](#test-225): ranked 1v1 by default
+- [Test 226](#test-226): the kind of matches is kept as saved
+- [Test 227](#test-227): any asks for every leaderboard
+- [Test 228](#test-228): any fetches every leaderboard
+- [Test 229](#test-229): any with no matches says so
 
 Maintainability tests:
 
-- [Test 214](#test-214): no function is longer than 60 lines
-- [Test 215](#test-215): the code has no comments
+- [Test 230](#test-230): no function is longer than 60 lines
+- [Test 231](#test-231): the code has no comments
 
 ## Test 1
 
@@ -1560,7 +1576,7 @@ With a home of no account, `SaveIn::Local` gives `Err("savegame folder cannot be
 ## Test 120
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 24-31
+`tests/fetch/fetch_by_profile.rs`, lines 25-32
 
 ### Purpose:
 Verify that the match list asked for is the profile ID's ranked 1v1 Random Map matches (Req. 96).
@@ -1571,7 +1587,7 @@ The first address asked for is aoe2companion's, with `profile_ids=8908806`, `lea
 ## Test 121
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 33-37
+`tests/fetch/fetch_by_profile.rs`, lines 34-38
 
 ### Purpose:
 Verify that as many of the latest matches as the number of matches to fetch are fetched (Req. 96).
@@ -1582,7 +1598,7 @@ With 60 matches listed and 30 to fetch, 30 are fetched.
 ## Test 122
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 39-43
+`tests/fetch/fetch_by_profile.rs`, lines 40-44
 
 ### Purpose:
 Verify that only ranked 1v1 Random Map matches are fetched, not Empire Wars nor Death Match (Req. 96).
@@ -1593,7 +1609,7 @@ Of matches listed as `ew_1v1`, `rm_1v1` and `dm_1v1`, one is fetched.
 ## Test 123
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 45-49
+`tests/fetch/fetch_by_profile.rs`, lines 46-50
 
 ### Purpose:
 Verify that matches with no recorded winner are fetched (Req. 97).
@@ -1604,7 +1620,7 @@ A match whose players have no result is fetched, and its recording has no record
 ## Test 124
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 51-56
+`tests/fetch/fetch_by_profile.rs`, lines 52-57
 
 ### Purpose:
 Verify that another player's recording is fetched when the player saved none (Req. 98).
@@ -1615,7 +1631,7 @@ With only the opponent's copy on the server, the match loads.
 ## Test 125
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 58-64
+`tests/fetch/fetch_by_profile.rs`, lines 59-65
 
 ### Purpose:
 Verify that a match with no recording to fetch is named by its match ID (Req. 99).
@@ -1626,7 +1642,7 @@ The error reads `match 525737328: no player's recording of it could be fetched`.
 ## Test 126
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 66-69
+`tests/fetch/fetch_by_profile.rs`, lines 67-70
 
 ### Purpose:
 Verify that fetching shows its progress as "Fetching n/m" (Req. 101).
@@ -1637,7 +1653,7 @@ Progress 3 of 50 while fetching is shown as `Fetching 3/50`.
 ## Test 127
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 71-76
+`tests/fetch/fetch_by_profile.rs`, lines 72-77
 
 ### Purpose:
 Verify that a match list that cannot be read gives a message that says why (Req. 103).
@@ -1648,7 +1664,7 @@ With the list's request failing with `timed out`, the error reads `Could not rea
 ## Test 128
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 78-82
+`tests/fetch/fetch_by_profile.rs`, lines 79-83
 
 ### Purpose:
 Verify that an empty match list gives a message that says so (Req. 104).
@@ -1659,7 +1675,7 @@ The error reads `Profile ID 8908806 has no ranked 1v1 Random Map matches.`
 ## Test 129
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 84-88
+`tests/fetch/fetch_by_profile.rs`, lines 85-89
 
 ### Purpose:
 Verify that each recording fetched is saved in the folder `downloads` (Req. 105).
@@ -1670,7 +1686,7 @@ After fetching match 7, `downloads/AgeIIDE_Replay_7.aoe2record` exists.
 ## Test 130
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 90-93
+`tests/fetch/fetch_by_profile.rs`, lines 91-94
 
 ### Purpose:
 Verify that the number of matches to fetch is 50 when no number has been saved (Req. 130).
@@ -1681,7 +1697,7 @@ Verify that the number of matches to fetch is 50 when no number has been saved (
 ## Test 131
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 95-98
+`tests/fetch/fetch_by_profile.rs`, lines 96-99
 
 ### Purpose:
 Verify that the number of matches to fetch is at least 1 (Req. 132).
@@ -1692,7 +1708,7 @@ Verify that the number of matches to fetch is at least 1 (Req. 132).
 ## Test 132
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 100-103
+`tests/fetch/fetch_by_profile.rs`, lines 101-104
 
 ### Purpose:
 Verify that the number of matches to fetch is at most 100 (Req. 133).
@@ -1703,7 +1719,7 @@ Verify that the number of matches to fetch is at most 100 (Req. 133).
 ## Test 133
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 105-108
+`tests/fetch/fetch_by_profile.rs`, lines 106-109
 
 ### Purpose:
 Verify that a number typed below 1 is set to 1 (Req. 134).
@@ -1714,7 +1730,7 @@ Typing 0 gives 1.
 ## Test 134
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 110-113
+`tests/fetch/fetch_by_profile.rs`, lines 111-114
 
 ### Purpose:
 Verify that a number typed above 100 is set to 100 (Req. 135).
@@ -1725,7 +1741,7 @@ Typing 150 gives 100.
 ## Test 135
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 115-118
+`tests/fetch/fetch_by_profile.rs`, lines 116-119
 
 ### Purpose:
 Verify that "+" raises the number of matches to fetch by 1 (Req. 137).
@@ -1736,7 +1752,7 @@ Verify that "+" raises the number of matches to fetch by 1 (Req. 137).
 ## Test 136
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 120-123
+`tests/fetch/fetch_by_profile.rs`, lines 121-124
 
 ### Purpose:
 Verify that "-" lowers the number of matches to fetch by 1 (Req. 138).
@@ -1747,7 +1763,7 @@ Verify that "-" lowers the number of matches to fetch by 1 (Req. 138).
 ## Test 137
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 125-129
+`tests/fetch/fetch_by_profile.rs`, lines 126-130
 
 ### Purpose:
 Verify that the number of matches to fetch is read back as it was saved, so it is kept between runs (Req. 131).
@@ -1758,7 +1774,7 @@ Verify that the number of matches to fetch is read back as it was saved, so it i
 ## Test 138
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 137-142
+`tests/fetch/fetch_by_profile.rs`, lines 138-143
 
 ### Purpose:
 Verify that fetching stops when a server answers with HTTP status 429 (Req. 148).
@@ -1769,7 +1785,7 @@ With a 429 for match 2 of 3, match 3 is never asked for.
 ## Test 139
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 144-148
+`tests/fetch/fetch_by_profile.rs`, lines 145-149
 
 ### Purpose:
 Verify that a 429 is shown as the server having received too many requests (Req. 149).
@@ -1780,7 +1796,7 @@ A warning holds `the server received too many requests`.
 ## Test 140
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 150-154
+`tests/fetch/fetch_by_profile.rs`, lines 151-155
 
 ### Purpose:
 Verify that the recordings fetched before a 429 are held (Req. 150).
@@ -1791,7 +1807,7 @@ With a 429 for match 2 of 3, match 1 alone is loaded.
 ## Test 141
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 156-160
+`tests/fetch/fetch_by_profile.rs`, lines 157-161
 
 ### Purpose:
 Verify that the message of a 429 names the match ID of each match not fetched (Req. 151).
@@ -1802,7 +1818,7 @@ A warning holds `Not fetched: 2, 3.`
 ## Test 142
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 162-168
+`tests/fetch/fetch_by_profile.rs`, lines 163-169
 
 ### Purpose:
 Verify that after a fetch by profile ID, that profile ID's player is the selected player (Req. 158).
@@ -1813,7 +1829,7 @@ After the batch is taken, the selected player's profile ID is 8908806.
 ## Test 143
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 170-175
+`tests/fetch/fetch_by_profile.rs`, lines 171-176
 
 ### Purpose:
 Verify that a player selected by a fetch has the name ageofempires.com shows (Req. 159).
@@ -1824,7 +1840,7 @@ With `userName` Hera, the selected player's name is `Hera`.
 ## Test 144
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 177-181
+`tests/fetch/fetch_by_profile.rs`, lines 178-182
 
 ### Purpose:
 Verify that the player card shows "N/A" as the name when ageofempires.com shows none (Req. 160).
@@ -1835,7 +1851,7 @@ With no `userName`, the card's name row is `N/A`.
 ## Test 145
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 183-186
+`tests/fetch/fetch_by_profile.rs`, lines 184-187
 
 ### Purpose:
 Verify that an answer with HTTP status 429 is read as too many requests (Req. 148).
@@ -1846,7 +1862,7 @@ Verify that an answer with HTTP status 429 is read as too many requests (Req. 14
 ## Test 146
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 188-194
+`tests/fetch/fetch_by_profile.rs`, lines 189-195
 
 ### Purpose:
 Verify that the player of a profile ID is selected after a fetch of it that fails (Req. 228).
@@ -1857,7 +1873,7 @@ After a fetch of an empty match list fails, the selected player's profile ID is 
 ## Test 147
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 196-205
+`tests/fetch/fetch_by_profile.rs`, lines 197-207
 
 ### Purpose:
 Verify that a fetch shows a message while it reads the match list (Req. 234, 244).
@@ -1868,7 +1884,7 @@ The first progress a fetch of the latest matches shows is `Reading the match lis
 ## Test 148
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 242-245
+`tests/fetch/fetch_by_profile.rs`, lines 245-248
 
 ### Purpose:
 Verify that the retry checkbox is ticked by default (Req. 264).
@@ -1879,7 +1895,7 @@ Verify that the retry checkbox is ticked by default (Req. 264).
 ## Test 149
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 247-251
+`tests/fetch/fetch_by_profile.rs`, lines 250-254
 
 ### Purpose:
 Verify that a recording answered with 429 is asked for again after the wait (Req. 265).
@@ -1890,7 +1906,7 @@ With one 429 for match 2 of 3, matches 1, 2 and 3 are fetched.
 ## Test 150
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 253-258
+`tests/fetch/fetch_by_profile.rs`, lines 256-261
 
 ### Purpose:
 Verify that the match list answered with 429 is asked for again after the wait (Req. 266).
@@ -1901,7 +1917,7 @@ With one 429 for the match list, match 1 is fetched.
 ## Test 151
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 260-263
+`tests/fetch/fetch_by_profile.rs`, lines 263-266
 
 ### Purpose:
 Verify that the wait lasts the seconds of Retry-After (Req. 267).
@@ -1912,7 +1928,7 @@ With `Retry-After: 120`, the wait asked for is 120 seconds.
 ## Test 152
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 265-268
+`tests/fetch/fetch_by_profile.rs`, lines 268-271
 
 ### Purpose:
 Verify that the wait lasts until the date of Retry-After (Req. 268).
@@ -1923,7 +1939,7 @@ With a Retry-After date 100 seconds after the answer, the wait asked for is 100 
 ## Test 153
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 270-273
+`tests/fetch/fetch_by_profile.rs`, lines 273-276
 
 ### Purpose:
 Verify that the wait lasts 60 seconds without Retry-After (Req. 269).
@@ -1934,7 +1950,7 @@ With no Retry-After header, the wait asked for is 60 seconds.
 ## Test 154
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 275-278
+`tests/fetch/fetch_by_profile.rs`, lines 278-281
 
 ### Purpose:
 Verify that the wait shows the seconds left (Req. 270).
@@ -1945,7 +1961,7 @@ Verify that the wait shows the seconds left (Req. 270).
 ## Test 155
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 280-284
+`tests/fetch/fetch_by_profile.rs`, lines 283-287
 
 ### Purpose:
 Verify that a fetch cancelled in its wait keeps the recordings fetched before it (Req. 273).
@@ -1956,7 +1972,7 @@ With a 429 for match 2 of 3 and the wait cancelled, match 1 alone is fetched.
 ## Test 156
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 286-291
+`tests/fetch/fetch_by_profile.rs`, lines 289-294
 
 ### Purpose:
 Verify that a 429 for the first request after a wait stops the fetch (Req. 274).
@@ -1967,7 +1983,7 @@ With two 429s for match 2 of 3, match 3 is never asked for.
 ## Test 157
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 293-305
+`tests/fetch/fetch_by_profile.rs`, lines 296-308
 
 ### Purpose:
 Verify that, unticked, a 429 stops as before and is not waited out (Req. 275).
@@ -1978,7 +1994,7 @@ With `AutoRetry(false)`, a 429 is answered `TooMany` and no wait is asked for.
 ## Test 158
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 307-311
+`tests/fetch/fetch_by_profile.rs`, lines 310-314
 
 ### Purpose:
 Verify that a Retry-After date is shown in the message (Req. 276).
@@ -1989,7 +2005,7 @@ The message of a 429 with `Sun, 06 Nov 1994 08:49:37 GMT` holds `1994-11-06 08:4
 ## Test 159
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 313-316
+`tests/fetch/fetch_by_profile.rs`, lines 316-319
 
 ### Purpose:
 Verify that the end of a Retry-After of seconds is shown in the message (Req. 277).
@@ -2594,6 +2610,182 @@ After `make_in_steps` with 4 disconnects, the reports folder does not exist.
 ## Test 214
 
 ### File residence:
+`tests/report/custom_report.rs`, lines 43-48
+
+### Purpose:
+Verify that a report for "Disconnect abuse" includes only ranked matches (Draft Req. 312).
+
+### Assertion expectation:
+Of one unranked and one ranked disconnect, the report includes 1 recording.
+
+## Test 215
+
+### File residence:
+`tests/report/custom_report.rs`, lines 50-55
+
+### Purpose:
+Verify that a report for "Custom" includes only the ticked recordings (Draft Req. 313).
+
+### Assertion expectation:
+Of one ticked and one unticked recording of the player, the report includes 1 recording.
+
+## Test 216
+
+### File residence:
+`tests/report/custom_report.rs`, lines 57-61
+
+### Purpose:
+Verify that "Custom" says the matches are attached in the zip files (Draft Req. 314).
+
+### Assertion expectation:
+The third line of the body is "The following concerned matches are attached in replay_files.zip."
+
+## Test 217
+
+### File residence:
+`tests/report/custom_report.rs`, lines 63-67
+
+### Purpose:
+Verify that "Custom" lists each match as "Disconnect abuse" does (Draft Req. 315).
+
+### Assertion expectation:
+The fifth line of the body is "Match: 42, Date: 2025-10-31, Time: 09:22:09 UTC, Replay: ...".
+
+## Test 218
+
+### File residence:
+`tests/report/custom_report.rs`, lines 69-75
+
+### Purpose:
+Verify that a report for "Custom" is made from fewer than 5 matches (Draft Req. 316).
+
+### Assertion expectation:
+`make_in_steps` for "Custom" with 1 ticked recording succeeds.
+
+## Test 219
+
+### File residence:
+`tests/report/custom_report.rs`, lines 77-81
+
+### Purpose:
+Verify that "Custom" with no ticked match of the player says so (Draft Req. 317).
+
+### Assertion expectation:
+The error is "no ticked matches with the selected player".
+
+## Test 220
+
+### File residence:
+`tests/report/custom_report.rs`, lines 83-88
+
+### Purpose:
+Verify that "Custom" writes "Subject: " with nothing after it in report.txt (Draft Req. 318).
+
+### Assertion expectation:
+The first line of `report.txt` is "Subject: ".
+
+## Test 221
+
+### File residence:
+`tests/report/custom_report.rs`, lines 90-93
+
+### Purpose:
+Verify that the subject of a report for "Custom" is empty (Draft Req. 319).
+
+### Assertion expectation:
+`Report::subject` is "".
+
+## Test 222
+
+### File residence:
+`tests/report/custom_report.rs`, lines 95-99
+
+### Purpose:
+Verify the tooltip of "Elo deflation" (Draft Req. 320).
+
+### Assertion expectation:
+`Violation::EloDeflation.tooltip()` is the text of Draft Req. 320.
+
+## Test 223
+
+### File residence:
+`tests/report/custom_report.rs`, lines 101-105
+
+### Purpose:
+Verify the tooltip of "Disconnect abuse" (Draft Req. 321).
+
+### Assertion expectation:
+`Violation::DisconnectAbuse.tooltip()` is the text of Draft Req. 321.
+
+## Test 224
+
+### File residence:
+`tests/report/custom_report.rs`, lines 107-110
+
+### Purpose:
+Verify the tooltip of "Custom" (Draft Req. 322).
+
+### Assertion expectation:
+`Violation::Custom.tooltip()` is the text of Draft Req. 322.
+
+## Test 225
+
+### File residence:
+`tests/fetch/kinds_of_matches.rs`, lines 14-17
+
+### Purpose:
+Verify that "Ranked 1v1" is chosen when no choice has been saved (Draft Req. 305).
+
+### Assertion expectation:
+`FetchKind::default()` is `FetchKind::Ranked1v1`.
+
+## Test 226
+
+### File residence:
+`tests/fetch/kinds_of_matches.rs`, lines 19-23
+
+### Purpose:
+Verify that the kind of matches is read back as saved, so it is kept between runs (Draft Req. 306).
+
+### Assertion expectation:
+`FetchKind::Any` saved as JSON reads back as `FetchKind::Any`.
+
+## Test 227
+
+### File residence:
+`tests/fetch/kinds_of_matches.rs`, lines 25-31
+
+### Purpose:
+Verify that "Any" asks for the matches of every leaderboard (Draft Req. 307).
+
+### Assertion expectation:
+The match list is asked for with no `leaderboard_ids`.
+
+## Test 228
+
+### File residence:
+`tests/fetch/kinds_of_matches.rs`, lines 33-37
+
+### Purpose:
+Verify that "Any" fetches matches of every leaderboard (Draft Req. 307).
+
+### Assertion expectation:
+Of matches of `ew_1v1`, `rm_1v1` and `unranked`, 3 are fetched.
+
+## Test 229
+
+### File residence:
+`tests/fetch/kinds_of_matches.rs`, lines 39-43
+
+### Purpose:
+Verify that "Any" with an empty match list says the profile ID has no matches (Draft Req. 309).
+
+### Assertion expectation:
+The error is "Profile ID 8908806 has no matches."
+
+## Test 230
+
+### File residence:
 `tests/rules.rs`, lines 48-54
 
 ### Purpose:
@@ -2602,7 +2794,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 215
+## Test 231
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

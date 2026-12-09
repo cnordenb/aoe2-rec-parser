@@ -5,8 +5,6 @@ use super::violations::{Report, Violation, choose};
 use super::writing::{Written, write_zips};
 use crate::{Held, Selected, SteamId, Streak};
 
-const LEAST_INCLUDED: usize = 5;
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
     Finding,
@@ -43,7 +41,7 @@ pub fn make_in_steps(
     done: &mut dyn FnMut(Step),
 ) -> Result<(Report, Written), String> {
     let chosen = choose(held, player, violation, streak).map_err(|none| none.to_string())?;
-    if chosen.count() < LEAST_INCLUDED {
+    if chosen.count() < violation.least_included() {
         return Err(String::from("not enough data"));
     }
     done(Step::Finding);

@@ -26,6 +26,7 @@ pub use averages::{Averages, Chosen, averages, pickable};
 pub use export::{players_csv, recordings_csv};
 pub use fetch::count::FetchCount;
 pub use fetch::fetching::{Ask, Batch, Failure, FetchError, Loaded, Request, RetryAt, Streak, fetch};
+pub use fetch::sources::FetchKind;
 pub use fetch::http::{AutoRetry, getter, retrying, status_failure};
 pub use fetch::steam::{SteamId, steam_id};
 pub use fetch::streak::fetch_streak;

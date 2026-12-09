@@ -29,14 +29,18 @@ fn previous_downloads() -> Vec<PathBuf> {
     pick(Some(&folder))
 }
 
+fn explore(ui: &mut Ui) -> bool {
+    ui.button("Explore...").on_hover_text("Open recordings from any folder.").clicked()
+}
+
 fn choices(ui: &mut Ui, state: &mut OpenFrom) -> Option<Vec<PathBuf>> {
-    if ui.button("Local").clicked() {
+    if ui.button("Local").on_hover_text("Open recordings from the game's savegame folder.").clicked() {
         return Some(local(state));
     }
-    if ui.button("Previous downloads").clicked() {
+    if ui.button("Previous downloads").on_hover_text("Open recordings fetched before.").clicked() {
         return Some(previous_downloads());
     }
-    ui.button("Explore...").clicked().then(|| pick(None))
+    explore(ui).then(|| pick(None))
 }
 
 fn missing(ctx: &Context, state: &mut OpenFrom) -> Option<Vec<PathBuf>> {
@@ -44,8 +48,9 @@ fn missing(ctx: &Context, state: &mut OpenFrom) -> Option<Vec<PathBuf>> {
     let shown = window.show(ctx, |ui| {
         ui.label("savegame folder cannot be found");
         let explore = ui.horizontal(|ui| {
-            let explore = ui.button("Explore...").clicked();
-            state.missing &= !ui.button("Cancel").clicked();
+            let explore = explore(ui);
+            let cancel = ui.button("Cancel").on_hover_text("Close this message without opening anything.");
+            state.missing &= !cancel.clicked();
             explore
         });
         explore.inner.then(|| pick(None))

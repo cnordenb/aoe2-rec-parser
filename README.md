@@ -28,7 +28,7 @@ Steps:
 <img width="1000" height="577" alt="image" src="https://github.com/user-attachments/assets/aba60105-312a-45d7-b70c-253a0ca04391" />  
 
   
-2. Click File-> Open -> Fetch by profile ID
+2. Click File-> Fetch by profile ID
   
 <img width="227" height="255" alt="image" src="https://github.com/user-attachments/assets/4ec8388f-5993-431a-bddc-48d9ce5795c7" />  
   
@@ -42,6 +42,16 @@ Steps:
   
 5. Select Elo deflation (for early resigners) or Disconnect abuse (for droppers)  
 6. If 5 or more violating matches of the selected type are detected, the report with all needed details will automatically generate and a folder with recs in zip files will open as well as the report form in your default web browser. Copy paste the report message, drag and drop the zip files into attachments, fill out other needed details and submit.  
+
+## Compilation
+
+You need Windows, [Git](https://git-scm.com) and the stable Rust toolchain from [rustup.rs](https://rustup.rs).
+
+1. **Clone the repository.** Run `git clone https://github.com/cnordenb/aoe2-rec-parser.git`, then
+   `cd aoe2-rec-parser`.
+2. **Run the tests.** Run `cargo test`. Every test must end in `ok`.
+3. **Build the release binary.** Run `cargo build --release`. The program is
+   `target/release/aoe2-rec-parser.exe`; it runs without installation.
 
 ## Contributing
 

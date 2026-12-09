@@ -47,6 +47,15 @@ fn match_line(held: &Held) -> String {
     format!("{id}Date: {date}, Time: {time}, Replay: {}", held.file)
 }
 
+fn disconnect_abuse(streak: Option<&Streak>, profile: u32, count: usize, zips: &[String]) -> String {
+    let claimed = streak.map_or_else(String::new, |streak| claims(streak, profile, count));
+    format!("{claimed}{CONDUCT}\n\n{}\n\n", following(count, streak.is_some(), zips))
+}
+
+fn attached(zips: &[String]) -> String {
+    format!("\n\nThe following concerned matches are attached in {}.\n\n", listed(zips))
+}
+
 pub(super) fn report_text(
     violation: Violation,
     (player, profile, steam): (&Selected, u32, &SteamId),
@@ -55,13 +64,14 @@ pub(super) fn report_text(
     zips: &[String],
 ) -> String {
     let mut text = reporting(player, profile, steam);
-    if violation == Violation::EloDeflation {
-        included.iter().for_each(|held| text += &format!("\n{}", held.recording.played_at));
-        return text + "\n";
+    match violation {
+        Violation::EloDeflation => {
+            included.iter().for_each(|held| text += &format!("\n{}", held.recording.played_at));
+            return text + "\n";
+        }
+        Violation::DisconnectAbuse => text += &disconnect_abuse(streak, profile, included.len(), zips),
+        Violation::Custom => text += &attached(zips),
     }
-    let count = included.len();
-    text += &streak.map_or_else(String::new, |streak| claims(streak, profile, count));
-    text += &format!("{CONDUCT}\n\n{}\n\n", following(count, streak.is_some(), zips));
     included.iter().for_each(|held| text += &format!("{}\n", match_line(held)));
     text
 }
