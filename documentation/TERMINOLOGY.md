@@ -14,6 +14,7 @@ human verification - a person's check that a success criterion holds, needed whe
 deletion - root level untracked directory where clankers move stuff they want deleted
 recording - an .aoe2record file of one game, saved by Age of Empires II: Definitive Edition, e.g. "MP Replay.aoe2record"
 header - the compressed first part of a recording, holding the date played, the settings and the player slots
+save version - the number in a header that says which layout the game wrote the recording in, e.g. 64.3
 player slot - one of the eight places for a player in the header, used or empty
 body - the part of a recording after the header: operations, one after another, to the end of the file
 operation - one step of the body, starting with its kind, e.g. an action, a sync, a chat message
@@ -22,15 +23,18 @@ command - an action that a player gave, one operation each
 resignation - a command by which a player gives up the game
 recorded winner - the one team none of whose players resigned, in a recording with at least one resignation
 postgame block - the operation that ends some recordings and holds the players' ratings
-taunt - a numbered chat message that the game turns into a fixed text, e.g. taunt 14, "14 (Start the Game Already)"
+taunt - a numbered chat message that the game turns into a fixed text, e.g. taunt 14, "14 (Start the game)"
 held - of a recording: loaded by the application and not removed or cleared since; at most 500, save a win streak
 recording list - the table at the window's left with one row for each recording held, sortable by each column
+game version - the number of the game's build that saved a recording, e.g. 145651; a column of the recording list
 detail pane - the part of the window at the right that shows the recording selected in the recording list
 CRAP score - how risky a function is to change, from how complex it is and how much of it the tests run; under 10
 window driver - test code that draws the window with no screen, drops files on it, clicks it and reads what it shows
 averages panel - the part above the recording list that shows averages over every recording held
 footer bar - the strip along the bottom of the window that shows the number of rows of the recording list
-team format - the size of each team in a game joined by "v", AI players counted, e.g. "1v1", "2v1", "1v1v1"
+team format - the size of each team in a game joined by "v", AI players counted, e.g. "2v1"; or one of two names
+"Open diplomacy" - the team format of a game whose teams are not locked
+"Free for all" - the team format of a game of more than two teams of one player each, its teams locked
 game type - the kind of game set in a recording, e.g. "RM" (Random Map), "DM" (Death Match), "EW" (Empire Wars)
 Drop/Disconnect - the recording list's column that is true for a recording that has no recorded winner
 APM - a player's commands in a recording divided by the game's length in real-time minutes
@@ -49,6 +53,7 @@ win streak span - from the oldest to the newest win of the current win streak, a
 win streak fetch - "Current win streak": every match from the oldest to the newest win of the current win streak
 batch - the recordings of one load or fetch, with its warnings and whether the limit of 500 held applies to it
 retry wait - the wait of a fetch after an HTTP 429 before asking again: as Retry-After says, or else 60 seconds
+match fetch delay - the wait of a fetch between one match and the next, 1 to 5 whole seconds, when the user sets one
 Steam ID - the 17-digit number by which Steam knows a player, e.g. 76561198016676609; aoe2companion gives it
 selected player - the player last clicked in the detail pane; their name, profile ID and Steam ID are shown
 ticked - of a recording held: its checkbox in the recording list is ticked, so that "Remove selected" removes it
@@ -70,3 +75,11 @@ Help menu - the menu after "Options" with "Support", "Donate" and "About"
 external icon - external.ico, shown right after the text of whatever opens a web page, e.g. "Donate"
 button - what performs an action when clicked, e.g. "Fetch"; what only opens a menu, e.g. "File" or "Open", is not one
 tooltip - a sentence shown beside a button while the pointer rests on it, saying what the button does
+player table - the table of the detail pane with one row for each player of the recording selected
+icon - a small picture of the game that stands before a value, e.g. winner.png before "Victory"
+label - the text of a value that has an icon, e.g. "Victory"
+display - the user's choice of how a value that has an icon is shown: "Icons & labels", "Icons" or "Labels"
+search bar - the text field below the player card; the recording list shows only the recordings that match its text
+time zone - the offset from UTC in which a date played is shown, e.g. "UTC +2", with a name where it has one
+standard time - the time that a time zone keeps in winter, e.g. "EET" for "UTC +2"
+summer time - the part of the year in which a time zone is one hour ahead of its standard time, e.g. "EEST"

@@ -1,13 +1,24 @@
-use crate::{Player, Recording, SteamId, player_card, shown, team_name};
+use crate::gui::dialogs::icons::Look;
+use crate::{Cell, Labels, Player, Recording, SteamId, player_card, shown, team_name};
 use eframe::egui::{self, Color32, Ui};
 
 const PLAYER_HEADINGS: [&str; 8] = ["", "Colour", "Name", "Civilization", "Rating", "Profile ID", "APM", "Outcome"];
 
-pub fn pairs(ui: &mut Ui, id: &str, rows: &[(&str, String)]) {
+pub fn pairs(ui: &mut Ui, id: &str, rows: &[(&str, String)], labels: Labels) {
     egui::Grid::new(id).num_columns(2).striped(true).show(ui, |ui| {
         for (label, value) in rows {
             ui.label(*label);
-            ui.label(value);
+            ui.label(labels.text(value));
+            ui.end_row();
+        }
+    });
+}
+
+fn cells(ui: &mut Ui, id: &str, rows: Vec<(&str, Cell)>, look: &mut Look) {
+    egui::Grid::new(id).num_columns(2).striped(true).show(ui, |ui| {
+        for (label, cell) in rows {
+            ui.label(label);
+            look.value(ui, cell);
             ui.end_row();
         }
     });
@@ -21,31 +32,34 @@ fn swatch(ui: &mut Ui, player: &Player) {
     response.on_hover_text(shown(player.colour.map(|colour| colour.name)));
 }
 
-fn player_row(ui: &mut Ui, recording: &Recording, player: &Player, picked: Option<u8>) -> Option<u8> {
+fn player_row(ui: &mut Ui, shown_as: &mut Shown, player: &Player, picked: Option<u8>) -> Option<u8> {
+    let recording = shown_as.recording;
+    let labels = shown_as.look.global.labels;
     swatch(ui, player);
-    ui.label(shown(player.colour.map(|colour| colour.name)));
+    ui.label(labels.text(&shown(player.colour.map(|colour| colour.name))));
     let name = ui.selectable_label(picked == Some(player.number), &player.name).clicked();
-    ui.label(shown(player.civilization));
-    ui.label(shown(player.rating));
-    ui.label(shown(player.profile_id));
-    ui.label(shown(recording.apm(player).map(|apm| format!("{apm:.0}"))));
-    ui.label(shown(player.outcome));
+    shown_as.look.value(ui, player.civilization_cell());
+    ui.label(labels.text(&shown(player.rating)));
+    ui.label(labels.text(&shown(player.profile_id)));
+    ui.label(labels.text(&shown(recording.apm(player).map(|apm| format!("{apm:.0}")))));
+    ui.label(labels.text(&shown(player.outcome)));
     ui.end_row();
     name.then_some(player.number)
 }
 
-fn players(ui: &mut Ui, recording: &Recording, picked: Option<u8>) -> Option<u8> {
+fn players(ui: &mut Ui, shown_as: &mut Shown, picked: Option<u8>) -> Option<u8> {
     let mut clicked = None;
+    let recording = shown_as.recording;
     egui::Grid::new("players").num_columns(PLAYER_HEADINGS.len()).striped(true).show(ui, |ui| {
         for (index, team) in recording.teams().iter().enumerate() {
             ui.strong(team_name(index));
             ui.end_row();
             PLAYER_HEADINGS.iter().for_each(|heading| {
-                ui.strong(*heading);
+                ui.strong(shown_as.look.global.labels.text(heading));
             });
             ui.end_row();
             for player in team {
-                clicked = player_row(ui, recording, player, picked).or(clicked);
+                clicked = player_row(ui, shown_as, player, picked).or(clicked);
             }
         }
     });
@@ -61,17 +75,24 @@ fn chat(ui: &mut Ui, recording: &Recording) {
     }
 }
 
-pub fn show(ui: &mut Ui, recording: &Recording, picked: Option<(&Player, SteamId)>) -> Option<u8> {
+pub struct Shown<'a> {
+    pub recording: &'a Recording,
+    pub look: Look<'a>,
+}
+
+pub fn show(ui: &mut Ui, mut shown_as: Shown, picked: Option<(&Player, SteamId)>) -> Option<u8> {
     let mut clicked = None;
+    let recording = shown_as.recording;
     egui::ScrollArea::vertical().id_salt("detail pane").show(ui, |ui| {
         ui.heading("Match");
-        pairs(ui, "match", &recording.match_rows());
+        cells(ui, "match", shown_as.look.global.match_cells(recording), &mut shown_as.look);
         ui.separator();
         ui.heading("Players");
-        clicked = players(ui, recording, picked.map(|(player, _)| player.number));
+        clicked = players(ui, &mut shown_as, picked.map(|(player, _)| player.number));
         if let Some((player, steam)) = picked {
             ui.heading("Selected player");
-            pairs(ui, "selected player", &player_card(Some(&player.into()), &steam));
+            let labels = shown_as.look.global.labels;
+            pairs(ui, "selected player", &player_card(Some(&player.into()), &steam), labels);
         }
         ui.separator();
         ui.heading("Chat");

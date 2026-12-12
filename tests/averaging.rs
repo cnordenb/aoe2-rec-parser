@@ -97,3 +97,15 @@ fn test_012_a_win_rate_leaves_out_recordings_without_a_winner() {
     let held = [duel(&[one_minute(), resign(2)]), duel(&[one_minute()])];
     assert_eq!(averages(&held, &[]).unwrap().chosen[0].win_rate, Some(1.0));
 }
+
+#[test]
+fn test_340_a_win_rate_is_followed_by_the_wins_and_the_recordings_counted() {
+    let held = [duel(&[one_minute(), resign(2)]), duel(&[one_minute(), resign(1)])];
+    assert_eq!(averages(&held, &[]).unwrap().chosen[0].win_rate_shown(), "50% (1/2)");
+}
+
+#[test]
+fn test_341_the_recordings_counted_are_those_the_win_rate_does_not_leave_out() {
+    let held = [duel(&[one_minute(), resign(2)]), duel(&[one_minute()])];
+    assert_eq!(averages(&held, &[]).unwrap().chosen[0].decided, 1);
+}

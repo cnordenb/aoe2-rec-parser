@@ -6,6 +6,7 @@ mod synthetic;
 use std::fs;
 use std::path::PathBuf;
 
+use aoe2_rec_parser::gui::dialogs::options::Options;
 use driver::Driver;
 use eframe::egui::{Key, Modifiers, Pos2};
 use synthetic::{Game, recording, sync};
@@ -43,7 +44,7 @@ fn broken(dir: &str) -> Driver {
     let path = folder(dir).join("broken.aoe2record");
     fs::write(&path, b"not a recording").unwrap();
     driver.drop_files(&[path]);
-    assert!(driver.until_shown("0 matches"));
+    assert!(driver.until_shown("Dismiss errors"));
     driver.frames(2);
     driver
 }
@@ -164,4 +165,46 @@ fn test_247_a_player_picked_in_the_averages_panel_is_counted_as_picked() {
     let alice = driver.texts().into_iter().rev().find(|(text, _)| text == "Alice").unwrap().1;
     driver.click_at(alice.center());
     assert!(driver.shows("1 picked"));
+}
+
+const DELAY: &str = "Wait between each match fetch";
+const RETRY: &str = "Automatically wait and retry fetch for remaining recordings after HTTP 429";
+
+fn options_window(delayed: bool) -> Driver {
+    let mut driver = Driver::new();
+    driver.click("Options");
+    if delayed {
+        driver.click(DELAY);
+    }
+    driver
+}
+
+#[test]
+fn test_248_the_options_window_has_the_match_fetch_delay_checkbox() {
+    assert!(options_window(false).shows(DELAY));
+}
+
+#[test]
+fn test_249_the_match_fetch_delay_checkbox_is_unticked_when_no_setting_was_saved() {
+    assert!(!Options::default().delay_on);
+}
+
+#[test]
+fn test_250_the_match_fetch_delay_checkbox_stands_after_the_retry_checkbox() {
+    assert_eq!(first_of(&options_window(false), DELAY, RETRY), RETRY);
+}
+
+#[test]
+fn test_251_the_slider_shows_one_second_while_the_checkbox_is_ticked() {
+    assert!(options_window(true).shows(" second"));
+}
+
+#[test]
+fn test_252_no_slider_is_shown_while_the_match_fetch_delay_checkbox_is_unticked() {
+    assert!(!options_window(false).mentions(" second"));
+}
+
+#[test]
+fn test_253_the_slider_stands_after_the_match_fetch_delay_checkbox() {
+    assert_eq!(first_of(&options_window(true), " second", DELAY), DELAY);
 }

@@ -276,11 +276,198 @@ Functional completeness & correctness tests:
 - [Test 245](#test-245): Ctrl+O shows where to open from
 - [Test 246](#test-246): "Options" shows its window
 - [Test 247](#test-247): a picked player is counted
+- [Test 248](#test-248): the match fetch delay checkbox is in Options
+- [Test 249](#test-249): the delay checkbox starts unticked
+- [Test 250](#test-250): the delay checkbox stands after the retry checkbox
+- [Test 251](#test-251): the ticked checkbox shows the slider at "1 second"
+- [Test 252](#test-252): the unticked checkbox shows no slider
+- [Test 253](#test-253): the slider stands after the delay checkbox
+- [Test 254](#test-254): a recording is shown before the next match is asked for
+- [Test 255](#test-255): "replace" removes those held when the first is shown
+- [Test 256](#test-256): a fetch of no recording keeps those held
+- [Test 257](#test-257): the player is selected with the first recording
+- [Test 258](#test-258): an arriving recording stands where the sort puts it
+- [Test 259](#test-259): a match with no recording is not named before the end
+- [Test 260](#test-260): the match fetch delay is at least 1 second
+- [Test 261](#test-261): the match fetch delay is at most 5 seconds
+- [Test 262](#test-262): the match fetch delay starts at 1 second
+- [Test 263](#test-263): the delay is waited between matches
+- [Test 264](#test-264): a win streak fetch waits the delay too
+- [Test 265](#test-265): no delay after a match with a retry wait
+- [Test 266](#test-266): save version 64.3 gives its players
+- [Test 267](#test-267): save version 37 gives its map size
+- [Test 268](#test-268): save version 37 gives its AI difficulty
+- [Test 269](#test-269): no date played is shown as "N/A"
+- [Test 270](#test-270): save version 20.16 gives its map size
+- [Test 271](#test-271): a real recording of save version 64.3 is read
+- [Test 272](#test-272): "Has chats" is "Yes" with a chat message
+- [Test 273](#test-273): "Has chats" is "No" without chat
+- [Test 274](#test-274): a "Yes" has the icon of chat on
+- [Test 275](#test-275): a "No" has the icon of chat off
+- [Test 276](#test-276): exported recordings give "Has chats"
+- [Test 277](#test-277): "Outcome" is a column with a selected player
+- [Test 278](#test-278): "APM" is a column with a selected player
+- [Test 279](#test-279): "Outcome" is no column without a selected player
+- [Test 280](#test-280): "APM" is no column without a selected player
+- [Test 281](#test-281): "Outcome" is "Victory" for a win
+- [Test 282](#test-282): "Outcome" is "Defeat" for a loss
+- [Test 283](#test-283): "Outcome" is "N/A" with no outcome
+- [Test 284](#test-284): a "Victory" has the icon of the winner
+- [Test 285](#test-285): a "Defeat" has the icon of the defeated
+- [Test 286](#test-286): an "N/A" has the icon of not available
+- [Test 287](#test-287): "APM" shows the selected player's APM
+- [Test 288](#test-288): "APM" is empty without the selected player
+- [Test 289](#test-289): "Game version" shows the build
+- [Test 290](#test-290): the Options window has the tab "Downloads"
+- [Test 291](#test-291): the Options window has the tab "Table"
+- [Test 292](#test-292): "Downloads" is shown when the window opens
+- [Test 293](#test-293): the settings stand in "Downloads" only
+- [Test 294](#test-294): "Table" has a checkbox for each heading
+- [Test 295](#test-295): an unticked column is not shown
+- [Test 296](#test-296): every column is ticked at first
+- [Test 297](#test-297): sorting by "APM" orders by number
+- [Test 298](#test-298): more than two teams of one are "Free for all"
+- [Test 299](#test-299): teams not locked are "Open diplomacy"
+- [Test 300](#test-300): "Open diplomacy" holds before "Free for all"
+- [Test 301](#test-301): a "No" of "Drop/Disconnect" has its icon
+- [Test 302](#test-302): a "Yes" of "Drop/Disconnect" has its icon
+- [Test 303](#test-303): a "Ranked" has its icon
+- [Test 304](#test-304): an "Unranked" has its icon
+- [Test 305](#test-305): a map of the recording list has its picture
+- [Test 306](#test-306): the map of the detail pane has its picture
+- [Test 307](#test-307): a civilisation of the player table has its picture
+- [Test 308](#test-308): a map without a picture is shown by name
+- [Test 309](#test-309): a civilisation without a picture is shown by name
+- [Test 310](#test-310): "Downloads" has the header of the rate limits
+- [Test 311](#test-311): the retry checkbox stands under that header
+- [Test 312](#test-312): the wait checkbox stands under that header
+- [Test 313](#test-313): "Table" has the header "Columns"
+- [Test 314](#test-314): the column checkboxes stand under "Columns"
+- [Test 315](#test-315): the column checkboxes stand in two columns
+- [Test 316](#test-316): "Table" has the header "Display"
+- [Test 317](#test-317): the drop-down menu has its three choices
+- [Test 318](#test-318): "Icons & labels" is the choice at first
+- [Test 319](#test-319): "Icons & labels" shows icon and label
+- [Test 320](#test-320): "Icons" shows the icon alone
+- [Test 321](#test-321): "Labels" shows the label alone
+- [Test 322](#test-322): a value without an icon keeps its label
+- [Test 323](#test-323): "Civilisation" is a column with a player selected
+- [Test 324](#test-324): "Civilisation" is no column without one
+- [Test 325](#test-325): "Civilisation" stands directly after "APM"
+- [Test 326](#test-326): "Civilisation" shows the selected player's
+- [Test 327](#test-327): "Civilisation" is empty for a recording not played
+- [Test 328](#test-328): a civilisation of the column has its picture
+- [Test 329](#test-329): a dragged heading moves its column
+- [Test 330](#test-330): a dragged border changes the width
+- [Test 331](#test-331): the order of the columns is kept
+- [Test 332](#test-332): the widths of the columns are kept
+- [Test 333](#test-333): a cell's content stands at its left
+- [Test 334](#test-334): the down arrow key selects the recording below
+- [Test 335](#test-335): the up arrow key selects the recording above
+- [Test 336](#test-336): the down arrow key keeps the last selected
+- [Test 337](#test-337): the up arrow key keeps the first selected
+- [Test 338](#test-338): the down arrow key selects the first when none is
+- [Test 339](#test-339): the up arrow key selects the last when none is
+- [Test 340](#test-340): a win rate is followed by wins and recordings counted
+- [Test 341](#test-341): the recordings counted are those with a winner
+- [Test 342](#test-342): sorting by "Outcome" puts "Victory" before "Defeat"
+- [Test 343](#test-343): sorting by "Outcome" puts "Defeat" before "N/A"
+- [Test 344](#test-344): the APM of the player table is "N/A" under ten seconds
+- [Test 345](#test-345): the "APM" column is "N/A" under ten seconds
+- [Test 346](#test-346): "Report player" has its normal icon
+- [Test 347](#test-347): "Report player" has its hover icon
+- [Test 348](#test-348): "Report player" has its active icon
+- [Test 349](#test-349): a click with Shift ticks the recordings with that value
+- [Test 350](#test-350): a click with Shift unticks every other recording
+- [Test 351](#test-351): a click with Ctrl ticks the recordings without that value
+- [Test 352](#test-352): a click with Ctrl unticks the recordings with that value
+- [Test 353](#test-353): a click with Ctrl and Shift ticks the recordings with that value
+- [Test 354](#test-354): a click with Ctrl and Shift leaves the others as they were
+- [Test 355](#test-355): the search bar stands below the player card
+- [Test 356](#test-356): the recording list shows only the recordings that match
+- [Test 357](#test-357): an empty search bar shows every recording
+- [Test 358](#test-358): a recording matches part of a player's name
+- [Test 359](#test-359): a recording matches part of its map's name
+- [Test 360](#test-360): a recording matches part of a civilisation
+- [Test 361](#test-361): a recording matches part of a chat message
+- [Test 362](#test-362): a recording matches part of its game version
+- [Test 363](#test-363): a match takes no account of case
+- [Test 364](#test-364): a recording matches part of its game type
+- [Test 365](#test-365): a recording matches part of its team format
+- [Test 366](#test-366): every word of a text must match
+- [Test 367](#test-367): a hidden recording stays held
+- [Test 368](#test-368): the footer bar shows the recordings shown and held
+- [Test 369](#test-369): the averages panel takes only the recordings shown
+- [Test 370](#test-370): a hidden selected recording is unselected
+- [Test 371](#test-371): the arrow keys pass over hidden recordings
+- [Test 372](#test-372): the empty search bar shows the hint "Search"
+- [Test 373](#test-373): "Remove selected" removes a hidden ticked recording
+- [Test 374](#test-374): "Export recordings" gives a hidden recording
+- [Test 375](#test-375): "Export players" gives a hidden recording's players
+- [Test 376](#test-376): a "Custom" report includes a hidden ticked recording
+- [Test 377](#test-377): one recording held is "1/1 match"
+- [Test 378](#test-378): the Options window has the tab "Global"
+- [Test 379](#test-379): "Global" has the header "Time"
+- [Test 380](#test-380): "Time" has "24 hours" and "12 hours"
+- [Test 381](#test-381): "24 hours" is the choice at first
+- [Test 382](#test-382): "24 hours" shows up to 23:59:59
+- [Test 383](#test-383): "12 hours" shows AM or PM
+- [Test 384](#test-384): "Time" has the menu "Time zone"
+- [Test 385](#test-385): the first time zone is "UTC"
+- [Test 386](#test-386): the second time zone is "Local"
+- [Test 387](#test-387): then the whole hours in their order
+- [Test 388](#test-388): a known name follows in brackets
+- [Test 389](#test-389): "UTC" is the choice at first
+- [Test 390](#test-390): a date played is shown in the time zone chosen
+- [Test 391](#test-391): "Local" is the computer's time zone
+- [Test 392](#test-392): "Time" has the menu "Date"
+- [Test 393](#test-393): the first date form is "YYYY-MM-DD"
+- [Test 394](#test-394): then the three other forms
+- [Test 395](#test-395): "YYYY-MM-DD" is the choice at first
+- [Test 396](#test-396): a date played is shown in the form chosen
+- [Test 397](#test-397): "Global" has the header "UI"
+- [Test 398](#test-398): "Brief" and "Verbose" stand after "Labels"
+- [Test 399](#test-399): "Brief" is the choice at first
+- [Test 400](#test-400): "Verbose" writes a game type out
+- [Test 401](#test-401): "Verbose" writes "APM" out
+- [Test 402](#test-402): "Verbose" joins a team format by " vs "
+- [Test 403](#test-403): "Global" stands before "Downloads"
+- [Test 404](#test-404): the time choices hold in the recording list
+- [Test 405](#test-405): the time choices hold in the detail pane
+- [Test 406](#test-406): a CSV file gives a date played in UTC
+- [Test 407](#test-407): a report's text gives a date played in UTC
+- [Test 408](#test-408): a date played is followed by its time zone's name
+- [Test 409](#test-409): a time zone without a name is shown by its offset
+- [Test 410](#test-410): the time zones have their known names
+- [Test 411](#test-411): "UTC +0" is no choice
+- [Test 412](#test-412): "Time" has the checkbox of daylight savings
+- [Test 413](#test-413): daylight savings is ticked at first
+- [Test 414](#test-414): a summer date is shown in summer time while ticked
+- [Test 415](#test-415): a date is shown in standard time while unticked
+- [Test 416](#test-416): "Verbose" writes "N/A" as "Not available"
+- [Test 417](#test-417): the labels do not change a CSV file
+- [Test 418](#test-418): Europe's summer time runs between its last Sundays
+- [Test 419](#test-419): North America's summer time runs between its Sundays
+- [Test 420](#test-420): the summer time of AEST runs over the new year
+- [Test 421](#test-421): the summer time of NZST runs over the new year
+- [Test 422](#test-422): no other choice has summer time
+- [Test 423](#test-423): a summer date is followed by the summer name
+- [Test 424](#test-424): "Local" follows the computer's summer time while ticked
+- [Test 425](#test-425): "Local" is the computer's standard time while unticked
+- [Test 426](#test-426): "Local" is followed by the name of its offset
+- [Test 427](#test-427): daylight savings is disabled without summer time
+- [Test 428](#test-428): "Time" has the checkbox "Show seconds"
+- [Test 429](#test-429): "Show seconds" is ticked at first
+- [Test 430](#test-430): a time of day is shown without seconds while unticked
+- [Test 431](#test-431): "Show seconds" does not change a game length
+- [Test 432](#test-432): no time choice changes a game length
+- [Test 433](#test-433): no time choice changes a chat message's time
+- [Test 434](#test-434): the search bar keeps the keyboard when the detail pane goes
 
 Maintainability tests:
 
-- [Test 248](#test-248): no function is longer than 60 lines
-- [Test 249](#test-249): the code has no comments
+- [Test 435](#test-435): no function is longer than 60 lines
+- [Test 436](#test-436): the code has no comments
 
 ## Test 1
 
@@ -445,7 +632,7 @@ Two recordings of 2 players each give 5 lines: the headings and 4 rows.
 Verify that an exported CSV file separates values with commas (Req. 92).
 
 ### Assertion expectation:
-The row is `"a,b",1970-01-01 00:00:00 UTC,Arabia,00:00:01,1v1,RM,Unranked,Yes`, the comma in the name quoted.
+The row is `"a,b",1970-01-01 00:00:00 UTC,185872,Arabia,00:00:01,1v1,RM,Unranked,Yes,No`, the name quoted.
 
 ## Test 16
 
@@ -643,7 +830,7 @@ Alice and an AI against Bob give `2v1`.
 Verify that players without a team are each counted as a team of their own in the team format (Req. 44).
 
 ### Assertion expectation:
-Three players without a team give `1v1v1`.
+Two players without a team give `1v1`.
 
 ## Test 34
 
@@ -995,7 +1182,7 @@ A message whose destination map reaches only Bob has the audience `Player("Bob")
 Verify that a taunt is shown as its text in brackets after its number (Req. 74).
 
 ### Assertion expectation:
-Taunt 14 is shown as `14 (Start the Game Already)`.
+Taunt 14 is shown as `14 (Start the game)`.
 
 ## Test 66
 
@@ -1333,10 +1520,10 @@ After two recordings are opened and cleared, none is held.
 `tests/recordings.rs`, lines 145-150
 
 ### Purpose:
-Verify that the recording list has the columns of Requirements 25 to 31 (Req. 25-31).
+Verify that the recording list has its columns in their order (Req. 25-31, 346, 347, 357, 358, 369, 371, 407).
 
 ### Assertion expectation:
-The headings are Date played, Map, Length, Team format, Game type, Ranked and Drop/Disconnect.
+The eleven headings from Date played to APM in their order, then Civilisation; a failure shows both lists.
 
 ## Test 97
 
@@ -2034,7 +2221,7 @@ With `Retry-After: 100` at 1994-11-06 08:47:57 UTC, the message holds `1994-11-0
 ## Test 160
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 39-43
+`tests/fetch/win_streak.rs`, lines 13-17
 
 ### Purpose:
 Verify that the current win streak is as many latest wins as ageofempires.com shows (Req. 141).
@@ -2045,7 +2232,7 @@ With a streak of 1 of two wins listed, only match 300, the newer win, is fetched
 ## Test 161
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 45-49
+`tests/fetch/win_streak.rs`, lines 19-23
 
 ### Purpose:
 Verify that every match from the oldest to the newest win of the streak is fetched (Req. 142).
@@ -2056,7 +2243,7 @@ With a streak of 2, matches 100, 200 and 300 are fetched; 50, before it, and 400
 ## Test 162
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 51-56
+`tests/fetch/win_streak.rs`, lines 25-30
 
 ### Purpose:
 Verify that a profile ID not on a win streak is told that fetching by win streak is unavailable (Req. 143).
@@ -2067,7 +2254,7 @@ The error reads `Profile ID 8908806 is currently not on a win streak, so fetchin
 ## Test 163
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 58-66
+`tests/fetch/win_streak.rs`, lines 32-40
 
 ### Purpose:
 Verify that recordings fetched by "Current win streak" are held beyond the limit (Req. 144).
@@ -2078,7 +2265,7 @@ With 500 held, a streak of 3 added makes 503.
 ## Test 164
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 68-72
+`tests/fetch/win_streak.rs`, lines 42-46
 
 ### Purpose:
 Verify that a match the player lost within the win streak is named by its match ID (Req. 145).
@@ -2089,7 +2276,7 @@ A warning holds `Match 150 `, the match lost.
 ## Test 165
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 74-78
+`tests/fetch/win_streak.rs`, lines 48-52
 
 ### Purpose:
 Verify that the warning of a loss within the streak asks for a check on ageofempires.com (Req. 146).
@@ -2100,7 +2287,7 @@ A warning holds `check the win streak on ageofempires.com`.
 ## Test 166
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 80-84
+`tests/fetch/win_streak.rs`, lines 54-58
 
 ### Purpose:
 Verify that a match lost within the win streak does not stop the fetch (Req. 147).
@@ -2111,7 +2298,7 @@ Matches 100, 150 (lost), 200 and 300 are all fetched.
 ## Test 167
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 86-92
+`tests/fetch/win_streak.rs`, lines 60-66
 
 ### Purpose:
 Verify that the win streak "Current win streak" read is kept for its profile ID (Req. 198).
@@ -2122,7 +2309,7 @@ After a streak of 2 is taken, the collection keeps 2 wins for profile ID 8908806
 ## Test 168
 
 ### File residence:
-`tests/fetch/win_streak.rs`, lines 94-103
+`tests/fetch/win_streak.rs`, lines 68-77
 
 ### Purpose:
 Verify that a win streak fetch shows a message while it reads the win streak (Req. 234, 245).
@@ -2837,7 +3024,7 @@ Cancelled after match 1 is downloaded, the recording of match 2 is never asked f
 ## Test 233
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 51-57
+`tests/gui/window_drawn.rs`, lines 52-58
 
 ### Purpose:
 Verify that "Clear" in the "File" menu removes every recording held, clicked in the window (Req. 22, Rule 25).
@@ -2848,7 +3035,7 @@ With 2 recordings held, after "File" and "Clear" the footer shows `0 matches`.
 ## Test 234
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 59-65
+`tests/gui/window_drawn.rs`, lines 60-66
 
 ### Purpose:
 Verify that "Open" in the "File" menu shows the choice of where to open from (Req. 115, Rule 25).
@@ -2859,7 +3046,7 @@ After "File" and "Open", `Previous downloads` is shown.
 ## Test 235
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 67-73
+`tests/gui/window_drawn.rs`, lines 68-74
 
 ### Purpose:
 Verify that "Fetch by profile ID" shows a window with a "Fetch" button (Req. 95, Rule 25).
@@ -2870,7 +3057,7 @@ After "File" and "Fetch by profile ID", `Fetch` is shown.
 ## Test 236
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 82-87
+`tests/gui/window_drawn.rs`, lines 83-88
 
 ### Purpose:
 Verify that "+" raises the number of matches to fetch by 1, clicked in the window (Req. 137, Rule 25).
@@ -2881,7 +3068,7 @@ From the default of 50, one click of "+" shows `51`.
 ## Test 237
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 89-94
+`tests/gui/window_drawn.rs`, lines 90-95
 
 ### Purpose:
 Verify that "-" lowers the number of matches to fetch by 1, clicked in the window (Req. 138, Rule 25).
@@ -2892,7 +3079,7 @@ From the default of 50, one click of "-" shows `49`.
 ## Test 238
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 96-101
+`tests/gui/window_drawn.rs`, lines 97-102
 
 ### Purpose:
 Verify that clicking a column's heading in the window sorts the recording list by it (Req. 33, Rule 25).
@@ -2903,7 +3090,7 @@ Held in the order 3 s, 1 s, after a click of "Length" the row `00:00:01` is abov
 ## Test 239
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 103-109
+`tests/gui/window_drawn.rs`, lines 104-110
 
 ### Purpose:
 Verify that clicking the same heading again in the window reverses the sort (Req. 34, Rule 25).
@@ -2914,7 +3101,7 @@ After "Length" and "Length ▲", the row `00:00:03` is above `00:00:01`.
 ## Test 240
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 111-116
+`tests/gui/window_drawn.rs`, lines 112-117
 
 ### Purpose:
 Verify that a row's "Remove" in the window removes its recording (Req. 35, Rule 25).
@@ -2925,7 +3112,7 @@ With 2 recordings held, after the first "Remove" the footer shows `1 match`.
 ## Test 241
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 118-125
+`tests/gui/window_drawn.rs`, lines 119-126
 
 ### Purpose:
 Verify that a ticked checkbox and "Remove selected" in the window remove that recording (Req. 110, 113, Rule 25).
@@ -2936,7 +3123,7 @@ With 2 recordings held, one ticked, after "Remove selected" the footer shows `1 
 ## Test 242
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 127-132
+`tests/gui/window_drawn.rs`, lines 128-133
 
 ### Purpose:
 Verify that selecting a row in the window shows its recording in the detail pane (Req. 36, Rule 25).
@@ -2947,7 +3134,7 @@ After a click of the row's length, the detail pane's heading `Match` is shown.
 ## Test 243
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 134-137
+`tests/gui/window_drawn.rs`, lines 135-138
 
 ### Purpose:
 Verify that the window names a dropped file that cannot be loaded (Req. 9, Rule 25).
@@ -2958,7 +3145,7 @@ After a drop of a file that is no recording, `Could not load broken.aoe2record` 
 ## Test 244
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 139-144
+`tests/gui/window_drawn.rs`, lines 140-145
 
 ### Purpose:
 Verify that "Dismiss errors" in the window removes the error messages (Req. 205, Rule 25).
@@ -2969,7 +3156,7 @@ After "Dismiss errors", no text holding `Could not load` is shown.
 ## Test 245
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 146-151
+`tests/gui/window_drawn.rs`, lines 147-152
 
 ### Purpose:
 Verify that Ctrl+O in the window shows the same choice as "Open" (Req. 5, Rule 25).
@@ -2980,7 +3167,7 @@ After Ctrl+O, `Previous downloads` is shown.
 ## Test 246
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 153-158
+`tests/gui/window_drawn.rs`, lines 154-159
 
 ### Purpose:
 Verify that "Options" shows the setting of replacing or adding recordings (Req. 12, Rule 25).
@@ -2991,7 +3178,7 @@ After "Options", `Add to the recordings held` is shown.
 ## Test 247
 
 ### File residence:
-`tests/gui/window_drawn.rs`, lines 160-167
+`tests/gui/window_drawn.rs`, lines 161-168
 
 ### Purpose:
 Verify that a player picked in the averages panel is counted as picked (Req. 85, Rule 25).
@@ -3002,6 +3189,2063 @@ After "0 picked" and a click of "Alice" in its list, `1 picked` is shown.
 ## Test 248
 
 ### File residence:
+`tests/gui/window_drawn.rs`, lines 182-185
+
+### Purpose:
+Verify that the Options window has the checkbox "Wait between each match fetch" (Req. 323).
+
+### Assertion expectation:
+With "Options" clicked, `Wait between each match fetch` is shown.
+
+## Test 249
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 187-190
+
+### Purpose:
+Verify that the match fetch delay checkbox is unticked when no setting has been saved (Req. 324).
+
+### Assertion expectation:
+`Options::default().delay_on` is false.
+
+## Test 250
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 192-195
+
+### Purpose:
+Verify that the match fetch delay checkbox stands after the checkbox of Requirement 263 (Req. 325).
+
+### Assertion expectation:
+In the Options window, the retry checkbox is drawn above `Wait between each match fetch`.
+
+## Test 251
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 197-200
+
+### Purpose:
+Verify that the slider is shown with "second" at 1 while the checkbox is ticked (Req. 326, 333).
+
+### Assertion expectation:
+With the checkbox clicked and the delay at 1, the text ` second` is shown after the slider's value.
+
+## Test 252
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 202-205
+
+### Purpose:
+Verify that no slider is shown while the match fetch delay checkbox is unticked (Req. 327).
+
+### Assertion expectation:
+With "Options" clicked and the checkbox left alone, no text shown holds ` second`.
+
+## Test 253
+
+### File residence:
+`tests/gui/window_drawn.rs`, lines 207-210
+
+### Purpose:
+Verify that the slider stands after the match fetch delay checkbox (Req. 328).
+
+### Assertion expectation:
+With the checkbox clicked, `Wait between each match fetch` is drawn above ` second`.
+
+## Test 254
+
+### File residence:
+`tests/fetch/arriving.rs`, lines 46-56
+
+### Purpose:
+Verify that a recording fetched is shown as soon as it is fetched (Req. 340).
+
+### Assertion expectation:
+Of two matches, 1 recording has been told as fetched when the second match is about to be asked for.
+
+## Test 255
+
+### File residence:
+`tests/fetch/arriving.rs`, lines 58-64
+
+### Purpose:
+Verify that "replace" removes the recordings held before when the first is shown (Req. 341).
+
+### Assertion expectation:
+Holding 1, a fetch of 2 holds 1 at the first arrival, 2 at the second and 2 when the fetch has ended.
+
+## Test 256
+
+### File residence:
+`tests/fetch/arriving.rs`, lines 66-72
+
+### Purpose:
+Verify that a fetch that fetches no recording keeps the recordings held before (Req. 342).
+
+### Assertion expectation:
+Holding 1, a fetch of 2 matches that nobody saved still holds 1 recording.
+
+## Test 257
+
+### File residence:
+`tests/fetch/arriving.rs`, lines 74-79
+
+### Purpose:
+Verify that the profile ID's player is selected when the first recording is shown (Req. 343).
+
+### Assertion expectation:
+At the first arrival the selected player has profile ID 8908806.
+
+## Test 258
+
+### File residence:
+`tests/fetch/arriving.rs`, lines 81-90
+
+### Purpose:
+Verify that a recording shown during a fetch stands where the sort puts it (Req. 344).
+
+### Assertion expectation:
+Sorted by length and holding a 3 s game, an arriving 1 s game is first: `lasting_1000.aoe2record`.
+
+## Test 259
+
+### File residence:
+`tests/fetch/arriving.rs`, lines 92-101
+
+### Purpose:
+Verify that the message of Requirement 99 is not shown before the fetch ends (Req. 345).
+
+### Assertion expectation:
+When match 2 arrives after match 1 had no recording, the collection holds 0 errors.
+
+## Test 260
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 32-35
+
+### Purpose:
+Verify that the match fetch delay is at least 1 second (Req. 329).
+
+### Assertion expectation:
+`FetchDelay::new(0)` is 1.
+
+## Test 261
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 37-40
+
+### Purpose:
+Verify that the match fetch delay is at most 5 seconds (Req. 330).
+
+### Assertion expectation:
+`FetchDelay::new(6)` is 5.
+
+## Test 262
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 42-45
+
+### Purpose:
+Verify that the match fetch delay is 1 second when none has been saved (Req. 332).
+
+### Assertion expectation:
+`FetchDelay::default()` is 1.
+
+## Test 263
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 47-50
+
+### Purpose:
+Verify that the match fetch delay is waited between one match and the next (Req. 334).
+
+### Assertion expectation:
+With a delay of 2, the waits before 3 matches are 0, 2 and 2 seconds.
+
+## Test 264
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 52-56
+
+### Purpose:
+Verify that a win streak fetch waits the match fetch delay between its matches (Req. 335).
+
+### Assertion expectation:
+With a delay of 2, the waits before the 3 matches of a win streak are 0, 2 and 2 seconds.
+
+## Test 265
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 58-63
+
+### Purpose:
+Verify that no match fetch delay is waited after a match that had a retry wait (Req. 336).
+
+### Assertion expectation:
+With a delay of 2 and a 429 for match 2 of 3, the waits before the matches are 0, 2 and 0 seconds.
+
+## Test 266
+
+### File residence:
+`tests/synthetic/old_patches.rs`, lines 9-14
+
+### Purpose:
+Verify that a recording of save version 64.3 gives its players' names (Req. 63).
+
+### Assertion expectation:
+A made-up recording of save version 64.3 with two used slots gives the names `Alice` and `Bob`.
+
+## Test 267
+
+### File residence:
+`tests/synthetic/old_patches.rs`, lines 16-20
+
+### Purpose:
+Verify that a recording older than save version 61.5 gives its map size (Req. 51).
+
+### Assertion expectation:
+A made-up recording of save version 37 with a map of 220 tiles a side gives `Large`.
+
+## Test 268
+
+### File residence:
+`tests/synthetic/old_patches.rs`, lines 22-26
+
+### Purpose:
+Verify that a recording older than save version 61.5 gives its AI difficulty (Req. 53).
+
+### Assertion expectation:
+A made-up recording of save version 37 with the difficulty 2 gives `Moderate`.
+
+## Test 269
+
+### File residence:
+`tests/synthetic/old_patches.rs`, lines 28-32
+
+### Purpose:
+Verify that a recording that holds no date played shows "N/A" as its date played.
+
+### Assertion expectation:
+A made-up recording of save version 20.16, which has no date played, gives `N/A`.
+
+## Test 270
+
+### File residence:
+`tests/synthetic/old_patches.rs`, lines 34-38
+
+### Purpose:
+Verify that a recording older than save version 26.16 gives its map size (Req. 51).
+
+### Assertion expectation:
+A made-up recording of save version 20.16 with a map of 220 tiles a side gives `Large`.
+
+## Test 271
+
+### File residence:
+`tests/synthetic/old_patches.rs`, lines 40-47
+
+### Purpose:
+Verify that a real recording of save version 64.3 is read, against `temp/test_261209.aoe2record` (Req. 37, 51).
+
+### Assertion expectation:
+Its date played, map size and players are `2025-06-16 15:26:18 UTC Large 8`. Ignored without `--ignored`.
+
+## Test 272
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 56-59
+
+### Purpose:
+Verify that "Has chats" is "Yes" for a recording with a chat message (Req. 348).
+
+### Assertion expectation:
+A made-up recording with the chat `gg` at one second gives `Yes`.
+
+## Test 273
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 61-64
+
+### Purpose:
+Verify that "Has chats" is "No" for a recording without a chat message (Req. 349).
+
+### Assertion expectation:
+A made-up recording with no chat gives `No`.
+
+## Test 274
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 66-69
+
+### Purpose:
+Verify that a "Yes" of "Has chats" stands after the icon `chat_on_normal.png` (Req. 350).
+
+### Assertion expectation:
+The cell of a recording with chat names the icon file `chat_on_normal.png`.
+
+## Test 275
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 71-74
+
+### Purpose:
+Verify that a "No" of "Has chats" stands after the icon `chat_off_normal.png` (Req. 351).
+
+### Assertion expectation:
+The cell of a recording without chat names the icon file `chat_off_normal.png`.
+
+## Test 276
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 76-80
+
+### Purpose:
+Verify that "Export recordings" gives each recording's "Has chats" (Req. 352).
+
+### Assertion expectation:
+The CSV file of one recording with chat ends with `,Yes`.
+
+## Test 277
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 82-85
+
+### Purpose:
+Verify that the recording list has "Outcome" while a player is selected (Req. 353).
+
+### Assertion expectation:
+The columns shown with a selected player and none hidden hold `Outcome`.
+
+## Test 278
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 87-90
+
+### Purpose:
+Verify that the recording list has "APM" while a player is selected (Req. 354).
+
+### Assertion expectation:
+The columns shown with a selected player and none hidden hold `Apm`.
+
+## Test 279
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 92-95
+
+### Purpose:
+Verify that the recording list has no "Outcome" while no player is selected (Req. 355).
+
+### Assertion expectation:
+The columns shown without a selected player do not hold `Outcome`.
+
+## Test 280
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 97-100
+
+### Purpose:
+Verify that the recording list has no "APM" while no player is selected (Req. 356).
+
+### Assertion expectation:
+The columns shown without a selected player do not hold `Apm`.
+
+## Test 281
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 102-105
+
+### Purpose:
+Verify that "Outcome" is "Victory" for a recording the selected player won (Req. 359).
+
+### Assertion expectation:
+With Bob resigned and Alice selected, the cell's text is `Victory`.
+
+## Test 282
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 107-110
+
+### Purpose:
+Verify that "Outcome" is "Defeat" for a recording the selected player lost (Req. 360).
+
+### Assertion expectation:
+With Bob resigned and Bob selected, the cell's text is `Defeat`.
+
+## Test 283
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 112-115
+
+### Purpose:
+Verify that "Outcome" is "N/A" when the selected player neither won nor lost (Req. 361).
+
+### Assertion expectation:
+With no resignation and Alice selected, the cell's text is `N/A`.
+
+## Test 284
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 117-120
+
+### Purpose:
+Verify that a "Victory" stands after the icon `winner.png` (Req. 362).
+
+### Assertion expectation:
+With Bob resigned and Alice selected, the cell names the icon file `winner.png`.
+
+## Test 285
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 122-125
+
+### Purpose:
+Verify that a "Defeat" stands after the icon `defeated.png` (Req. 363).
+
+### Assertion expectation:
+With Bob resigned and Bob selected, the cell names the icon file `defeated.png`.
+
+## Test 286
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 127-130
+
+### Purpose:
+Verify that an "N/A" of "Outcome" stands after the icon `not_available.png` (Req. 364).
+
+### Assertion expectation:
+With no resignation and Alice selected, the cell names the icon file `not_available.png`.
+
+## Test 287
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 132-136
+
+### Purpose:
+Verify that "APM" shows the selected player's APM in that recording (Req. 365).
+
+### Assertion expectation:
+With 3 commands of Alice in 60 in-game seconds at speed 1.7 and Alice selected, the text is `5`.
+
+## Test 288
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 138-141
+
+### Purpose:
+Verify that "APM" is empty for a recording the selected player did not play in (Req. 366).
+
+### Assertion expectation:
+With a player selected who is not in the recording, the cell's text is empty.
+
+## Test 289
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 143-146
+
+### Purpose:
+Verify that "Game version" shows the build that saved the recording (Req. 370).
+
+### Assertion expectation:
+A made-up recording with the build 185872 gives `185872`.
+
+## Test 290
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 148-153
+
+### Purpose:
+Verify that the Options window has a tab "Downloads" (Req. 372).
+
+### Assertion expectation:
+With "Options" clicked, `Downloads` is drawn twice: the tab and the choice of where to save.
+
+## Test 291
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 155-160
+
+### Purpose:
+Verify that the Options window has a tab "Table" (Req. 373).
+
+### Assertion expectation:
+With "Options" clicked, `Table` is drawn.
+
+## Test 292
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 162-167
+
+### Purpose:
+Verify that "Downloads" is the tab shown when the Options window is opened (Req. 374).
+
+### Assertion expectation:
+With "Table" clicked and then "Options" again, `New recordings:` is drawn.
+
+## Test 293
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 169-172
+
+### Purpose:
+Verify that the settings the Options window had stand in the "Downloads" tab (Req. 375).
+
+### Assertion expectation:
+With "Table" clicked, `New recordings:` is not drawn.
+
+## Test 294
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 174-179
+
+### Purpose:
+Verify that "Table" has a checkbox for each column, labelled with its heading (Req. 376, 377).
+
+### Assertion expectation:
+With "Table" clicked and no player selected, every heading is drawn, "Outcome" and "APM" too.
+
+## Test 295
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 181-187
+
+### Purpose:
+Verify that a column is shown only while its checkbox is ticked (Req. 378).
+
+### Assertion expectation:
+With the checkbox "Map" clicked, `Map` is drawn once, as the checkbox, not as a heading too.
+
+## Test 296
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 189-192
+
+### Purpose:
+Verify that every checkbox of "Table" is ticked when no setting has been saved (Req. 379).
+
+### Assertion expectation:
+`Options::default()` hides no column.
+
+## Test 297
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 194-201
+
+### Purpose:
+Verify that sorting by "APM" orders by number, not by text, keeping `Column::order` under CRAP 10 (Req. 33).
+
+### Assertion expectation:
+Of two recordings with an APM of 20 and of 5 for the selected player, the one of 5 stands first.
+
+## Test 298
+
+### File residence:
+`tests/match_details.rs`, lines 121-124
+
+### Purpose:
+Verify that a game of more than two teams of one player each has the team format "Free for all" (Req. 380).
+
+### Assertion expectation:
+Three players without a team, teams locked, give `Free for all`.
+
+## Test 299
+
+### File residence:
+`tests/match_details.rs`, lines 126-129
+
+### Purpose:
+Verify that a game whose teams are not locked has the team format "Open diplomacy" (Req. 381).
+
+### Assertion expectation:
+Two players in two teams, teams not locked, give `Open diplomacy`.
+
+## Test 300
+
+### File residence:
+`tests/match_details.rs`, lines 131-134
+
+### Purpose:
+Verify that "Open diplomacy" holds before "Free for all" and the format of numbers (Req. 382).
+
+### Assertion expectation:
+Three players without a team, teams not locked, give `Open diplomacy`.
+
+## Test 301
+
+### File residence:
+`tests/gui/table_look.rs`, lines 59-63
+
+### Purpose:
+Verify that a "No" of "Drop/Disconnect" stands after the icon `connect_good.png` (Req. 383).
+
+### Assertion expectation:
+The cell of a recording with a recorded winner names `connect_good.png`.
+
+## Test 302
+
+### File residence:
+`tests/gui/table_look.rs`, lines 65-68
+
+### Purpose:
+Verify that a "Yes" of "Drop/Disconnect" stands after the icon `connect_very_slow.png` (Req. 384).
+
+### Assertion expectation:
+The cell of a recording without a recorded winner names `connect_very_slow.png`.
+
+## Test 303
+
+### File residence:
+`tests/gui/table_look.rs`, lines 70-73
+
+### Purpose:
+Verify that a "Ranked" of "Ranked" stands after the icon `game_ranked.png` (Req. 385).
+
+### Assertion expectation:
+The cell of a ranked recording names `game_ranked.png`.
+
+## Test 304
+
+### File residence:
+`tests/gui/table_look.rs`, lines 75-78
+
+### Purpose:
+Verify that an "Unranked" of "Ranked" stands after the icon `game_unranked.png` (Req. 386).
+
+### Assertion expectation:
+The cell of an unranked recording names `game_unranked.png`.
+
+## Test 305
+
+### File residence:
+`tests/gui/table_look.rs`, lines 80-83
+
+### Purpose:
+Verify that a map of the recording list stands after the picture of that map (Req. 387).
+
+### Assertion expectation:
+The "Map" cell of a recording on Arabia names `rm_arabia.png`.
+
+## Test 306
+
+### File residence:
+`tests/gui/table_look.rs`, lines 85-89
+
+### Purpose:
+Verify that the map of the detail pane stands after the picture of that map (Req. 388).
+
+### Assertion expectation:
+The "Map" row of `match_cells` of a recording on Arabia names `rm_arabia.png`.
+
+## Test 307
+
+### File residence:
+`tests/gui/table_look.rs`, lines 91-94
+
+### Purpose:
+Verify that a civilisation of the player table stands after the picture of that civilisation (Req. 389).
+
+### Assertion expectation:
+`civilization_cell` of a player of the Britons names `britons.png`.
+
+## Test 308
+
+### File residence:
+`tests/gui/table_look.rs`, lines 96-100
+
+### Purpose:
+Verify that a map without a picture is shown by its name alone (Req. 390).
+
+### Assertion expectation:
+The "Map" cell of a recording on Great Wall has the text `Great Wall` and no icon.
+
+## Test 309
+
+### File residence:
+`tests/gui/table_look.rs`, lines 102-106
+
+### Purpose:
+Verify that a civilisation without a picture is shown by its name alone (Req. 391).
+
+### Assertion expectation:
+`civilization_cell` of a player whose civilisation has the unknown number 999 has the text `N/A` and no icon.
+
+## Test 310
+
+### File residence:
+`tests/gui/table_look.rs`, lines 108-111
+
+### Purpose:
+Verify that the "Downloads" tab has the header "Respecting API rate limits" (Req. 392).
+
+### Assertion expectation:
+The Options window, on "Downloads", shows `Respecting API rate limits`.
+
+## Test 311
+
+### File residence:
+`tests/gui/table_look.rs`, lines 113-117
+
+### Purpose:
+Verify that the checkbox of Requirement 263 stands under the header of the rate limits (Req. 393).
+
+### Assertion expectation:
+The top of the checkbox's label is below the bottom of the header.
+
+## Test 312
+
+### File residence:
+`tests/gui/table_look.rs`, lines 119-123
+
+### Purpose:
+Verify that the checkbox of Requirement 323 stands under the header of the rate limits (Req. 394).
+
+### Assertion expectation:
+The top of "Wait between each match fetch" is below the bottom of the header.
+
+## Test 313
+
+### File residence:
+`tests/gui/table_look.rs`, lines 125-128
+
+### Purpose:
+Verify that the "Table" tab has the header "Columns" (Req. 395).
+
+### Assertion expectation:
+The Options window, on "Table", shows `Columns`.
+
+## Test 314
+
+### File residence:
+`tests/gui/table_look.rs`, lines 130-135
+
+### Purpose:
+Verify that the checkboxes of the columns stand under the header "Columns" (Req. 396).
+
+### Assertion expectation:
+The highest label of the twelve checkboxes is below the bottom of the header.
+
+## Test 315
+
+### File residence:
+`tests/gui/table_look.rs`, lines 137-144
+
+### Purpose:
+Verify that the checkboxes of the columns stand in two columns (Req. 397).
+
+### Assertion expectation:
+The labels of the twelve checkboxes start at 2 places from the left, counted 10 pixels apart or more.
+
+## Test 316
+
+### File residence:
+`tests/gui/table_look.rs`, lines 146-149
+
+### Purpose:
+Verify that the "Table" tab has the header "Display" (Req. 398).
+
+### Assertion expectation:
+The Options window, on "Table", shows `Display`.
+
+## Test 317
+
+### File residence:
+`tests/gui/table_look.rs`, lines 151-157
+
+### Purpose:
+Verify that the drop-down menu of "Display" has its three choices (Req. 399).
+
+### Assertion expectation:
+With the menu clicked, "Icons & labels", "Icons" and "Labels" are all shown; a failure lists the missing.
+
+## Test 318
+
+### File residence:
+`tests/gui/table_look.rs`, lines 159-162
+
+### Purpose:
+Verify that the choice of display is "Icons & labels" when no setting has been saved (Req. 400).
+
+### Assertion expectation:
+The display of `Options::default()` is labelled `Icons & labels`.
+
+## Test 319
+
+### File residence:
+`tests/gui/table_look.rs`, lines 164-167
+
+### Purpose:
+Verify that "Icons & labels" shows a value that has an icon as its icon and its label (Req. 401).
+
+### Assertion expectation:
+`Display::IconsAndLabels` gives the "Has chats" cell back unchanged.
+
+## Test 320
+
+### File residence:
+`tests/gui/table_look.rs`, lines 169-172
+
+### Purpose:
+Verify that "Icons" shows a value that has an icon as its icon alone (Req. 402).
+
+### Assertion expectation:
+`Display::Icons` gives the "Has chats" cell with its icon and an empty text.
+
+## Test 321
+
+### File residence:
+`tests/gui/table_look.rs`, lines 174-177
+
+### Purpose:
+Verify that "Labels" shows a value that has an icon as its label alone (Req. 403).
+
+### Assertion expectation:
+`Display::Labels` gives the "Has chats" cell with its text and no icon.
+
+## Test 322
+
+### File residence:
+`tests/gui/table_look.rs`, lines 179-182
+
+### Purpose:
+Verify that a value without an icon is shown as its label whatever the choice of display (Req. 404).
+
+### Assertion expectation:
+`Display::Icons` leaves the "Length" cell of a recording of one second as `00:00:01`.
+
+## Test 323
+
+### File residence:
+`tests/gui/table_look.rs`, lines 184-187
+
+### Purpose:
+Verify that the recording list has the column "Civilisation" while a player is selected (Req. 405).
+
+### Assertion expectation:
+`Column::shown(true, &[])` holds `Column::Civilisation`.
+
+## Test 324
+
+### File residence:
+`tests/gui/table_look.rs`, lines 189-192
+
+### Purpose:
+Verify that the recording list has no column "Civilisation" while no player is selected (Req. 406).
+
+### Assertion expectation:
+`Column::shown(false, &[])` does not hold `Column::Civilisation`.
+
+## Test 325
+
+### File residence:
+`tests/gui/table_look.rs`, lines 194-197
+
+### Purpose:
+Verify that "Civilisation" stands directly after "APM" (Req. 407).
+
+### Assertion expectation:
+In `Column::shown(true, &[])`, `Column::Civilisation` is the column after `Column::Apm`.
+
+## Test 326
+
+### File residence:
+`tests/gui/table_look.rs`, lines 199-202
+
+### Purpose:
+Verify that "Civilisation" shows the civilisation the selected player played (Req. 408).
+
+### Assertion expectation:
+For Alice, who played the Britons, the cell has the text `Britons`.
+
+## Test 327
+
+### File residence:
+`tests/gui/table_look.rs`, lines 204-207
+
+### Purpose:
+Verify that "Civilisation" is empty for a recording the selected player did not play in (Req. 409).
+
+### Assertion expectation:
+For a player not in the recording, the cell has an empty text and no icon.
+
+## Test 328
+
+### File residence:
+`tests/gui/table_look.rs`, lines 209-212
+
+### Purpose:
+Verify that a civilisation of "Civilisation" stands after the picture of that civilisation (Req. 410).
+
+### Assertion expectation:
+For Alice, who played the Britons, the cell names `britons.png`.
+
+## Test 329
+
+### File residence:
+`tests/gui/table_dragged.rs`, lines 37-42
+
+### Purpose:
+Verify that dragging a heading moves its column to where the heading is dropped (Req. 411).
+
+### Assertion expectation:
+With "Map" dragged onto "Length", the heading "Map" stands right of the heading "Length".
+
+## Test 330
+
+### File residence:
+`tests/gui/table_dragged.rs`, lines 44-51
+
+### Purpose:
+Verify that dragging the right border of a column changes its width (Req. 412).
+
+### Assertion expectation:
+With the border before "Length" dragged 60 pixels right, "Length" stands over 40 pixels further right.
+
+## Test 331
+
+### File residence:
+`tests/gui/table_dragged.rs`, lines 53-58
+
+### Purpose:
+Verify that the order of the columns is kept between runs (Req. 413).
+
+### Assertion expectation:
+Options with "Map" moved first, written as JSON and read again, arrange "Map" first.
+
+## Test 332
+
+### File residence:
+`tests/gui/table_dragged.rs`, lines 60-65
+
+### Purpose:
+Verify that the widths of the columns are kept between runs (Req. 414).
+
+### Assertion expectation:
+Options with "Map" 200 wide, written as JSON and read again, give "Map" the width 200.
+
+## Test 333
+
+### File residence:
+`tests/gui/table_dragged.rs`, lines 67-73
+
+### Purpose:
+Verify that the content of a cell stands at the left of its cell (Req. 415).
+
+### Assertion expectation:
+With "Map" widened by 100 pixels, "Arabia" starts less than 30 pixels right of the heading "Map".
+
+## Test 334
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 112-115
+
+### Purpose:
+Verify that pressing the down arrow key selects the recording below the selected one (Req. 416).
+
+### Assertion expectation:
+With two recordings held and the key pressed twice, the length `00:00:09` of the second is shown twice.
+
+## Test 335
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 117-120
+
+### Purpose:
+Verify that pressing the up arrow key selects the recording above the selected one (Req. 417).
+
+### Assertion expectation:
+With two recordings held and the key pressed twice, the length `00:00:05` of the first is shown twice.
+
+## Test 336
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 122-125
+
+### Purpose:
+Verify that the down arrow key keeps the last recording selected (Req. 418).
+
+### Assertion expectation:
+With the last of three recordings selected, `step(true)` leaves `selected` at `Some(2)`.
+
+## Test 337
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 127-130
+
+### Purpose:
+Verify that the up arrow key keeps the first recording selected (Req. 419).
+
+### Assertion expectation:
+With the first of three recordings selected, `step(false)` leaves `selected` at `Some(0)`.
+
+## Test 338
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 132-135
+
+### Purpose:
+Verify that the down arrow key selects the first recording while none is selected (Req. 420).
+
+### Assertion expectation:
+With no recording selected, `step(true)` gives `Some(0)`.
+
+## Test 339
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 137-140
+
+### Purpose:
+Verify that the up arrow key selects the last recording while none is selected (Req. 421).
+
+### Assertion expectation:
+With no recording of three selected, `step(false)` gives `Some(2)`.
+
+## Test 340
+
+### File residence:
+`tests/averaging.rs`, lines 101-105
+
+### Purpose:
+Verify that a win rate is followed by the wins and the recordings counted (Req. 422).
+
+### Assertion expectation:
+Alice, with one win and one loss, has `win_rate_shown()` of `50% (1/2)`.
+
+## Test 341
+
+### File residence:
+`tests/averaging.rs`, lines 107-111
+
+### Purpose:
+Verify that the recordings counted are those the win rate does not leave out (Req. 423).
+
+### Assertion expectation:
+With one recording won and one without a winner, `decided` is 1.
+
+## Test 342
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 215-218
+
+### Purpose:
+Verify that sorting by "Outcome" puts "Victory" before "Defeat" (Req. 424).
+
+### Assertion expectation:
+With a defeat held before a victory, the recording first after the sort is the victory, `1`.
+
+## Test 343
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 220-223
+
+### Purpose:
+Verify that sorting by "Outcome" puts "Defeat" before "N/A" (Req. 425).
+
+### Assertion expectation:
+With a recording without a winner held before a defeat, the first after the sort is the defeat, `1`.
+
+## Test 344
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 225-229
+
+### Purpose:
+Verify that the APM of the player table is "N/A" for a recording shorter than 00:00:10 (Req. 426).
+
+### Assertion expectation:
+`apm` of a player with one command in a recording of 9,999 milliseconds is `None`.
+
+## Test 345
+
+### File residence:
+`tests/gui/table_columns.rs`, lines 231-234
+
+### Purpose:
+Verify that the "APM" of the recording list is "N/A" for a recording shorter than 00:00:10 (Req. 427).
+
+### Assertion expectation:
+The "APM" cell of a recording of 9,999 milliseconds has the text `N/A`.
+
+## Test 346
+
+### File residence:
+`tests/gui/table_look.rs`, lines 214-217
+
+### Purpose:
+Verify that the "Report player" button shows the icon `report_player_normal.png` (Req. 428).
+
+### Assertion expectation:
+`Icon::of_report(false, false)` names `report_player_normal.png`.
+
+## Test 347
+
+### File residence:
+`tests/gui/table_look.rs`, lines 219-222
+
+### Purpose:
+Verify that the "Report player" button shows `report_player_hover.png` while the pointer is over it (Req. 429).
+
+### Assertion expectation:
+`Icon::of_report(true, false)` names `report_player_hover.png`.
+
+## Test 348
+
+### File residence:
+`tests/gui/table_look.rs`, lines 224-227
+
+### Purpose:
+Verify that the "Report player" button shows `report_player_active.png` while it is pressed (Req. 430).
+
+### Assertion expectation:
+`Icon::of_report(true, true)` names `report_player_active.png`.
+
+## Test 349
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 142-145
+
+### Purpose:
+Verify that a click on a value with Shift held ticks every recording with that value (Req. 431).
+
+### Assertion expectation:
+Of Arabia, Arena, Arabia, a Shift click on the first "Map" leaves the third ticked.
+
+## Test 350
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 147-150
+
+### Purpose:
+Verify that a click on a value with Shift held unticks every other recording (Req. 432).
+
+### Assertion expectation:
+Of Arabia, Arena, Arabia with Arena ticked, a Shift click on the first "Map" leaves Arena unticked.
+
+## Test 351
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 152-155
+
+### Purpose:
+Verify that a click on a value with Ctrl held ticks every recording without that value (Req. 433).
+
+### Assertion expectation:
+Of Arabia, Arena, Arabia, a Ctrl click on the first "Map" leaves Arena ticked.
+
+## Test 352
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 157-160
+
+### Purpose:
+Verify that a click on a value with Ctrl held unticks every recording with that value (Req. 434).
+
+### Assertion expectation:
+With the first Arabia ticked, a Ctrl click on its "Map" leaves it unticked.
+
+## Test 353
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 162-165
+
+### Purpose:
+Verify that a click on a value with Ctrl and Shift held ticks every recording with that value (Req. 435).
+
+### Assertion expectation:
+Of Arabia, Arena, Arabia, a Ctrl and Shift click on the first "Map" leaves the third ticked.
+
+## Test 354
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 167-170
+
+### Purpose:
+Verify that a click on a value with Ctrl and Shift held leaves every other recording as it was (Req. 436).
+
+### Assertion expectation:
+With Arena ticked, a Ctrl and Shift click on the "Map" of an Arabia leaves Arena ticked.
+
+## Test 355
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 172-176
+
+### Purpose:
+Verify that the window has a search bar directly below the player card (Req. 437).
+
+### Assertion expectation:
+The top of the hint "Search" is below the bottom of "No player selected" of the player card.
+
+## Test 356
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 178-181
+
+### Purpose:
+Verify that the recording list shows only the recordings that match the text of the search bar (Req. 438).
+
+### Assertion expectation:
+With Arabia and Arena held and "arena" typed, `Arabia` is not shown.
+
+## Test 357
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 183-186
+
+### Purpose:
+Verify that the recording list shows every recording held while the search bar is empty (Req. 439).
+
+### Assertion expectation:
+With three recordings held and no text, `shown()` is `[0, 1, 2]`.
+
+## Test 358
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 188-191
+
+### Purpose:
+Verify that a recording matches a text that is part of the name of one of its players (Req. 440).
+
+### Assertion expectation:
+Of two recordings, only the second, with Carol, is shown for `caro`.
+
+## Test 359
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 193-196
+
+### Purpose:
+Verify that a recording matches a text that is part of the name of its map (Req. 441).
+
+### Assertion expectation:
+Of Arabia and Arena, only the second is shown for `aren`.
+
+## Test 360
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 198-202
+
+### Purpose:
+Verify that a recording matches a text that is part of the civilisation of one of its players (Req. 442).
+
+### Assertion expectation:
+Of two recordings, only the second, with a player of the Franks, is shown for `frank`.
+
+## Test 361
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 204-209
+
+### Purpose:
+Verify that a recording matches a text that is part of the text of one of its chat messages (Req. 443).
+
+### Assertion expectation:
+Of two recordings, only the second, where "good luck" was said, is shown for `luck`.
+
+## Test 362
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 211-214
+
+### Purpose:
+Verify that a recording matches a text that is part of its game version (Req. 444).
+
+### Assertion expectation:
+Of two recordings of different builds, only the second is shown for `1858`.
+
+## Test 363
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 216-219
+
+### Purpose:
+Verify that a match takes no account of upper and lower case (Req. 445).
+
+### Assertion expectation:
+Of Arabia and Arena, only the second is shown for `ARENA`.
+
+## Test 364
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 221-224
+
+### Purpose:
+Verify that a recording matches a text that is part of its game type (Req. 446).
+
+### Assertion expectation:
+Of a game of RM and one of EW, only the second is shown for `ew`.
+
+## Test 365
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 226-229
+
+### Purpose:
+Verify that a recording matches a text that is part of its team format (Req. 447).
+
+### Assertion expectation:
+Of two recordings, only the second, of "Open diplomacy", is shown for `diplomacy`.
+
+## Test 366
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 231-235
+
+### Purpose:
+Verify that a text of several words matches a recording that every one of its words matches (Req. 448).
+
+### Assertion expectation:
+Of Arena, Arena with Carol and Arabia with Carol, only the second is shown for `arena carol`.
+
+## Test 367
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 237-240
+
+### Purpose:
+Verify that a recording that the search bar hides stays held (Req. 449).
+
+### Assertion expectation:
+With Arabia and Arena held and the text `arena`, `recordings` still holds 2.
+
+## Test 368
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 242-245
+
+### Purpose:
+Verify that the footer bar shows the recordings shown and held while the search bar holds a text (Req. 450).
+
+### Assertion expectation:
+With one of three recordings matching, `footer()` is `1/3 matches`.
+
+## Test 369
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 247-250
+
+### Purpose:
+Verify that the averages panel shows averages over the recordings shown only (Req. 451).
+
+### Assertion expectation:
+With two recordings held and "arena" typed, one is shown, so `Averages` is not shown.
+
+## Test 370
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 252-258
+
+### Purpose:
+Verify that no recording is selected when the search bar hides the selected recording (Req. 452).
+
+### Assertion expectation:
+With the hidden first recording selected, `unselect_hidden()` leaves `selected` at `None`.
+
+## Test 371
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 260-266
+
+### Purpose:
+Verify that the arrow keys pass over the recordings that the search bar hides (Req. 453).
+
+### Assertion expectation:
+Of Arabia, Arena, Arabia with `arabia` searched, `step(true)` from the first gives `Some(2)`.
+
+## Test 372
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 268-271
+
+### Purpose:
+Verify that the search bar shows the hint "Search" while it is empty (Req. 454).
+
+### Assertion expectation:
+A window just opened shows `Search`.
+
+## Test 373
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 273-278
+
+### Purpose:
+Verify that "Remove selected" removes a ticked recording that the search bar hides (Req. 455).
+
+### Assertion expectation:
+With the hidden one of two recordings ticked, `remove_ticked()` leaves 1 held.
+
+## Test 374
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 280-283
+
+### Purpose:
+Verify that "Export recordings" gives a recording that the search bar hides (Req. 456).
+
+### Assertion expectation:
+With Arena hidden by the text `arabia`, the CSV text of the recordings holds `Arena`.
+
+## Test 375
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 285-289
+
+### Purpose:
+Verify that "Export players" gives the players of a recording that the search bar hides (Req. 457).
+
+### Assertion expectation:
+With the recording of Carol hidden, the CSV text of the players holds `Carol`.
+
+## Test 376
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 291-300
+
+### Purpose:
+Verify that a report for "Custom" includes a ticked recording that the search bar hides (Req. 458).
+
+### Assertion expectation:
+With the hidden one of two recordings ticked, the report made holds 1 recording.
+
+## Test 377
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 302-305
+
+### Purpose:
+Verify that the footer bar shows "1/1 match" when one recording is held (Req. 459).
+
+### Assertion expectation:
+With one recording held and matching, `footer()` is `1/1 match`.
+
+## Test 378
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 94-99
+
+### Purpose:
+Verify that the Options window has a tab "Global" (Req. 460).
+
+### Assertion expectation:
+With "Options" clicked, `Global` is shown.
+
+## Test 379
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 101-104
+
+### Purpose:
+Verify that the "Global" tab has a header "Time" (Req. 461).
+
+### Assertion expectation:
+With the tab clicked, `Time` is shown.
+
+## Test 380
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 106-110
+
+### Purpose:
+Verify that the radio buttons "24 hours" and "12 hours" stand under "Time" (Req. 462).
+
+### Assertion expectation:
+With the tab clicked, both `24 hours` and `12 hours` are shown.
+
+## Test 381
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 112-115
+
+### Purpose:
+Verify that "24 hours" is chosen when no setting has been saved (Req. 463).
+
+### Assertion expectation:
+`Time::default().hours` is `Hours::TwentyFour`.
+
+## Test 382
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 117-120
+
+### Purpose:
+Verify that a time of day is shown from 00:00:00 to 23:59:59 with "24 hours" (Req. 464).
+
+### Assertion expectation:
+The date played of 2026-12-12 15:07:09 UTC is shown with ` 15:07:09 `.
+
+## Test 383
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 122-125
+
+### Purpose:
+Verify that a time of day is shown with AM or PM with "12 hours" (Req. 465).
+
+### Assertion expectation:
+The date played of 2026-12-12 15:07:09 UTC is shown with ` 03:07:09 PM `.
+
+## Test 384
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 127-130
+
+### Purpose:
+Verify that a drop-down menu "Time zone" stands under "Time" (Req. 466).
+
+### Assertion expectation:
+With the tab clicked, `Time zone` is shown.
+
+## Test 385
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 132-135
+
+### Purpose:
+Verify that the first choice of "Time zone" is "UTC" (Req. 467).
+
+### Assertion expectation:
+The label of `Zone::choices()[0]` is `UTC`.
+
+## Test 386
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 137-140
+
+### Purpose:
+Verify that the second choice of "Time zone" is "Local" (Req. 468).
+
+### Assertion expectation:
+The label of `Zone::choices()[1]` is `Local`.
+
+## Test 387
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 142-146
+
+### Purpose:
+Verify that the whole hours from "UTC -12" to "UTC +12" follow "Local" in that order (Req. 469).
+
+### Assertion expectation:
+The choices after the second are the offsets -12 to 12 without 0, in that order.
+
+## Test 388
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 148-151
+
+### Purpose:
+Verify that a choice with a commonly known name is followed by that name in brackets (Req. 470).
+
+### Assertion expectation:
+The label of `Zone::Offset(2)` is `UTC +2 (EET)`.
+
+## Test 389
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 153-156
+
+### Purpose:
+Verify that "UTC" is chosen when no setting has been saved (Req. 471).
+
+### Assertion expectation:
+`Time::default().zone` is `Zone::Utc`.
+
+## Test 390
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 158-161
+
+### Purpose:
+Verify that a date played is shown in the time zone chosen (Req. 472).
+
+### Assertion expectation:
+In UTC +3, the date played of 12:00:00 UTC is shown with ` 15:00:00 `.
+
+## Test 391
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 163-166
+
+### Purpose:
+Verify that the time zone of "Local" is that of the user's computer (Req. 473).
+
+### Assertion expectation:
+A date played in January shows the time of day that `chrono::Local` gives for it.
+
+## Test 392
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 168-171
+
+### Purpose:
+Verify that a drop-down menu "Date" stands under "Time" (Req. 474).
+
+### Assertion expectation:
+With the tab clicked, `Date` is shown.
+
+## Test 393
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 173-176
+
+### Purpose:
+Verify that the first choice of "Date" is "YYYY-MM-DD" (Req. 475).
+
+### Assertion expectation:
+The label of `DateForm::ALL[0]` is `YYYY-MM-DD`.
+
+## Test 394
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 178-182
+
+### Purpose:
+Verify that the other choices of "Date" are "DD/MM/YYYY", "MM/DD/YYYY" and "DD.MM.YYYY" (Req. 476).
+
+### Assertion expectation:
+The labels after the first are `DD/MM/YYYY`, `MM/DD/YYYY`, `DD.MM.YYYY`.
+
+## Test 395
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 184-187
+
+### Purpose:
+Verify that "YYYY-MM-DD" is chosen when no setting has been saved (Req. 477).
+
+### Assertion expectation:
+`Time::default().date` is `DateForm::YearFirst`.
+
+## Test 396
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 189-193
+
+### Purpose:
+Verify that a date played is shown in the form chosen in "Date" (Req. 478).
+
+### Assertion expectation:
+1 July 2026 is `2026-07-01`, `01/07/2026`, `07/01/2026`, `01.07.2026` in the four forms.
+
+## Test 397
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 195-198
+
+### Purpose:
+Verify that the "Global" tab has a header "UI" (Req. 479).
+
+### Assertion expectation:
+With the tab clicked, `UI` is shown.
+
+## Test 398
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 200-205
+
+### Purpose:
+Verify that the radio buttons "Brief" and "Verbose" stand after the text "Labels" (Req. 480).
+
+### Assertion expectation:
+The left of both `Brief` and `Verbose` is right of the right of `Labels`.
+
+## Test 399
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 207-210
+
+### Purpose:
+Verify that "Brief" is chosen when no setting has been saved (Req. 481).
+
+### Assertion expectation:
+`Global::default().labels` is `Labels::Brief`.
+
+## Test 400
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 212-215
+
+### Purpose:
+Verify that a game type is written out with "Verbose" (Req. 482).
+
+### Assertion expectation:
+The "Game type" cell of a game of RM has the text `Random Map`.
+
+## Test 401
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 217-220
+
+### Purpose:
+Verify that "APM" is written "Actions per minute" with "Verbose" (Req. 483).
+
+### Assertion expectation:
+`Labels::Verbose.text("APM")` is `Actions per minute`.
+
+## Test 402
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 222-225
+
+### Purpose:
+Verify that the sizes of a team format are joined by " vs " with "Verbose" (Req. 484).
+
+### Assertion expectation:
+The "Team format" cell of a game of two players has the text `1 vs 1`.
+
+## Test 403
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 227-232
+
+### Purpose:
+Verify that "Global" stands directly before "Downloads" (Req. 485).
+
+### Assertion expectation:
+The right of the tab `Global` is left of the left of the tab `Downloads`.
+
+## Test 404
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 234-237
+
+### Purpose:
+Verify that the choices under "Time" hold for a date played in the recording list (Req. 486).
+
+### Assertion expectation:
+With "12 hours", the "Date played" cell of a recording played at 15:07:09 UTC holds `PM`.
+
+## Test 405
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 239-243
+
+### Purpose:
+Verify that the choices under "Time" hold for a date played in the detail pane (Req. 487).
+
+### Assertion expectation:
+With "12 hours", the "Date played" row of `match_cells` holds `PM`.
+
+## Test 406
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 245-248
+
+### Purpose:
+Verify that a CSV file gives a date played as "YYYY-MM-DD", in 24 hours and in UTC (Req. 488).
+
+### Assertion expectation:
+The CSV text of a recording played then holds `2026-12-12 15:07:09 UTC`.
+
+## Test 407
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 250-258
+
+### Purpose:
+Verify that a report's text gives a date played as "YYYY-MM-DD", in 24 hours and in UTC (Req. 489).
+
+### Assertion expectation:
+The text of a "Custom" report holds `Date: 2026-12-12, Time: 15:07:09 UTC`.
+
+## Test 408
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 260-263
+
+### Purpose:
+Verify that a date played is followed by the commonly known name of its time zone (Req. 490).
+
+### Assertion expectation:
+In UTC +2 in December, the date played ends with ` EET`.
+
+## Test 409
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 265-268
+
+### Purpose:
+Verify that a date played in a time zone without a commonly known name is followed by its offset (Req. 491).
+
+### Assertion expectation:
+In UTC +11, the date played ends with ` UTC +11`.
+
+## Test 410
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 270-276
+
+### Purpose:
+Verify that the time zones have the commonly known names of the requirement (Req. 492).
+
+### Assertion expectation:
+The eighteen offsets named give HST to NZST in their order; a failure shows both lists.
+
+## Test 411
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 278-281
+
+### Purpose:
+Verify that the choices of "Time zone" do not include "UTC +0" (Req. 493).
+
+### Assertion expectation:
+`Zone::choices()` does not hold `Zone::Offset(0)`.
+
+## Test 412
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 283-286
+
+### Purpose:
+Verify that a checkbox "Account for daylight savings" stands under "Time" (Req. 494).
+
+### Assertion expectation:
+With the tab clicked, `Account for daylight savings` is shown.
+
+## Test 413
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 288-291
+
+### Purpose:
+Verify that "Account for daylight savings" is ticked when no setting has been saved (Req. 495).
+
+### Assertion expectation:
+`Time::default().daylight` is true.
+
+## Test 414
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 293-296
+
+### Purpose:
+Verify that a date played in the summer time of the time zone is shown in it while the checkbox is ticked (Req. 496).
+
+### Assertion expectation:
+In UTC +2, the date played of 1 July 12:00:00 UTC is shown with ` 15:00:00 `.
+
+## Test 415
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 298-301
+
+### Purpose:
+Verify that a date played is shown in the standard time of the time zone while the checkbox is unticked (Req. 497).
+
+### Assertion expectation:
+In UTC +2, unticked, the date played of 1 July 12:00:00 UTC is shown with ` 14:00:00 `.
+
+## Test 416
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 303-306
+
+### Purpose:
+Verify that "N/A" is written "Not available" with "Verbose" (Req. 498).
+
+### Assertion expectation:
+`Labels::Verbose.text("N/A")` is `Not available`.
+
+## Test 417
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 308-311
+
+### Purpose:
+Verify that the choice of labels does not change a CSV file (Req. 499).
+
+### Assertion expectation:
+The CSV text of a game of RM holds `,RM,`.
+
+## Test 418
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 313-316
+
+### Purpose:
+Verify that the summer time of CET and EET runs between the last Sundays of March and October at 01:00 UTC (Req. 501).
+
+### Assertion expectation:
+In UTC +2 in 2026, the second before and the second of each turn give EET, EEST, EEST, EET.
+
+## Test 419
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 318-321
+
+### Purpose:
+Verify that the summer time of North America runs from the second Sunday of March to the first of November (Req. 502).
+
+### Assertion expectation:
+In UTC -5 in 2026, the second before and the second of each turn give EST, EDT, EDT, EST.
+
+## Test 420
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 323-326
+
+### Purpose:
+Verify that the summer time of AEST runs from the first Sunday of October to the first Sunday of April (Req. 503).
+
+### Assertion expectation:
+In UTC +10 in 2026, the second before and the second of each turn give AEDT, AEST, AEST, AEDT.
+
+## Test 421
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 328-331
+
+### Purpose:
+Verify that the summer time of NZST runs from the last Sunday of September to the first Sunday of April (Req. 504).
+
+### Assertion expectation:
+In UTC +12 in 2026, the second before and the second of each turn give NZDT, NZST, NZST, NZDT.
+
+## Test 422
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 333-337
+
+### Purpose:
+Verify that a choice of "Time zone" that the requirements do not name has no summer time (Req. 505).
+
+### Assertion expectation:
+Of the whole hours, only -9 to -4, 1, 2, 10 and 12 have summer time; a failure shows both lists.
+
+## Test 423
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 339-343
+
+### Purpose:
+Verify that a date played shown in summer time is followed by the summer name of its time zone (Req. 506).
+
+### Assertion expectation:
+The ten time zones with summer time give AKDT to NZDT in their order; a failure shows both lists.
+
+## Test 424
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 345-348
+
+### Purpose:
+Verify that "Local", while ticked, shows a date played in the computer's time, summer time included (Req. 507).
+
+### Assertion expectation:
+A date played on 1 July shows the time of day that `chrono::Local` gives for it.
+
+## Test 425
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 350-354
+
+### Purpose:
+Verify that a date played is shown in the standard time of the computer with "Local" while unticked (Req. 508).
+
+### Assertion expectation:
+A date played on 1 July shows the time of day of the lesser offset of January and July.
+
+## Test 426
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 356-361
+
+### Purpose:
+Verify that a date played is followed by the name of its offset with "Local" (Req. 509).
+
+### Assertion expectation:
+Unticked, "Local" shows a date played as the whole hour of the computer's standard offset does.
+
+## Test 427
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 363-366
+
+### Purpose:
+Verify that the checkbox of daylight savings is disabled while the time zone chosen has no summer time (Req. 510).
+
+### Assertion expectation:
+`Zone::Utc.has_summer()`, which enables the checkbox, is false.
+
+## Test 428
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 368-371
+
+### Purpose:
+Verify that a checkbox "Show seconds" stands under "Time" (Req. 511).
+
+### Assertion expectation:
+With the tab clicked, `Show seconds` is shown.
+
+## Test 429
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 373-376
+
+### Purpose:
+Verify that "Show seconds" is ticked when no setting has been saved (Req. 512).
+
+### Assertion expectation:
+`Time::default().seconds` is true.
+
+## Test 430
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 378-381
+
+### Purpose:
+Verify that the time of day of a date played is shown without its seconds while "Show seconds" is unticked (Req. 513).
+
+### Assertion expectation:
+The date played of 12:28:56 UTC ends with ` 12:28 UTC`.
+
+## Test 431
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 383-386
+
+### Purpose:
+Verify that "Show seconds" does not change how a game length is shown (Req. 514).
+
+### Assertion expectation:
+Unticked, the "Length" cell of a recording of one second has the text `00:00:01`.
+
+## Test 432
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 388-391
+
+### Purpose:
+Verify that no choice under "Time" changes how a game length is shown (Req. 515).
+
+### Assertion expectation:
+With every choice of time changed, the "Length" cell has the text `00:00:01`.
+
+## Test 433
+
+### File residence:
+`tests/gui/global_tab.rs`, lines 393-396
+
+### Purpose:
+Verify that no choice under "Time" changes how the time of a chat message is shown (Req. 516).
+
+### Assertion expectation:
+A chat message said after one second is written starting `[00:00:01]`.
+
+## Test 434
+
+### File residence:
+`tests/gui/table_browsed.rs`, lines 307-315
+
+### Purpose:
+Prevent the search bar from losing the keyboard when the detail pane disappears (regression, Req. 438).
+
+### Assertion expectation:
+With a recording selected, "arena" then "zzz" typed leave no recording shown: `Arena` is not shown.
+
+## Test 435
+
+### File residence:
 `tests/rules.rs`, lines 48-54
 
 ### Purpose:
@@ -3010,7 +5254,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 249
+## Test 436
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

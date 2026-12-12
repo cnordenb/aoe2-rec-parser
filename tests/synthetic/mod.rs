@@ -2,7 +2,10 @@
 
 use miniz_oxide::deflate::compress_to_vec;
 
-const SAVE_VERSION: u32 = 0x0044_E666;
+const SAVE_VERSION: f32 = 68.9;
+pub const SAVE_64_3: f32 = 64.3;
+pub const SAVE_37: f32 = 37.0;
+pub const SAVE_20_16: f32 = 20.16;
 const BUILD: u32 = 185_872;
 const META: [u32; 8] = [5, 500, 1, 1, 1, 0, 0, 0];
 const SEPARATOR: [u8; 4] = [0xA3, 0x5F, 0x02, 0x00];
@@ -37,6 +40,7 @@ impl Slot {
 
 #[derive(Clone)]
 pub struct Game {
+    pub save: f32,
     pub timestamp: u32,
     pub map_dimension: u32,
     pub map: u32,
@@ -60,6 +64,7 @@ pub struct Game {
 impl Default for Game {
     fn default() -> Self {
         Self {
+            save: SAVE_VERSION,
             timestamp: 0,
             map_dimension: 120,
             map: 9,
@@ -93,47 +98,134 @@ fn text(value: &str) -> Vec<u8> {
     bytes
 }
 
-fn slot(slot: &Slot) -> Vec<u8> {
+fn slot(slot: &Slot, save: f32) -> Vec<u8> {
+    let newest = save >= 66.3;
     let mut bytes = words(&[0]);
     bytes.extend(slot.colour.to_le_bytes());
     bytes.extend([0xFF, 0x02, slot.team as u8]);
     bytes.extend([0u8; 9]);
-    bytes.extend(words(&[slot.civilization, 0]));
+    bytes.extend(words(&[slot.civilization]));
+    bytes.extend(since(save, 61.5, 4));
     bytes.extend(text(""));
     bytes.push(0);
     bytes.extend(text(""));
     bytes.extend(text(slot.name));
-    bytes.extend(text(slot.name));
+    if newest {
+        bytes.extend(text(slot.name));
+    }
     bytes.extend(words(&[slot.kind, slot.profile, 0]));
     bytes.extend(slot.number.to_le_bytes());
-    bytes.extend([0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 100, 0, 0, 0, 0, 0, 0, 0]);
+    bytes.extend(vec![0u8; if save >= 25.22 { 0 } else { 8 }]);
+    bytes.extend([0, 0]);
+    bytes.extend(since(save, 25.06, 8));
+    bytes.extend(since(save, SAVE_64_3, 4));
+    if newest {
+        bytes.extend(text(""));
+    }
+    bytes
+}
+
+fn since(save: f32, version: f32, bytes: usize) -> Vec<u8> {
+    vec![0u8; if save >= version { bytes } else { 0 }]
+}
+
+fn version(save: f32) -> Vec<u8> {
+    if save < SAVE_37 {
+        return save.to_le_bytes().to_vec();
+    }
+    let number = if save == SAVE_37 { 37 } else { (f64::from(save) * 65536.0).round() as u32 };
+    let mut bytes = (-1.0f32).to_le_bytes().to_vec();
+    bytes.extend(words(&[number]));
+    bytes
+}
+
+fn unused_slot(extra: usize) -> Vec<u8> {
+    let mut bytes = vec![0u8; 12 + extra];
     bytes.extend(text(""));
+    bytes.push(0);
+    bytes.extend(text("").repeat(2));
+    bytes.extend(vec![0u8; 38 + extra]);
+    bytes
+}
+
+fn lobby(game: &Game) -> Vec<u8> {
+    let mut bytes = vec![0u8; 11];
+    bytes.extend(words(&[0]));
+    bytes.extend(text("SUBSCRIBEDMODS"));
+    bytes.extend(words(&[1, 0, 0]));
+    bytes.extend(words(&[1; 20]));
+    bytes.extend(words(&[2, 0, 0]));
+    bytes.extend(vec![0u8; if game.save >= 25.22 { 0 } else { 57 * 4 }]);
+    bytes.extend(words(&[1, 0, 0]));
+    bytes.extend(text("ai"));
+    bytes.extend([0u8; 20]);
+    bytes.extend(since(game.save, 25.02, 8));
+    bytes.extend(text("lobby"));
+    bytes.extend(since(game.save, 25.22, 8));
+    bytes.extend(text("mod"));
+    bytes.extend([0u8; 42]);
+    bytes.extend(since(game.save, 25.06, 21));
+    bytes.extend(since(game.save, 25.22, 4));
+    bytes.extend(since(game.save, 26.16, 8));
+    bytes.extend(since(game.save, 37.0, 3));
+    bytes.extend(text(""));
+    bytes.extend([0u8; 8]);
+    bytes.extend(since(game.save, 37.0, 8));
+    bytes.extend(words(&[1]));
+    bytes.push(7);
+    bytes.extend([0u8; 4096 + 118]);
+    bytes.extend(words(&[game.map_dimension]));
+    bytes
+}
+
+fn slots(game: &Game) -> Vec<u8> {
+    let all = game.save >= 66.3 || game.save < SAVE_37;
+    let mut slots = game.slots.clone();
+    if all {
+        slots.resize(8, Slot::empty());
+    }
+    let mut bytes: Vec<u8> = slots.iter().flat_map(|s| slot(s, game.save)).collect();
+    bytes.extend([0u8; 12]);
+    if !all {
+        let extra = if game.save >= 61.5 { 4 } else { 0 };
+        bytes.extend(unused_slot(extra).repeat(8 - slots.len()));
+    }
     bytes
 }
 
 fn settings(game: &Game) -> Vec<u8> {
-    let mut bytes = words(&[0, 1000, 1, 1, 2, 3, game.map_dimension, game.map, game.map, game.reveal_map]);
+    let older = game.save < 61.5;
+    let first = if older { u32::from(game.difficulty) } else { game.map_dimension };
+    let mut bytes = words(&[0, 1000, 1, 1, 2, 3, first, game.map, game.map, game.reveal_map]);
     bytes.extend(words(&[game.victory, game.resources, game.starting_age, 5, game.game_type]));
     bytes.extend(SEPARATOR.repeat(2));
     bytes.extend(game.speed.to_le_bytes());
     bytes.extend(words(&[game.treaty, game.population, game.slots.len() as u32, 8, 0]));
     bytes.extend(SEPARATOR);
-    bytes.extend([0, 1, game.difficulty, 0, game.full_tech_tree, 0, game.lock_teams, game.lock_speed, 1]);
+    bytes.extend(vec![0u8; if older { 0 } else { 1 }]);
+    bytes.extend([1, game.difficulty, 0, game.full_tech_tree, 0, game.lock_teams, game.lock_speed, 1]);
     bytes.extend([game.cheats, 1, 1, 1, 0, 1, 1]);
-    bytes.extend([0u8; 14]);
-    let mut slots = game.slots.clone();
-    slots.resize(8, Slot::empty());
-    slots.iter().for_each(|s| bytes.extend(slot(s)));
     bytes.extend([0u8; 12]);
+    bytes.extend(since(game.save, 25.06, 1));
+    bytes.extend(since(game.save, 50.1, 1));
+    bytes.extend(slots(game));
     bytes.extend(SEPARATOR);
     bytes.extend([game.ranked, 1]);
+    if older {
+        bytes.extend(lobby(game));
+    }
     bytes
 }
 
 pub fn recording(game: &Game, operations: &[Vec<u8>]) -> Vec<u8> {
     let mut header = b"VER 9.4\0".to_vec();
-    header.extend((-1.0f32).to_le_bytes());
-    header.extend(words(&[SAVE_VERSION, BUILD, game.timestamp]));
+    header.extend(version(game.save));
+    if game.save >= 25.22 {
+        header.extend(words(&[BUILD]));
+    }
+    if game.save >= 26.16 {
+        header.extend(words(&[game.timestamp]));
+    }
     header.extend(settings(game));
     header.extend([0u8; 64]);
     let compressed = compress_to_vec(&header, 6);

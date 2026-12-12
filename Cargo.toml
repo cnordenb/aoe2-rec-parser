@@ -1,6 +1,6 @@
 [package]
 name = "aoe2-rec-parser"
-version = "26.12.3"
+version = "26.12.4"
 edition = "2024"
 license = "MIT"
 publish = false
@@ -14,6 +14,7 @@ name = "aoe2-rec-parser"
 path = "src/gui/main.rs"
 
 [dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 eframe = { version = "0.38", features = ["persistence"] }
 miniz_oxide = "0.9.1"
 rfd = "0.18.0"
@@ -61,5 +62,38 @@ path = "tests/fetch/cancelled_fetch.rs"
 name = "reviewed_window"
 path = "tests/gui/window_drawn.rs"
 
+[[test]]
+name = "rows_arriving"
+path = "tests/fetch/arriving.rs"
+
+[[test]]
+name = "rows_delayed"
+path = "tests/fetch/delayed.rs"
+
+[[test]]
+name = "rows_browsed"
+path = "tests/gui/table_browsed.rs"
+
+[[test]]
+name = "rows_by_global"
+path = "tests/gui/global_tab.rs"
+
+[[test]]
+name = "rows_dragged"
+path = "tests/gui/table_dragged.rs"
+
+[[test]]
+name = "rows_looking"
+path = "tests/gui/table_look.rs"
+
+[[test]]
+name = "rows_older"
+path = "tests/synthetic/old_patches.rs"
+
+[[test]]
+name = "rows_shown"
+path = "tests/gui/table_columns.rs"
+
 [build-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
 winresource = "0.1.34"

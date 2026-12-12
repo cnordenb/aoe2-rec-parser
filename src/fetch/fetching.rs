@@ -9,6 +9,21 @@ use crate::{Held, LoadError, Progress, Selected, Stage, load_held};
 
 pub type Loaded = Vec<Result<Held, LoadError>>;
 pub type Ask<'a> = &'a mut dyn FnMut(&Request) -> Result<Vec<u8>, Failure>;
+pub type Tell<'a> = &'a mut dyn FnMut(Told);
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Arrived {
+    pub held: Held,
+    pub player: Selected,
+    pub unlimited: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Told {
+    Progress(Progress),
+    Before(usize),
+    Fetched(Box<Arrived>),
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
@@ -131,17 +146,17 @@ pub fn fetch(
     wanted: (FetchCount, FetchKind),
     folder: &Path,
     ask: Ask,
-    report: &mut dyn FnMut(Progress),
+    tell: Tell,
 ) -> Result<Batch, FetchError> {
-    report(Progress { stage: Stage::Listing, done: 0, total: 0 });
+    tell(Told::Progress(Progress { stage: Stage::Listing, done: 0, total: 0 }));
     let list = ask(&Request::get(list_url(profile, wanted))).map_err(|failure| FetchError::List(failure.to_string()))?;
     let games = matches(&list, profile, wanted).map_err(FetchError::List)?;
     if games.is_empty() {
         return Err(FetchError::Empty(profile, wanted.1));
     }
-    let selected = Some(Selected { name: player_name(profile, ask), profile_id: Some(profile) });
-    let (loaded, warnings) = fetch_all(&games, folder, ask, report);
-    Ok(Batch { loaded, warnings, unlimited: false, selected, streak: None })
+    let player = Selected { name: player_name(profile, ask), profile_id: Some(profile) };
+    let (loaded, warnings) = fetch_all(&games, folder, ask, &mut |held| tell(shown(held, &player, false)));
+    Ok(Batch { loaded, warnings, unlimited: false, selected: Some(player), streak: None })
 }
 
 fn stopped(rest: &[Match], why: &Failure) -> String {
@@ -150,22 +165,36 @@ fn stopped(rest: &[Match], why: &Failure) -> String {
     format!("Fetching stopped, as {why}. Not fetched: {ids}.")
 }
 
-pub(super) fn fetch_all(
-    games: &[Match],
-    folder: &Path,
-    ask: Ask,
-    report: &mut dyn FnMut(Progress),
-) -> (Loaded, Vec<String>) {
+pub(super) enum Step<'a> {
+    Progress(Progress),
+    Before(usize),
+    Fetched(&'a Held),
+}
+
+pub(super) fn shown(step: Step, player: &Selected, unlimited: bool) -> Told {
+    match step {
+        Step::Progress(progress) => Told::Progress(progress),
+        Step::Before(index) => Told::Before(index),
+        Step::Fetched(held) => {
+            Told::Fetched(Box::new(Arrived { held: held.clone(), player: player.clone(), unlimited }))
+        }
+    }
+}
+
+pub(super) fn fetch_all(games: &[Match], folder: &Path, ask: Ask, tell: &mut dyn FnMut(Step)) -> (Loaded, Vec<String>) {
     let total = games.len();
-    report(Progress { stage: Stage::Fetching, done: 0, total });
+    tell(Step::Progress(Progress { stage: Stage::Fetching, done: 0, total }));
     let mut loaded = Vec::new();
     for (index, game) in games.iter().enumerate() {
+        tell(Step::Before(index));
         let zip = download(game, ask);
         if let Err(why @ (Failure::TooMany(_) | Failure::Cancelled)) = &zip {
             return (loaded, vec![stopped(&games[index..], why)]);
         }
-        loaded.push(keep(game, zip, folder));
-        report(Progress { stage: Stage::Fetching, done: index + 1, total });
+        let kept = keep(game, zip, folder);
+        kept.iter().for_each(|held| tell(Step::Fetched(held)));
+        loaded.push(kept);
+        tell(Step::Progress(Progress { stage: Stage::Fetching, done: index + 1, total }));
     }
     (loaded, Vec::new())
 }

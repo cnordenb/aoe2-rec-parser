@@ -1,3 +1,4 @@
+use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -32,6 +33,24 @@ pub fn retrying<'a>(
             if wait(seconds) { ask(request) } else { Err(Failure::Cancelled) }
         }
         answer => answer,
+    }
+}
+
+#[derive(Default)]
+pub struct Pacing {
+    retried: Cell<bool>,
+}
+
+impl Pacing {
+    pub fn noting<'a>(&'a self, mut wait: impl FnMut(u64) -> bool + 'a) -> impl FnMut(u64) -> bool + 'a {
+        move |seconds| {
+            self.retried.set(true);
+            wait(seconds)
+        }
+    }
+
+    pub fn delay(&self, index: usize, seconds: u64) -> u64 {
+        if self.retried.replace(false) || index == 0 { 0 } else { seconds }
     }
 }
 

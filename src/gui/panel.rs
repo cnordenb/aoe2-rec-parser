@@ -1,9 +1,5 @@
-use crate::{Averages, Recording, averages, pickable, shown};
+use crate::{Averages, Labels, Recording, averages, pickable, shown};
 use eframe::egui::{self, Ui};
-
-fn percent(rate: Option<f64>) -> String {
-    shown(rate.map(|rate| format!("{:.0}%", rate * 100.0)))
-}
 
 fn whole(value: Option<f64>) -> String {
     shown(value.map(|value| format!("{value:.0}")))
@@ -23,34 +19,34 @@ fn picker(ui: &mut Ui, recordings: &[&Recording], picked: &mut Vec<u32>) {
     });
 }
 
-fn table(ui: &mut Ui, found: &Averages) {
+fn table(ui: &mut Ui, found: &Averages, labels: Labels) {
     egui::Grid::new("averages").num_columns(3).striped(true).show(ui, |ui| {
         ui.label("Mean length");
         ui.label(found.mean_length.to_string());
         ui.end_row();
         if let Some(pooled) = found.pooled_apm {
-            ui.label("Pooled APM");
+            ui.label(labels.text("Pooled APM"));
             ui.label(format!("{pooled:.0}"));
             ui.end_row();
         }
         if !found.chosen.is_empty() {
             ui.strong("Player");
-            ui.strong("Mean APM");
+            ui.strong(labels.text("Mean APM"));
             ui.strong("Win rate");
             ui.end_row();
         }
         for chosen in &found.chosen {
             ui.label(&chosen.name);
-            ui.label(whole(chosen.mean_apm));
-            ui.label(percent(chosen.win_rate));
+            ui.label(labels.text(&whole(chosen.mean_apm)));
+            ui.label(labels.text(&chosen.win_rate_shown()));
             ui.end_row();
         }
     });
 }
 
-pub fn show(ui: &mut Ui, recordings: &[&Recording], picked: &mut Vec<u32>) {
+pub fn show(ui: &mut Ui, recordings: &[&Recording], picked: &mut Vec<u32>, labels: Labels) {
     let Some(found) = averages(recordings, picked) else { return };
     ui.heading("Averages");
-    table(ui, &found);
+    table(ui, &found, labels);
     picker(ui, recordings, picked);
 }

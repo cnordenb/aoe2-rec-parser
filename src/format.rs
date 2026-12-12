@@ -1,22 +1,30 @@
 use std::fmt;
 
 const SECONDS_PER_DAY: u32 = 86_400;
-const NOT_AVAILABLE: &str = "N/A";
+pub(crate) const NOT_AVAILABLE: &str = "N/A";
 
 pub fn shown<T: fmt::Display>(value: Option<T>) -> String {
     value.map_or_else(|| String::from(NOT_AVAILABLE), |known| known.to_string())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct PlayedAt(u32);
+pub struct PlayedAt(Option<u32>);
 
 impl PlayedAt {
     pub fn from_unix(seconds: u32) -> Self {
-        Self(seconds)
+        Self(Some(seconds))
+    }
+
+    pub fn unknown() -> Self {
+        Self(None)
+    }
+
+    pub fn unix(&self) -> Option<u32> {
+        self.0
     }
 }
 
-fn civil_date(days: i64) -> (i64, i64, i64) {
+pub(crate) fn civil_date(days: i64) -> (i64, i64, i64) {
     let shifted = days + 719_468;
     let era = shifted.div_euclid(146_097);
     let day_of_era = shifted.rem_euclid(146_097);
@@ -41,8 +49,9 @@ pub(crate) fn unix_seconds(year: i64, month: i64, day: i64, clock: [i64; 3]) -> 
 
 impl fmt::Display for PlayedAt {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let (year, month, day) = civil_date(i64::from(self.0 / SECONDS_PER_DAY));
-        write!(f, "{year:04}-{month:02}-{day:02} {} UTC", Clock(u64::from(self.0 % SECONDS_PER_DAY)))
+        let Some(seconds) = self.0 else { return f.write_str(NOT_AVAILABLE) };
+        let (year, month, day) = civil_date(i64::from(seconds / SECONDS_PER_DAY));
+        write!(f, "{year:04}-{month:02}-{day:02} {} UTC", Clock(u64::from(seconds % SECONDS_PER_DAY)))
     }
 }
 

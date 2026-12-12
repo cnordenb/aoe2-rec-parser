@@ -5,6 +5,7 @@ use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
 
+use crate::table::columns::Column;
 use crate::{Recording, parse};
 
 pub const MAX_HELD: usize = 500;
@@ -85,59 +86,12 @@ impl fmt::Display for Progress {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Column {
-    DatePlayed,
-    Map,
-    Length,
-    TeamFormat,
-    GameType,
-    Ranked,
-    DropDisconnect,
-}
-
-impl Column {
-    pub const ALL: [Column; 7] = [
-        Self::DatePlayed,
-        Self::Map,
-        Self::Length,
-        Self::TeamFormat,
-        Self::GameType,
-        Self::Ranked,
-        Self::DropDisconnect,
-    ];
-
-    pub fn heading(self) -> &'static str {
-        match self {
-            Self::DatePlayed => "Date played",
-            Self::Map => "Map",
-            Self::Length => "Length",
-            Self::TeamFormat => "Team format",
-            Self::GameType => "Game type",
-            Self::Ranked => "Ranked",
-            Self::DropDisconnect => "Drop/Disconnect",
-        }
-    }
-
-    pub fn value(self, recording: &Recording) -> String {
-        match self {
-            Self::DatePlayed => recording.played_at.to_string(),
-            Self::Map => crate::shown(recording.settings.map),
-            Self::Length => recording.length.to_string(),
-            Self::TeamFormat => recording.team_format(),
-            Self::GameType => crate::shown(recording.settings.game_type),
-            Self::Ranked => String::from(recording.ranked_text()),
-            Self::DropDisconnect => String::from(if recording.has_winner() { "No" } else { "Yes" }),
-        }
-    }
-
-    fn order(self, a: &Recording, b: &Recording) -> Ordering {
-        match self {
-            Self::DatePlayed => a.played_at.cmp(&b.played_at),
-            Self::Length => a.length.cmp(&b.length),
-            _ => self.value(a).cmp(&self.value(b)),
-        }
-    }
+#[derive(Default)]
+enum Arrival {
+    #[default]
+    Idle,
+    Awaited(Mode),
+    Shown,
 }
 
 #[derive(Default)]
@@ -146,7 +100,9 @@ pub struct Collection {
     pub errors: Vec<LoadError>,
     pub skipped: Vec<String>,
     sorted: Option<(Column, bool)>,
+    arrival: Arrival,
     pub selected: Option<usize>,
+    pub search: String,
     pub player: Option<crate::Selected>,
     pub streaks: std::collections::HashMap<u32, crate::Streak>,
 }
@@ -162,29 +118,61 @@ impl Collection {
     }
 
     fn accept_up_to(&mut self, loaded: Vec<Result<Held, LoadError>>, mode: Mode, limit: usize) {
-        self.errors.clear();
-        self.skipped.clear();
-        self.player = None;
-        let mut kept = if mode == Mode::Add { self.recordings.clone() } else { Vec::new() };
-        let before = kept.len();
+        self.start_fetch(mode);
         for result in loaded {
             match result {
-                Ok(held) if kept.len() < limit => kept.push(held),
-                Ok(held) => self.skipped.push(held.file),
+                Ok(held) => self.place(held, None, limit),
                 Err(error) => self.errors.push(error),
             }
         }
-        if kept.len() > before {
-            self.recordings = kept;
-            self.arrange();
+        self.arrival = Arrival::Idle;
+    }
+
+    pub fn start_fetch(&mut self, mode: Mode) {
+        self.errors.clear();
+        self.skipped.clear();
+        self.player = None;
+        self.arrival = Arrival::Awaited(mode);
+    }
+
+    pub fn arrive(&mut self, arrived: crate::Arrived) {
+        let limit = if arrived.unlimited { usize::MAX } else { MAX_HELD };
+        self.place(arrived.held, Some(arrived.player), limit);
+    }
+
+    fn place(&mut self, held: Held, player: Option<crate::Selected>, limit: usize) {
+        if let Arrival::Awaited(mode) = std::mem::replace(&mut self.arrival, Arrival::Shown) {
+            self.begin(mode, player);
+        }
+        if self.recordings.len() < limit {
+            self.insert(held);
+        } else {
+            self.skipped.push(held.file);
         }
     }
 
-    pub fn footer(&self) -> String {
-        match self.recordings.len() {
-            1 => String::from("1 match"),
-            count => format!("{count} matches"),
+    fn begin(&mut self, mode: Mode, player: Option<crate::Selected>) {
+        if mode == Mode::Replace {
+            self.recordings.clear();
+            self.selected = None;
         }
+        self.player = player;
+    }
+
+    fn insert(&mut self, held: Held) {
+        let at = self.sorted.map_or(self.recordings.len(), |(column, ascending)| {
+            let after = if ascending { Ordering::Greater } else { Ordering::Less };
+            let order = |other: &Held| column.order(&other.recording, &held.recording, self.player.as_ref());
+            self.recordings.partition_point(|other| order(other) != after)
+        });
+        self.selected = self.selected.map(|index| index + usize::from(index >= at));
+        self.recordings.insert(at, held);
+    }
+
+    pub fn footer(&self) -> String {
+        let held = self.recordings.len();
+        let unit = if held == 1 { "match" } else { "matches" };
+        if self.searching() { format!("{}/{held} {unit}", self.shown().len()) } else { format!("{held} {unit}") }
     }
 
     pub fn toggle(&mut self, index: usize) {
@@ -203,17 +191,25 @@ impl Collection {
 
     pub fn take(&mut self, batch: crate::Batch, mode: Mode) {
         let limit = if batch.unlimited { usize::MAX } else { MAX_HELD };
-        self.accept_up_to(batch.loaded, mode, limit);
-        self.selected = None;
+        let whole = matches!(self.arrival, Arrival::Idle);
+        if whole {
+            self.start_fetch(mode);
+            self.selected = None;
+        }
+        for result in batch.loaded {
+            match result {
+                Ok(held) if whole => self.place(held, batch.selected.clone(), limit),
+                Ok(_) => {}
+                Err(error) => self.errors.push(error),
+            }
+        }
         let profile = batch.selected.as_ref().and_then(|selected| selected.profile_id);
         if let (Some(profile), Some(streak)) = (profile, batch.streak) {
             self.streaks.insert(profile, streak);
         }
-        self.player = batch.selected;
-    }
-
-    pub fn start_fetch(&mut self) {
-        self.player = None;
+        if let Arrival::Awaited(_) = std::mem::take(&mut self.arrival) {
+            self.player = batch.selected;
+        }
     }
 
     pub fn select(&mut self, index: usize) {
@@ -257,7 +253,8 @@ impl Collection {
 
     fn arrange(&mut self) {
         let Some((column, ascending)) = self.sorted else { return };
-        self.recordings.sort_by(|a, b| column.order(&a.recording, &b.recording));
+        let player = self.player.as_ref();
+        self.recordings.sort_by(|a, b| column.order(&a.recording, &b.recording, player));
         if !ascending {
             self.recordings.reverse();
         }

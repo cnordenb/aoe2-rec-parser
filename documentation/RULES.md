@@ -32,7 +32,7 @@ Rule 12: No LOC may exceed 120 characters. This applies to code.
 
 Rule 13: No file may exceed 400 LOC. This applies to code.  
 
-Rule 14: No folder may exceed 7 files. Root may exceptionally contain up to 8 files. This rule does not apply to  
+Rule 14: No folder may exceed 7 files. Root may exceptionally contain up to 8 files. This rule does not apply to assets nor  
 documentation/DEVLOG/.  
 
 Rule 15: No two files in this project may have identical file name. This rule does not apply to "SKILL.md".  

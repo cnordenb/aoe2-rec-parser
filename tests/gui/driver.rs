@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -99,6 +101,22 @@ impl Driver {
 
     pub fn click(&mut self, label: &str) {
         self.click_at(self.place_of(label).center());
+    }
+
+    pub fn drag(&mut self, from: Pos2, to: Pos2) {
+        let press = |pos, pressed| {
+            Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }
+        };
+        self.frame_with(vec![Event::PointerMoved(from), press(from, true)], Vec::new());
+        self.frame_with(vec![Event::PointerMoved(from + (to - from) / 2.0)], Vec::new());
+        self.frame_with(vec![Event::PointerMoved(to)], Vec::new());
+        self.frame_with(vec![press(to, false)], Vec::new());
+        self.frames(5);
+    }
+
+    pub fn type_text(&mut self, text: &str) {
+        self.frame_with(vec![Event::Text(String::from(text))], Vec::new());
+        self.frames(3);
     }
 
     pub fn click_at(&mut self, pos: Pos2) {

@@ -1,6 +1,7 @@
 mod body;
 mod chat;
 mod header;
+mod older;
 mod players;
 mod postgame;
 mod reader;
@@ -14,6 +15,7 @@ pub fn parse(file: &[u8]) -> Result<Recording, ParseError> {
     let ratings = postgame::ratings(body.postgame)?;
     let mut recording = Recording {
         played_at: header.played_at,
+        build: header.build,
         length: GameLength::from_millis(body.millis),
         settings: header.settings,
         players: players::present(header.slots),

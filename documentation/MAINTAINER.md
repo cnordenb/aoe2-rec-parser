@@ -5,6 +5,7 @@
    - [Files and folders](#files-and-folders)
    - [Diagram](#diagram)
    - [How a recording is laid out](#how-a-recording-is-laid-out)
+   - [The columns of the recording list](#the-columns-of-the-recording-list)
    - [How recordings are fetched](#how-recordings-are-fetched)
    - [How a report is made](#how-a-report-is-made)
    - [Tests](#tests)
@@ -42,7 +43,8 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | --- | --- |
 | `src/lib.rs` | The data of a recording: `Recording`, `Settings`, `Player`, `ChatMessage`, and how each is shown, the rows of the detail pane's match details with "Winner" among them; and `Selected`, the selected player, with `player_card`, the rows of the player card. |
 | `src/parse.rs` | `parse`, which turns the bytes of a recording into a `Recording`, using the files in `src/parse/`. |
-| `src/parse/header.rs` | Unpacks the header and reads the date played, the settings and the eight player slots. |
+| `src/parse/header.rs` | Unpacks the header and reads the save version, the date played, the settings and the player slots. `Save` says what a save version holds. |
+| `src/parse/older.rs` | For a recording older than save version 61.5, walks on through the header to the map, where its size is. |
 | `src/parse/players.rs` | Reads one player slot, and decides each player's outcome from who resigned. |
 | `src/parse/body.rs` | Reads the body, operation by operation: the game length, each player's commands, resignations and chat. |
 | `src/parse/chat.rs` | Turns a chat line's JSON into a `ChatMessage`: its sender, its audience and its text or taunt. |
@@ -50,23 +52,29 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `src/parse/reader.rs` | `Reader`, which takes bytes from the front of a slice and fails if it ends too early. |
 | `src/names.rs`, `src/names/` | The tables that turn ids into names: maps, civilizations, game types, colours, taunts and settings. |
 | `src/format.rs` | `PlayedAt`, `GameLength`, and `shown`, which writes "N/A" for a value that is not known. |
-| `src/load.rs` | `load`, `Collection` (the recordings held, at most 500 save a win streak, which are ticked, and the footer bar's text), `Column` (the recording list), `Progress`, and `savegame_folder`. |
+| `src/load.rs` | `load`, `Collection` (the recordings held, at most 500 save a win streak, which are ticked, and the footer bar's text), `Progress`, and `savegame_folder`. |
+| `src/table/columns.rs` | `Column`, the columns of the recording list: their headings, which are shown, the `Cell` of each for a recording, and their order when sorted. |
+| `src/table/pictures.rs` | `Icon`, a picture built into the program, which a cell stands after: the icons of `assets/ui/`, and the pictures of maps and civilisations found by name. |
+| `src/table/arrangement.rs` | `Display`, whether icons, labels or both are shown, and `Arrangement`, the order and widths the user gave the columns. |
+| `src/table/clock.rs` | `Time`, the choices under "Time" of the "Global" tab, which writes a date played in a time zone, with its summer time and name. Uses `chrono` for the computer's time zone. |
+| `src/table/global.rs` | `Global`, the choices of the "Global" tab, which gives the cells of the recording list and the detail pane, and `Labels`, "Brief" or "Verbose". |
+| `src/table/browsing.rs` | What the search bar, the arrow keys and a click with Shift or Ctrl do to the recordings held. |
 | `src/averages.rs` | `averages`, the numbers of the averages panel, and `pickable`, the players the user may pick. |
 | `src/export.rs` | The two CSV exports. |
-| `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
+| `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch and the match fetch delay, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
 | `src/report/` | Reporting a player: which matches are included, `violations.rs`, the body, `text.rs`, the folder with `report.txt` and the zip files, `writing.rs`, and the three steps of making it, `steps.rs`; see [How a report is made](#how-a-report-is-made). |
 | `src/gui/main.rs` | The program, and the only file of `src/gui/` outside the library. Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
 | `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the footer bar, and where each part is drawn. |
 | `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
 | `src/gui/list.rs`, `detail.rs`, `panel.rs` | The recording list, the detail pane and the averages panel. |
-| `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, the "Help" menu and its "Support" and "About" windows, `help.rs`, the program's icon and the external icon, `icons.rs`, the "Report player" window, `report.rs`, which also opens the report's folder and the support form, and its progress window, `progress.rs`. |
+| `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, the "Help" menu and its "Support" and "About" windows, `help.rs`, the program's icon, the external icon and the icons of the recording list's cells, `icons.rs`, the "Report player" window, `report.rs`, which also opens the report's folder and the support form, and its progress window, `progress.rs`. |
 | `src/gui/steam_ids.rs` | Looks up the selected player's Steam ID on a thread of its own, and keeps each answer until the program closes. |
 
 ### Files and folders
 
 | File or folder | What it holds |
 | --- | --- |
-| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `draft_REQUIREMENTS.md` (requirements drafted and not yet added), `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
+| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
 | `README.md` | Introduces the project. |
 | `LICENSE` | The terms under which anyone may use the project. |
 | `AGENTS.md` | What an AI agent must know before it changes anything here: what to read first, what it must never do, and when a change is done. |
@@ -80,8 +88,8 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `Cargo.toml`, `Cargo.lock` | The package, its dependencies, and the exact versions of them that are used. |
 | `src/` | The code: the library, and in `src/gui/` the window. See [How the code works](#how-the-code-works). |
 | `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports, `tests/gui/` those of the window and `tests/help/` those of the "Help" menu. |
-| `assets/` | Files that are not code: `aoe2-rec-parser.ico`, the program's icon, and `external.ico`, shown after each link that opens a web page. |
-| `build/resources.rs` | Run by Cargo before building, as `Cargo.toml`'s `build` says: puts the program's icon into `aoe2-rec-parser.exe` with `winresource`. |
+| `assets/` | Files that are not code. `assets/icons/` holds `aoe2-rec-parser.ico`, the program's icon, and `external.ico`, shown after each link that opens a web page. `assets/ui/` holds the game's icons, `assets/maps/` its pictures of maps and `assets/civs/` those of civilisations; see [The columns of the recording list](#the-columns-of-the-recording-list). |
+| `build/resources.rs` | Run by Cargo before building, as `Cargo.toml`'s `build` says: puts the program's icon into `aoe2-rec-parser.exe` with `winresource`, and shrinks the pictures of `assets/maps/` and `assets/civs/` with `image` into Cargo's build folder, with a table of them that `src/table/pictures.rs` reads. |
 | `temp/` | Real recordings for trying the program; Git leaves this folder out. |
 
 ### Diagram
@@ -97,25 +105,41 @@ flowchart TD
     loader --> load
     parts --> report[report/: violations, writing]
     report --> lib
-    parts --> lib[lib.rs, averages.rs, export.rs]
+    parts --> lib[lib.rs, averages.rs, export.rs, table/columns.rs]
     load --> parse[parse.rs]
-    parse --> files[parse/: header, players, body, chat, postgame]
+    parse --> files[parse/: header, older, players, body, chat, postgame]
     files --> names[names.rs]
 ```
 
 ### How a recording is laid out
 
-The game does not document the format; what follows was found by reading a recording of the current patch. All
-numbers are little-endian.
+The game does not document the format; what follows was found by reading recordings of save versions 64.3 and 68.9,
+and from the parser aoc-mgz (github.com/happyleavesaoc/aoc-mgz) for the save versions before them. All numbers are
+little-endian.
 
 1. **The first 8 bytes:** where the header ends, as a number of bytes from the start of the file, then 4 bytes that
    are not used.
 2. **The header:** compressed with raw deflate. Unpacked, it starts with `VER 9.4` and a zero byte, then the number
-   `-1.0` as a float, which marks the save versions of the current game. Then come the save version, the build, and
-   the date played, in seconds since 1970-01-01 UTC. An older recording has no `-1.0` there and is refused.
+   save version. From save version 37 it is the float `-1.0` and then a number: 37 itself, or the save version
+   times 65536. Before 37 it is the float alone; below 12.97 the file is not of this game and is refused. Then
+   come the build, from 25.22, and the date played, from 26.16, in seconds since 1970-01-01 UTC. An older
+   recording has no date played, and `PlayedAt::unknown()` shows as "N/A".
    Then the game's settings: the map, the game type, the victory condition, the speed and the rest, each at a fixed
-   place that `game` in `src/parse/header.rs` names by its offset. Then eight player slots, used or not; a used slot
-   has a player number from 1 to 8. Last comes whether the game was ranked. The rest of the header is not read.
+   place that `game` in `src/parse/header.rs` names by its offset. Then the player slots; a used slot has a player
+   number from 1 to 8. Then comes whether the game was ranked. The rest of the header is read only for a recording
+   older than 61.5.
+   **What changes with the save version.** Every such place in the code asks `Save::since` or `Save::adds`, so
+   search for those to find them all:
+   - From 37 up to 66.3 only the used slots are listed as players, and the unused ones follow in a shorter form.
+     Before 37 and from 66.3 all eight are listed alike.
+   - From 61.5 the settings name the map size, as tiles a side, where they named the AI difficulty before, and the
+     AI difficulty is a byte among the flags. Older, the map size is read from the map itself, far into the header,
+     by `map_dimension` in `src/parse/older.rs`: past the lobby's strings and the AI's scripts, which end in 4096
+     zero bytes.
+   - A slot grew with time: a count of civilizations from 61.5, with that many numbers from 63; 4 bytes at its end
+     from 64.3; a second name from 66.3. The newest slots end with a text, read when one is there.
+   - The settings grew by a byte from 61.5, and by another after 50, and by more before: 8 bytes from 13.34 and
+     one from 25.06. A slot had 8 bytes more before 25.22, and 8 fewer before 25.06.
 3. **The body:** after the header, 32 bytes of settings, then operations to the end of the file. Each starts with
    its kind:
    - `1`, an action: its length, that many bytes, and 4 more. The first byte is the kind of action, the second the
@@ -130,6 +154,50 @@ numbers are little-endian.
 
 An unknown kind stops the parse with an error that names the kind and where it was found. When a game patch breaks
 the parsing, that error is the place to start: compare a new recording with the steps above, in `src/body.rs`.
+
+### The columns of the recording list
+
+`Column` in `src/table/columns.rs` lists the columns in the order they stand at first, and `HEADINGS` their headings
+in the same order. `Column::shown` gives the columns to draw: "Outcome", "APM" and "Civilisation" only while a player
+is selected, and none that `Options::hidden` holds, which the checkboxes of the "Table" tab of the Options window
+fill. `Column::cell` gives a `Cell` for a recording: its text and, where the value has one, an `Icon`. "Export
+recordings" writes the columns shown without a selected player, hidden or not, in the order of `Column`.
+
+An `Icon`, in `src/table/pictures.rs`, is a picture built into the program. Those of `assets/ui/` are named one by
+one there, as `Icon::WINNER`. Those of `assets/maps/` and `assets/civs/` are found by name: `build/resources.rs`
+shrinks every picture of the two folders to 64 pixels and writes a table of them, and `Icon::of_map` and
+`Icon::of_civilization` look a name up in it. A name and a picture match when they are the same once only letters
+and digits are kept, in lower case, and the picture's first word, as `rm_`, is left out: "Black Forest" matches
+`rm_black-forest.png`. To give a map or civilisation a picture, put a PNG file with such a name in the folder; a
+name without a picture is shown alone. `Look` in `icons.rs` makes a texture of an icon the first time it is drawn.
+
+`Display` in `src/table/arrangement.rs` is the choice of the "Table" tab's drop-down menu, and `Display::of` takes
+the icon or the text out of a `Cell` accordingly; `Look` applies it in the recording list, the detail pane and the
+player table. `Arrangement`, in the same file, holds the order the user dragged the columns into and the widths the
+user dragged them to. `list.rs` reports a heading dropped on another column as `Choice::Move` and a border dragged
+as `Choice::Widen`; a column with a width is drawn that wide and cut off, a column without one is as wide as its
+content. Both are kept in `Options`, and so between runs.
+
+`Global` in `src/table/global.rs` holds the choices of the "Global" tab: `Time`, in `src/table/clock.rs`, and
+`Labels`. The recording list asks `Global::cell` for each cell and the detail pane `Global::match_cells`, which
+write a date played by `Time::shown` and, with "Verbose", write a game type, a team format, "APM" and "N/A" out by
+`Labels`. `Time::shown` moves the date played to the `Zone` chosen, adds an hour when `summer` says the moment falls
+in the summer time that `turns` gives the zone, and ends with the zone's name from `NAMES`, as "EET" or "EEST".
+"Local" asks `chrono` for the computer's offset. CSV files and reports never pass through `Global`, so they stay
+"YYYY-MM-DD", in 24 hours and in UTC. To give a time zone a name or summer time, change `NAMES` or `turns`.
+
+`src/table/browsing.rs` holds what the search bar, the arrow keys and a click with Shift or Ctrl do to a
+`Collection`. `Collection::shown` gives the indexes of the recordings that match `Collection::search`: every word of
+the text must be part of what `searched` collects from a recording, in lower case. The recording list, the averages
+panel and the footer bar use `shown`; exports, "Remove selected" and reports use every recording held. `step` moves
+the selection for an arrow key, and `tick_by` ticks by a value for `TickBy`, which `list.rs` reports as
+`Choice::TickBy` when a value is clicked with Shift, Ctrl or both. The search bar has a fixed `Id`, "search bar", in
+`card` of `window.rs`: with an automatic one it lost the keyboard when the detail pane disappeared, as the window
+is then laid out anew.
+
+To add a column: add it to `Column`, `Column::ALL` and `HEADINGS` at its place, give it a value in `of_recording`
+or `cell`, and an order in `order` when its text does not sort rightly. For example, "Game version" is
+`shown(recording.build)`, "N/A" for a recording older than save version 25.22, which holds no build.
 
 ### How recordings are fetched
 
@@ -165,6 +233,26 @@ latest 9 matches when tried; a streak with more wins than it lists stops with "C
 
 Every fetch returns a `Batch`: the recordings, the warnings, and whether the limit of 500 applies, which
 `Collection::take` honours. The tests' made-up server, `tests/fetch/server.rs`, answers all four addresses.
+
+A fetch also tells what it is doing as it goes, through the function it is given as `Tell`. A `Told` in
+`fetching.rs` is one of three things: `Progress`, the text beside the spinner; `Before(index)`, said before the first
+request for each match; and `Fetched`, an `Arrived` with a recording just fetched, the profile ID's player and whether
+the limit of 500 applies. The window shows each recording at once: `Window::fetch` calls `Collection::start_fetch`,
+the thread in `loader.rs` sends each `Told` to the window, and `Loader::poll` hands each `Arrived` to
+`Collection::arrive`. The first arrival removes the recordings held before, when the option is "replace", and selects
+the player; each recording is put where the sort of the recording list puts it, by `Collection::insert`. When the
+fetch ends, `Collection::take` gets the whole `Batch` again; as the recordings have arrived already, it takes only
+the errors, the warnings and the win streak. A batch that was never started with `start_fetch`, such as dropped
+files, goes through the same steps in one go inside `take`.
+
+The match fetch delay is a `FetchDelay` in `count.rs`, 1 to 5 seconds: `Bounded` there is one number kept between
+two bounds, and `FetchCount` and `FetchDelay` are both made of it. The Options window keeps it as `fetch_delay`, and
+its checkbox as `delay_on`; `Options::delay` gives the seconds, 0 when unticked. `Window::pace` hands them to the
+running `Loader` on every frame, as `Signals::delay`, so a change holds from the next match. On `Told::Before`,
+`paced` in `src/gui/dialogs/profile.rs` sleeps that long, a tenth of a second at a time so that "Cancel Fetch" ends
+it, and does not pass the `Told` on, so "Fetching n/m" stays shown. `Pacing` in `http.rs` decides how long:
+`Pacing::delay` gives 0 before the first match and after a match for which a retry wait was waited, which
+`Pacing::noting`, wrapped round the function that waits, takes note of.
 
 The selected player's Steam ID comes from aoe2companion too, from
 `https://data.aoe2companion.com/api/profiles/8908806`, whose `steamId` is read by `src/fetch/steam.rs`. A player who
@@ -257,7 +345,13 @@ When you add, change or remove a test, update `TESTS.md`. Real recordings are ke
 names, so the tests build made-up recordings with `tests/synthetic/mod.rs`; when you learn a new field of the format,
 teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` and `tests/fetch/win_streak.rs` test
 fetching against a made-up server, `tests/fetch/server.rs`, and `tests/fetch/kinds_of_matches.rs` the choice of "Any"
-or "Ranked 1v1" against it, and `tests/fetch/cancelled_fetch.rs` "Cancel Fetch"; `tests/report/custom_report.rs`
+or "Ranked 1v1" against it, `tests/fetch/cancelled_fetch.rs` "Cancel Fetch", `tests/fetch/arriving.rs` the
+recordings shown as they are fetched and `tests/fetch/delayed.rs` the match fetch delay; `tests/gui/table_columns.rs` tests the columns added later and the tabs of
+the Options window, `tests/gui/table_look.rs` the icons, the pictures, the headers of the Options window and
+"Civilisation", `tests/gui/table_dragged.rs` the order and widths of the columns, `tests/gui/table_browsed.rs` the
+arrow keys, the clicks with Shift or Ctrl and the search bar, and `tests/gui/global_tab.rs` the "Global" tab, with
+the dates it tests written as seconds since 1970; `tests/synthetic/old_patches.rs` tests recordings of older save
+versions, for which `Game` has the field `save`; `tests/report/custom_report.rs`
 tests the "Custom" report. The server serves match lists, a win streak and zipped made-up recordings, and answers 429
 as often as `too_many_left` and `list_too_many` say; no test uses the network.
 
@@ -299,7 +393,7 @@ The first run of each sets itself up. What they write in the project, `.metrics/
 `RULES.md` has the full list; the tests and `check-rules.sh` check most of it.
 
 - No file over 400 lines of code, no function over 60, and no line over 120 characters.
-- No folder over 7 files, except `documentation/DEVLOG/`; the main folder may hold 8.
+- No folder over 7 files, except `assets/` and `documentation/DEVLOG/`; the main folder may hold 8.
 - No two files with the same name, except `SKILL.md`.
 - No comments in the code. Explain what needs explaining in this guide instead.
 - Every function scores under 10 with crapper (Rule 25 allows a test written for that). Keep drawing functions

@@ -7,7 +7,7 @@ use aoe2_rec_parser::{
     AutoRetry, Batch, Collection, Failure, FetchCount, FetchError, FetchKind, Mode, Progress, Request, Stage, SteamId,
     fetch, player_card, retrying, status_failure,
 };
-use server::{OPPONENT, PROFILE, Server, downloads, fetched_ids, listed};
+use server::{OPPONENT, PROFILE, Server, downloads, fetched_ids, listed, said};
 
 fn fetch_with(server: &mut Server, count: FetchCount, folder: &str) -> Result<Batch, FetchError> {
     let wanted = (count, FetchKind::Ranked1v1);
@@ -199,8 +199,8 @@ fn test_147_a_fetch_says_while_it_reads_the_match_list() {
     let mut shown = Vec::new();
     let mut server = one(1);
     let wanted = (FetchCount::default(), FetchKind::Ranked1v1);
-    fetch(PROFILE, wanted, &downloads("listing"), &mut |request| server.ask(request), &mut |progress| {
-        shown.push(progress.to_string())
+    fetch(PROFILE, wanted, &downloads("listing"), &mut |request| server.ask(request), &mut |told| {
+        shown.push(said(told))
     })
     .unwrap();
     assert_eq!(shown[0], "Reading the match list...");

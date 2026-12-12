@@ -145,14 +145,14 @@ fn test_095_clear_removes_every_recording() {
 #[test]
 fn test_096_the_recording_list_has_its_columns() {
     let headings: Vec<&str> = Column::ALL.iter().map(|column| column.heading()).collect();
-    let expected = ["Date played", "Map", "Length", "Team format", "Game type", "Ranked", "Drop/Disconnect"];
-    assert_eq!(headings, expected);
+    let before = ["Date played", "Game version", "Map", "Length", "Team format", "Game type", "Ranked"];
+    assert_eq!(headings, [&before[..], &["Drop/Disconnect", "Has chats", "Outcome", "APM", "Civilisation"]].concat());
 }
 
 #[test]
 fn test_097_drop_disconnect_is_true_without_a_recorded_winner() {
     let game = parse(&recording(&Game::default(), &[sync(1000)])).unwrap();
-    assert_eq!(Column::DropDisconnect.value(&game), "Yes");
+    assert_eq!(Column::DropDisconnect.value(&game, None), "Yes");
 }
 
 #[test]
@@ -315,7 +315,7 @@ fn test_113_clear_clears_the_selected_player() {
 #[test]
 fn test_114_a_fetch_starting_clears_the_selected_player() {
     let mut held = alice_picked("fetch_clears");
-    held.start_fetch();
+    held.start_fetch(Mode::Replace);
     assert_eq!(held.player, None);
 }
 

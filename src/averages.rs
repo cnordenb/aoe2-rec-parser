@@ -1,7 +1,7 @@
 use std::borrow::Borrow;
 use std::collections::BTreeMap;
 
-use crate::{GameLength, Outcome, Player, Recording};
+use crate::{GameLength, Outcome, Player, Recording, shown};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Chosen {
@@ -9,6 +9,15 @@ pub struct Chosen {
     pub name: String,
     pub mean_apm: Option<f64>,
     pub win_rate: Option<f64>,
+    pub wins: usize,
+    pub decided: usize,
+}
+
+impl Chosen {
+    pub fn win_rate_shown(&self) -> String {
+        let (wins, decided) = (self.wins, self.decided);
+        shown(self.win_rate.map(|rate| format!("{:.0}% ({wins}/{decided})", rate * 100.0)))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -47,8 +56,9 @@ fn chosen(recordings: &[&Recording], profile_id: u32, name: String) -> Chosen {
         .collect();
     let apms: Vec<f64> = games.iter().filter_map(|(recording, player)| recording.apm(player)).collect();
     let decided: Vec<bool> = games.iter().filter_map(|(_, player)| player.outcome).map(|o| o == Outcome::Won).collect();
-    let wins: Vec<f64> = decided.iter().map(|won| f64::from(u8::from(*won))).collect();
-    Chosen { profile_id, name, mean_apm: mean(&apms), win_rate: mean(&wins) }
+    let rates: Vec<f64> = decided.iter().map(|won| f64::from(u8::from(*won))).collect();
+    let wins = decided.iter().filter(|won| **won).count();
+    Chosen { profile_id, name, mean_apm: mean(&apms), win_rate: mean(&rates), wins, decided: decided.len() }
 }
 
 pub fn averages<R: Borrow<Recording>>(recordings: &[R], picked: &[u32]) -> Option<Averages> {

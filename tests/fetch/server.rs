@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use aoe2_rec_parser::{Batch, Failure, Request};
+use aoe2_rec_parser::{Batch, Failure, Request, Told};
 use miniz_oxide::deflate::compress_to_vec;
 use serde_json::{Value, json};
 
@@ -103,4 +103,33 @@ pub fn fetched_ids(batch: &Batch) -> Vec<u64> {
     let mut ids: Vec<u64> = names.map(|name| name.rsplit('_').next().unwrap().parse().unwrap()).collect();
     ids.sort_unstable();
     ids
+}
+
+pub fn said(told: Told) -> String {
+    if let Told::Progress(progress) = told { progress.to_string() } else { format!("{told:?}") }
+}
+
+const NEWEST: (&str, &str) = ("12/5/2026 5:26:47 PM", "2026-12-05T17:26:47.000Z");
+const OLDEST: (&str, &str) = ("10/18/2026 6:59:46 AM", "2026-10-18T06:59:46.000Z");
+const LOSS: (&str, &str) = ("10/17/2026 9:23:36 AM", "2026-10-17T09:23:36.000Z");
+
+fn result(id: u64, date: &str, win: bool) -> Value {
+    json!({ "matchId": id.to_string(), "dateTime": date, "winLoss": if win { "Win" } else { "Loss" } })
+}
+
+pub fn on_streak(streak: u32, lost_within: bool) -> Server {
+    let mut matches = vec![
+        played(400, "rm_1v1", "2026-12-05T17:30:00.000Z", None),
+        played(300, "rm_1v1", NEWEST.1, Some(true)),
+        played(200, "rm_1v1", "2026-11-01T10:00:00.000Z", None),
+        played(100, "rm_1v1", OLDEST.1, Some(true)),
+        played(50, "rm_1v1", LOSS.1, Some(false)),
+    ];
+    if lost_within {
+        matches.insert(3, played(150, "rm_1v1", "2026-10-20T12:00:00.000Z", Some(false)));
+    }
+    let mut server = Server::with(matches);
+    server.streak = streak;
+    server.results = vec![result(100, OLDEST.0, true), result(300, NEWEST.0, true), result(50, LOSS.0, false)];
+    server
 }

@@ -1,12 +1,14 @@
 use std::path::PathBuf;
 
-use crate::{Collection, Held, MAX_HELD, Selected, SteamId, player_card, players_csv, recordings_csv};
+use crate::{
+    Collection, Column, Icon, MAX_HELD, Recording, Selected, SteamId, player_card, players_csv, recordings_csv,
+};
 use eframe::egui::{self, Context, Key, KeyboardShortcut, Modifiers, ThemePreference, Ui};
 
 use crate::gui::dialogs::help::{self, Help};
-use crate::gui::dialogs::icons;
+use crate::gui::dialogs::icons::{self, Look, Pictures};
 use crate::gui::dialogs::open::{self, OpenFrom};
-use crate::gui::dialogs::options::{self, Options};
+use crate::gui::dialogs::options::{self, Options, Tab};
 use crate::gui::dialogs::profile::{self, Profile, Wanted};
 use crate::gui::dialogs::progress::Asked;
 use crate::gui::dialogs::report::{self, ReportWindow};
@@ -16,6 +18,7 @@ use crate::gui::steam_ids::SteamIds;
 use crate::gui::{detail, panel};
 
 const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::O);
+const SEARCH_WIDTH: f32 = 220.0;
 const HINT: &str = "Drop .aoe2record files here, or choose File > Open (Ctrl+O).";
 
 #[derive(Default)]
@@ -23,6 +26,9 @@ pub struct Window {
     held: Collection,
     options: Options,
     options_open: bool,
+    options_tab: Tab,
+    pictures: Pictures,
+    reveal: bool,
     profile: Profile,
     loader: Option<Loader>,
     waiting: Vec<PathBuf>,
@@ -47,15 +53,27 @@ fn dropped(ctx: &Context) -> Vec<PathBuf> {
     ctx.input(|input| input.raw.dropped_files.iter().map(|file| file.path().to_path_buf()).collect())
 }
 
-fn card(ui: &mut Ui, player: Option<&Selected>, steam: &mut SteamIds) -> bool {
-    let profile = player.and_then(|player| player.profile_id);
-    let steam = steam.of(profile, ui.ctx());
-    ui.group(|ui| {
-        ui.heading("Player");
-        detail::pairs(ui, "player card", &player_card(player, &steam));
-    });
-    let button = ui.add_enabled(profile.is_some(), egui::Button::new("Report player"));
+fn report_button(ui: &mut Ui, look: &mut Look, enabled: bool) -> bool {
+    let before = ui.ctx().read_response(ui.next_auto_id());
+    let hovered = before.as_ref().is_some_and(|response| response.hovered());
+    let pressed = before.is_some_and(|response| response.is_pointer_button_down_on());
+    let image = look.image(ui, Icon::of_report(hovered, pressed));
+    let button = ui.add_enabled(enabled, egui::Button::new((image, "Report player")));
     button.on_hover_text("Report the selected player to the game's support.").clicked()
+}
+
+fn card(ui: &mut Ui, held: &mut Collection, steam: &mut SteamIds, look: &mut Look) -> bool {
+    let profile = held.player.as_ref().and_then(|player| player.profile_id);
+    let steam = steam.of(profile, ui.ctx());
+    ui.vertical(|ui| {
+        ui.group(|ui| {
+            ui.heading("Player");
+            detail::pairs(ui, "player card", &player_card(held.player.as_ref(), &steam), look.global.labels);
+        });
+        let bar = egui::TextEdit::singleline(&mut held.search).id(egui::Id::unique("search bar"));
+        ui.add(bar.hint_text("Search").desired_width(SEARCH_WIDTH));
+    });
+    report_button(ui, look, profile.is_some())
 }
 
 fn export(name: &str, text: String) -> Option<String> {
@@ -127,18 +145,26 @@ impl Window {
     }
 
     fn fetch(&mut self, ctx: &Context, wanted: Wanted) {
-        self.held.start_fetch();
+        self.held.player = None;
         let folder = self.options.save_in.folder(&loader::downloads(), &loader::home());
         self.notice = folder.as_ref().err().cloned();
         if let Ok(folder) = folder {
+            self.held.start_fetch(self.options.mode);
             let (job, progress) = profile::fetching(wanted, folder, self.options.auto_retry);
             self.loader = Some(loader::start(job, progress, self.options.mode, ctx.clone()));
+            self.pace();
         }
+    }
+
+    fn pace(&self) {
+        let delay = self.options.delay();
+        self.loader.iter().for_each(|loader| loader.pace(delay));
     }
 
     fn receive(&mut self, ctx: &Context) {
         let Some(loader) = self.loader.as_mut() else { return };
-        let Some(done) = loader.poll() else { return };
+        let held = &mut self.held;
+        let Some(done) = loader.poll(&mut |arrived| held.arrive(arrived)) else { return };
         let mode = loader.mode;
         self.loader = None;
         match done {
@@ -167,6 +193,7 @@ impl Window {
             let options = ui.button("Options");
             if options.on_hover_text("Choose where recordings are saved and how new ones are added.").clicked() {
                 self.options_open = true;
+                self.options_tab = Tab::Downloads;
             }
             self.help_menu(ui);
         });
@@ -198,11 +225,27 @@ impl Window {
         }
     }
 
+    fn browse(&mut self, ctx: &Context) {
+        let busy = self.options_open || self.profile.open || self.report.open || self.open_from.open;
+        if busy || ctx.egui_wants_keyboard_input() {
+            return;
+        }
+        for (key, down) in [(Key::ArrowDown, true), (Key::ArrowUp, false)] {
+            if ctx.input(|input| input.key_pressed(key)) {
+                self.held.step(down);
+                self.reveal = true;
+            }
+        }
+    }
+
     fn choose(&mut self, choice: Choice) {
         match choice {
             Choice::Sort(column) => self.held.sort(column),
             Choice::Remove(index) => self.held.remove(index),
             Choice::RemoveTicked => self.held.remove_ticked(),
+            Choice::Move(column, target) => return self.options.arrangement.move_to(column, target),
+            Choice::Widen(column, width) => return self.options.arrangement.widen(column, width),
+            Choice::TickBy(column, index, how) => return self.held.tick_by(column, index, how),
             Choice::Toggle(index) => return self.held.toggle(index),
             Choice::Select(index) => return self.held.select(index),
         }
@@ -226,7 +269,9 @@ impl Window {
         let picked = player.map(|player| (player, self.steam.of(Selected::from(player).profile_id, ctx)));
         let mut clicked = None;
         egui::Panel::right("detail pane").resizable(true).default_size(560.0).show(ui, |ui| {
-            clicked = detail::show(ui, &held.recording, picked);
+            let (display, global) = (self.options.display, self.options.global);
+            let look = Look { pictures: &mut self.pictures, display, global };
+            clicked = detail::show(ui, detail::Shown { recording: &held.recording, look }, picked);
         });
         let clicked = clicked.and_then(|number| held.recording.players.iter().find(|player| player.number == number));
         if let Some(player) = clicked.map(Selected::from) {
@@ -237,13 +282,22 @@ impl Window {
     fn central(&mut self, ui: &mut Ui) {
         ui.label(HINT);
         self.messages(ui);
-        let recordings: Vec<_> = self.held.recordings.iter().map(|held: &Held| &held.recording).collect();
+        self.held.unselect_hidden();
+        let (display, global) = (self.options.display, self.options.global);
+        let mut look = Look { pictures: &mut self.pictures, display, global };
         ui.horizontal_top(|ui| {
-            ui.vertical(|ui| panel::show(ui, &recordings, &mut self.picked));
-            self.report.open |= card(ui, self.held.player.as_ref(), &mut self.steam);
+            let shown = self.held.shown();
+            let held = &self.held.recordings;
+            let recordings: Vec<&Recording> = shown.iter().map(|index| &held[*index].recording).collect();
+            ui.vertical(|ui| panel::show(ui, &recordings, &mut self.picked, global.labels));
+            self.report.open |= card(ui, &mut self.held, &mut self.steam, &mut look);
         });
         ui.separator();
-        if let Some(choice) = list::show(ui, &self.held, self.held.selected) {
+        let arrangement = &self.options.arrangement;
+        let columns = arrangement.arranged(Column::shown(self.held.player.is_some(), &self.options.hidden));
+        let reveal = std::mem::take(&mut self.reveal);
+        let mut table = list::Table { columns: &columns, look, arrangement, reveal };
+        if let Some(choice) = list::show(ui, &self.held, &mut table) {
             self.choose(choice);
         }
     }
@@ -257,11 +311,13 @@ impl Window {
             self.open_from.open = true;
         }
         self.receive(&ctx);
+        self.browse(&ctx);
         egui::Panel::top("menu").show(ui, |ui| self.menu(ui));
         egui::Panel::bottom("footer bar").show(ui, |ui| ui.label(self.held.footer()));
         self.detail_pane(ui, &ctx);
         egui::CentralPanel::default().show(ui, |ui| self.central(ui));
-        options::show(&ctx, &mut self.options_open, &mut self.options);
+        options::show(&ctx, &mut self.options_open, &mut self.options, &mut self.options_tab);
+        self.pace();
         if let Some(external) = &self.external {
             help::show(&ctx, &mut self.help, external);
         }
@@ -275,7 +331,6 @@ impl Window {
             self.fetch(&ctx, wanted);
         }
     }
-
 }
 
 impl eframe::App for Window {

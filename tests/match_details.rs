@@ -30,8 +30,8 @@ fn test_032_the_team_format_counts_ai_players() {
 
 #[test]
 fn test_033_players_without_a_team_each_make_a_team_of_their_own() {
-    let slots = vec![Slot::human(1, 1, "Alice"), Slot::human(2, 1, "Bob"), Slot::human(3, 1, "Carol")];
-    assert_eq!(read(Game { slots, ..Game::default() }).team_format(), "1v1v1");
+    let slots = vec![Slot::human(1, 1, "Alice"), Slot::human(2, 1, "Bob")];
+    assert_eq!(read(Game { slots, ..Game::default() }).team_format(), "1v1");
 }
 
 #[test]
@@ -112,4 +112,23 @@ fn test_048_a_ranked_game_shows_no_settings() {
 #[test]
 fn test_049_a_value_that_cannot_be_determined_is_shown_as_na() {
     assert_eq!(shown(read(Game { map: 999_999, ..Game::default() }).settings.map), "N/A");
+}
+
+fn alone(count: i32) -> Vec<Slot> {
+    (1..=count).map(|number| Slot::human(number, 1, "Player")).collect()
+}
+
+#[test]
+fn test_298_more_than_two_teams_of_one_player_are_free_for_all() {
+    assert_eq!(read(Game { slots: alone(3), ..Game::default() }).team_format(), "Free for all");
+}
+
+#[test]
+fn test_299_a_game_with_teams_not_locked_is_open_diplomacy() {
+    assert_eq!(read(Game { lock_teams: 0, ..Game::default() }).team_format(), "Open diplomacy");
+}
+
+#[test]
+fn test_300_open_diplomacy_holds_before_free_for_all() {
+    assert_eq!(read(Game { lock_teams: 0, slots: alone(3), ..Game::default() }).team_format(), "Open diplomacy");
 }

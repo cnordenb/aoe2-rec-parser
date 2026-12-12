@@ -1,4 +1,4 @@
-exempt_folders="documentation/DEVLOG"
+exempt_folders="documentation/DEVLOG assets"
 code_pattern='\.(sh|ya?ml|rs|toml)$'
 
 errors=0

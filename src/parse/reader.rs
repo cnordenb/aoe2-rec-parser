@@ -54,6 +54,20 @@ impl<'a> Reader<'a> {
         Ok(String::from_utf8_lossy(self.take(len)?).into_owned())
     }
 
+    pub fn at_text(&self) -> bool {
+        self.bytes[self.position..].starts_with(&TEXT_MARK)
+    }
+
+    pub fn pass_zeros(&mut self, run: usize) -> Result<(), ParseError> {
+        let rest = &self.bytes[self.position..];
+        let mut zeros = 0;
+        let last = rest.iter().position(|byte| {
+            zeros = if *byte == 0 { zeros + 1 } else { 0 };
+            zeros == run
+        });
+        self.take(last.ok_or(ParseError::Truncated)? + 1).map(|_| ())
+    }
+
     pub fn peek_u32(&self) -> Option<u32> {
         let mut ahead = Reader { bytes: self.bytes, position: self.position };
         ahead.u32().ok()

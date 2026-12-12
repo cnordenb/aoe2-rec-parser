@@ -4,12 +4,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use crate::{
-    Ask, AutoRetry, Batch, FetchCount, FetchError, FetchKind, Progress, Stage, cancellable, fetch, fetch_streak, getter,
-    retrying,
+    Ask, AutoRetry, Batch, FetchCount, FetchError, FetchKind, Pacing, Progress, Stage, Tell, Told, cancellable, fetch,
+    fetch_streak, getter, retrying,
 };
 use eframe::egui::{self, Context, Ui};
 
-use crate::gui::loader::Job;
+use crate::gui::loader::{Job, Signals};
 
 #[derive(Default)]
 pub struct Profile {
@@ -28,11 +28,11 @@ impl Wanted {
         if let Self::Latest(..) = self { Stage::Listing } else { Stage::ReadingStreak }
     }
 
-    fn attempt(self, folder: &Path, ask: Ask, report: &mut dyn FnMut(Progress)) -> Result<Batch, FetchError> {
+    fn attempt(self, folder: &Path, ask: Ask, tell: Tell) -> Result<Batch, FetchError> {
         if let Self::Latest(id, wanted) = self {
-            fetch(id, wanted, folder, ask, report)
+            fetch(id, wanted, folder, ask, tell)
         } else {
-            fetch_streak(self.id(), folder, ask, report)
+            fetch_streak(self.id(), folder, ask, tell)
         }
     }
 
@@ -41,8 +41,8 @@ impl Wanted {
         id
     }
 
-    fn run(self, folder: &Path, ask: Ask, report: &mut dyn FnMut(Progress)) -> Batch {
-        self.attempt(folder, ask, report).unwrap_or_else(|error| Batch::failed(self.id(), &error))
+    fn run(self, folder: &Path, ask: Ask, tell: Tell) -> Batch {
+        self.attempt(folder, ask, tell).unwrap_or_else(|error| Batch::failed(self.id(), &error))
     }
 
     fn chosen(id: u32, wanted: (FetchCount, FetchKind), latest: bool, streak: bool) -> Option<Self> {
@@ -102,22 +102,40 @@ pub fn show(ctx: &Context, profile: &mut Profile, wanted: Choices, idle: bool) -
     chosen
 }
 
-fn second_waited(left: u64, cancel: &AtomicBool, report: &mut dyn FnMut(Progress)) -> bool {
-    report(Progress { stage: Stage::Retrying(left), done: 0, total: 0 });
+fn second_waited(left: u64, cancel: &AtomicBool, report: &mut dyn FnMut(Told)) -> bool {
+    report(Told::Progress(Progress { stage: Stage::Retrying(left), done: 0, total: 0 }));
     std::thread::sleep(Duration::from_secs(1));
     !cancel.load(Ordering::Relaxed)
 }
 
-fn waited(seconds: u64, cancel: &AtomicBool, report: &mut dyn FnMut(Progress)) -> bool {
+fn waited(seconds: u64, cancel: &AtomicBool, report: &mut dyn FnMut(Told)) -> bool {
     !cancel.load(Ordering::Relaxed) && (1..=seconds).rev().all(|left| second_waited(left, cancel, report))
 }
 
+fn tenth_waited(cancel: &AtomicBool) -> bool {
+    std::thread::sleep(Duration::from_millis(100));
+    !cancel.load(Ordering::Relaxed)
+}
+
+fn paused(seconds: u64, cancel: &AtomicBool) -> bool {
+    (0..seconds * 10).all(|_| tenth_waited(cancel))
+}
+
+fn paced(told: Told, pacing: &Pacing, signals: &Signals, report: &mut dyn FnMut(Told)) {
+    if let Told::Before(index) = told {
+        paused(pacing.delay(index, signals.delay.load(Ordering::Relaxed)), &signals.cancel);
+    } else {
+        report(told);
+    }
+}
+
 pub fn fetching(wanted: Wanted, folder: PathBuf, auto: AutoRetry) -> (Job, Progress) {
-    let job: Job = Box::new(move |report, cancel| {
-        let report = RefCell::new(report);
-        let wait = |seconds| waited(seconds, cancel, &mut |progress| (report.borrow_mut())(progress));
-        let mut ask = cancellable(retrying(auto, getter(), wait), cancel);
-        Ok(wanted.run(&folder, &mut ask, &mut |progress| (report.borrow_mut())(progress)))
+    let job: Job = Box::new(move |report, signals| {
+        let (report, pacing) = (RefCell::new(report), Pacing::default());
+        let wait = |seconds| waited(seconds, &signals.cancel, &mut |told| (report.borrow_mut())(told));
+        let mut ask = cancellable(retrying(auto, getter(), pacing.noting(wait)), &signals.cancel);
+        let mut tell = |told| paced(told, &pacing, signals, &mut |told| (report.borrow_mut())(told));
+        Ok(wanted.run(&folder, &mut ask, &mut tell))
     });
     (job, Progress { stage: wanted.stage(), done: 0, total: 0 })
 }

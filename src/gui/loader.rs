@@ -1,16 +1,22 @@
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 
-use crate::{Batch, Mode, Progress, Stage, load_held};
+use crate::{Arrived, Batch, Mode, Progress, Stage, Told, load_held};
 use eframe::egui::Context;
 
-pub type Job = Box<dyn FnOnce(&mut dyn FnMut(Progress), &AtomicBool) -> Result<Batch, String> + Send>;
+pub type Job = Box<dyn FnOnce(&mut dyn FnMut(Told), &Signals) -> Result<Batch, String> + Send>;
+
+#[derive(Default)]
+pub struct Signals {
+    pub cancel: AtomicBool,
+    pub delay: AtomicU64,
+}
 
 enum Message {
-    Progress(Progress),
+    Told(Told),
     Done(Result<Batch, String>),
 }
 
@@ -18,23 +24,23 @@ pub struct Loader {
     receiver: Receiver<Message>,
     pub progress: Progress,
     pub mode: Mode,
-    cancel: Arc<AtomicBool>,
+    signals: Arc<Signals>,
 }
 
 pub fn start(job: Job, progress: Progress, mode: Mode, ctx: Context) -> Loader {
     let (sender, receiver) = channel();
-    let cancel = Arc::new(AtomicBool::new(false));
-    let cancelled = Arc::clone(&cancel);
+    let signals = Arc::new(Signals::default());
+    let shared = Arc::clone(&signals);
     thread::spawn(move || {
-        let mut report = |progress| {
-            sender.send(Message::Progress(progress)).ok();
+        let mut report = |told| {
+            sender.send(Message::Told(told)).ok();
             ctx.request_repaint();
         };
-        let done = job(&mut report, &cancelled);
+        let done = job(&mut report, &shared);
         sender.send(Message::Done(done)).ok();
         ctx.request_repaint();
     });
-    Loader { receiver, progress, mode, cancel }
+    Loader { receiver, progress, mode, signals }
 }
 
 pub fn parsing(paths: Vec<PathBuf>) -> (Job, Progress) {
@@ -42,7 +48,7 @@ pub fn parsing(paths: Vec<PathBuf>) -> (Job, Progress) {
     let job: Job = Box::new(move |report, _| {
         let each = paths.iter().enumerate().map(|(index, path)| {
             let held = load_held(path);
-            report(Progress { stage: Stage::Parsing, done: index + 1, total });
+            report(Told::Progress(Progress { stage: Stage::Parsing, done: index + 1, total }));
             held
         });
         Ok(Batch { loaded: each.collect(), ..Batch::default() })
@@ -52,17 +58,23 @@ pub fn parsing(paths: Vec<PathBuf>) -> (Job, Progress) {
 
 impl Loader {
     pub fn cancel(&self) {
-        self.cancel.store(true, Ordering::Relaxed);
+        self.signals.cancel.store(true, Ordering::Relaxed);
+    }
+
+    pub fn pace(&self, seconds: u64) {
+        self.signals.delay.store(seconds, Ordering::Relaxed);
     }
 
     pub fn fetching(&self) -> bool {
         self.progress.stage != Stage::Parsing
     }
 
-    pub fn poll(&mut self) -> Option<Result<Batch, String>> {
+    pub fn poll(&mut self, arrive: &mut dyn FnMut(Arrived)) -> Option<Result<Batch, String>> {
         while let Ok(message) = self.receiver.try_recv() {
             match message {
-                Message::Progress(progress) => self.progress = progress,
+                Message::Told(Told::Progress(progress)) => self.progress = progress,
+                Message::Told(Told::Fetched(arrived)) => arrive(*arrived),
+                Message::Told(Told::Before(_)) => {}
                 Message::Done(done) => return Some(done),
             }
         }

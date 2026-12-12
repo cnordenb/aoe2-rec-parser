@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use super::header::Save;
 use super::reader::{Reader, signed, word};
 use crate::{Outcome, ParseError, Player, names};
 
@@ -16,21 +17,43 @@ pub struct Slot {
     profile: u32,
 }
 
-fn names(reader: &mut Reader) -> Result<String, ParseError> {
+fn names(reader: &mut Reader, save: Save) -> Result<String, ParseError> {
     reader.text()?;
     reader.take(1)?;
     let ai_name = reader.text()?;
-    reader.text()?;
+    if save.since(66, 30) {
+        reader.text()?;
+    }
     let name = reader.text()?;
     Ok(if name.is_empty() { ai_name } else { name })
 }
 
-pub fn slot(reader: &mut Reader) -> Result<Slot, ParseError> {
-    let choice = reader.array::<28>()?;
-    reader.take((word(&choice, 24) as usize).saturating_mul(4))?;
-    let name = names(reader)?;
-    let identity = reader.array::<30>()?;
+fn custom_civilizations(reader: &mut Reader, save: Save) -> Result<(), ParseError> {
+    if !save.names_map_size_first() {
+        return Ok(());
+    }
+    let count = reader.u32()? as usize;
+    reader.take(save.adds(63, 0, count.saturating_mul(4))).map(|_| ())
+}
+
+pub fn unused(reader: &mut Reader, save: Save) -> Result<(), ParseError> {
+    reader.take(12 + save.adds(61, 50, 4))?;
     reader.text()?;
+    reader.take(1)?;
+    reader.text()?;
+    reader.text()?;
+    reader.take(38 + save.adds(64, 30, 4)).map(|_| ())
+}
+
+pub fn slot(reader: &mut Reader, save: Save) -> Result<Slot, ParseError> {
+    let choice = reader.array::<24>()?;
+    custom_civilizations(reader, save)?;
+    let name = names(reader, save)?;
+    let identity = reader.array::<16>()?;
+    reader.take(10 - save.adds(25, 22, 8) + save.adds(25, 6, 8) + save.adds(64, 30, 4))?;
+    if reader.at_text() {
+        reader.text()?;
+    }
     Ok(Slot {
         number: signed(&identity, 12),
         colour: signed(&choice, 4),

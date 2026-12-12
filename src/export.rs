@@ -26,10 +26,11 @@ fn document(headings: Vec<String>, rows: Vec<Vec<String>>) -> String {
 
 pub fn recordings_csv(held: &[Held]) -> String {
     let mut headings = vec![String::from("File")];
-    headings.extend(Column::ALL.iter().map(|column| column.heading().to_owned()));
+    let columns = Column::shown(false, &[]);
+    headings.extend(columns.iter().map(|column| column.heading().to_owned()));
     let rows = held.iter().map(|held| {
         let mut row = vec![held.file.clone()];
-        row.extend(Column::ALL.iter().map(|column| column.value(&held.recording)));
+        row.extend(columns.iter().map(|column| column.value(&held.recording, None)));
         row
     });
     document(headings, rows.collect())

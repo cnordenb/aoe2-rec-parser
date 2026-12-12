@@ -4,7 +4,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use super::fetching::Streak;
-use super::fetching::{Ask, Batch, FetchError, Request, fetch_all};
+use super::fetching::{Ask, Batch, FetchError, Request, Tell, Told, fetch_all, shown};
 use super::sources::{FetchKind, Match, Played, page_of, stats_request, streak_list_url};
 use crate::format::unix_seconds;
 use crate::{PlayedAt, Progress, Selected, Stage};
@@ -104,11 +104,12 @@ pub fn fetch_streak(
     profile: u32,
     folder: &Path,
     ask: Ask,
-    report: &mut dyn FnMut(Progress),
+    tell: Tell,
 ) -> Result<Batch, FetchError> {
-    report(Progress { stage: Stage::ReadingStreak, done: 0, total: 0 });
+    tell(Told::Progress(Progress { stage: Stage::ReadingStreak, done: 0, total: 0 }));
     let full: Full = ask_for(ask, stats_request(profile, "GetFullStats"))?;
     let streak = full.streak();
+    let player = Selected { name: full.name(), profile_id: Some(profile) };
     if streak == 0 {
         return Err(FetchError::NoStreak(profile));
     }
@@ -119,9 +120,9 @@ pub fn fetch_streak(
     }
     let mut warnings: Vec<String> = played.iter().filter(|game| game.lost).map(warning).collect();
     let games: Vec<Match> = played.into_iter().map(|game| game.game).collect();
-    let (loaded, stopped) = fetch_all(&games, folder, ask, report);
+    let (loaded, stopped) = fetch_all(&games, folder, ask, &mut |held| tell(shown(held, &player, true)));
     warnings.extend(stopped);
-    let selected = Some(Selected { name: full.name(), profile_id: Some(profile) });
+    let selected = Some(player);
     let (from, to) = (PlayedAt::from_unix(bounds.0 as u32), PlayedAt::from_unix(bounds.1 as u32));
     Ok(Batch { loaded, warnings, unlimited: true, selected, streak: Some(Streak { wins: streak, from, to }) })
 }

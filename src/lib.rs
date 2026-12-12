@@ -29,6 +29,14 @@ pub mod gui {
     pub mod window;
 }
 mod names;
+mod table {
+    pub mod arrangement;
+    pub mod browsing;
+    pub mod clock;
+    pub mod columns;
+    pub mod global;
+    pub mod pictures;
+}
 mod report {
     pub mod steps;
     pub mod text;
@@ -41,17 +49,25 @@ use std::fmt;
 
 pub use averages::{Averages, Chosen, averages, pickable};
 pub use export::{players_csv, recordings_csv};
-pub use fetch::count::FetchCount;
-pub use fetch::fetching::{Ask, Batch, Failure, FetchError, Loaded, Request, RetryAt, Streak, fetch};
+pub use fetch::count::{FetchCount, FetchDelay};
+pub use fetch::fetching::{
+    Arrived, Ask, Batch, Failure, FetchError, Loaded, Request, RetryAt, Streak, Tell, Told, fetch,
+};
 pub use fetch::sources::FetchKind;
-pub use fetch::http::{AutoRetry, cancellable, getter, retrying, status_failure};
+pub use fetch::http::{AutoRetry, Pacing, cancellable, getter, retrying, status_failure};
 pub use fetch::steam::{SteamId, steam_id};
 pub use fetch::streak::fetch_streak;
 pub use format::{GameLength, PlayedAt, shown};
 pub use load::{
-    Collection, Column, Held, LoadError, MAX_HELD, Mode, Progress, SaveIn, Stage, load, load_held, savegame_folder,
+    Collection, Held, LoadError, MAX_HELD, Mode, Progress, SaveIn, Stage, load, load_held, savegame_folder,
 };
 pub use names::Colour;
+pub use table::arrangement::{Arrangement, Display};
+pub use table::browsing::TickBy;
+pub use table::clock::{DateForm, Hours, Time, Zone};
+pub use table::columns::{Cell, Column};
+pub use table::global::{Global, Labels};
+pub use table::pictures::Icon;
 pub use parse::parse;
 pub use report::steps::{Step, make_in_steps};
 pub use report::violations::{NoViolations, Report, Violation, make_report};
@@ -114,10 +130,12 @@ pub fn about() -> [String; 5] {
     ]
 }
 const NO_TEAM: i8 = 1;
+const SHORTEST_WITH_APM: u64 = 10_000;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Recording {
     pub played_at: PlayedAt,
+    pub build: Option<u32>,
     pub length: GameLength,
     pub settings: Settings,
     pub players: Vec<Player>,
@@ -292,7 +310,18 @@ impl Recording {
     }
 
     pub fn team_format(&self) -> String {
-        self.teams().iter().map(|team| team.len().to_string()).collect::<Vec<_>>().join("v")
+        self.team_format_joined("v")
+    }
+
+    pub fn team_format_joined(&self, joint: &str) -> String {
+        let sizes: Vec<usize> = self.teams().iter().map(Vec::len).collect();
+        if !self.settings.lock_teams {
+            String::from("Open diplomacy")
+        } else if sizes.len() > 2 && sizes.iter().all(|size| *size == 1) {
+            String::from("Free for all")
+        } else {
+            sizes.iter().map(usize::to_string).collect::<Vec<_>>().join(joint)
+        }
     }
 
     pub fn match_rows(&self) -> Vec<(&'static str, String)> {
@@ -325,7 +354,8 @@ impl Recording {
 
     pub fn apm(&self, player: &Player) -> Option<f64> {
         let minutes = self.length.millis() as f64 * f64::from(self.settings.speed.recip()) / 60_000.0;
-        (minutes > 0.0 && minutes.is_finite()).then(|| f64::from(player.commands) / minutes)
+        let long_enough = self.length.millis() >= SHORTEST_WITH_APM && minutes.is_finite();
+        long_enough.then(|| f64::from(player.commands) / minutes)
     }
 
     pub fn settings_shown(&self) -> Vec<(&'static str, String)> {

@@ -80,7 +80,7 @@
 61. The player table will show each player's colour as a swatch.
 62. The player table will show each player's colour by name.
 63. The player table will show each player's name.
-64. The player table will show each player's civilization.
+64. The player table will show each player's civilisation.
 65. The player table will show each player's rating.
 66. The player table will show each player's profile ID.
 67. The player table will show each player's APM.
@@ -541,3 +541,298 @@ is not one.
      winner in which the reported player played."
 322. "Custom" in the report window will have the tooltip "Report the ticked matches in which the reported player
      played."
+
+## The match fetch delay
+
+323. The Options window will have a checkbox "Wait between each match fetch".
+324. The checkbox of Requirement 323 will be unticked when no setting has been saved.
+325. The checkbox of Requirement 323 will stand directly after the checkbox of Requirement 263.
+326. While the checkbox of Requirement 323 is ticked, the Options window will show a slider that sets the match fetch
+     delay.
+327. While the checkbox of Requirement 323 is unticked, the Options window will not show the slider of Requirement 326.
+328. The slider of Requirement 326 will stand directly after the checkbox of Requirement 323.
+329. The match fetch delay will be at least 1 second.
+330. The match fetch delay will be at most 5 seconds.
+331. The match fetch delay will be a whole number of seconds.
+332. The match fetch delay will be 1 second when no delay has been saved.
+333. The slider of Requirement 326 will show the match fetch delay followed by "seconds".
+334. While the checkbox of Requirement 323 is ticked, a fetch will wait the match fetch delay after its last request
+     for one match and before its first request for the next.
+335. Requirement 334 will apply to "Fetch" and to "Current win streak" alike.
+336. When a fetch waited as Requirement 265 says for a match, it will not wait the match fetch delay before the next
+     match.
+337. During the match fetch delay, the application will show the progress of Requirement 101.
+338. When the checkbox of Requirement 323 is changed during a fetch, the change will hold from that fetch's next match.
+339. When the match fetch delay is changed during a fetch, the change will hold from that fetch's next match.
+
+## Recordings shown as they are fetched
+
+340. A recording fetched will be shown in the recording list as soon as it is fetched.
+341. When the setting of Requirement 12 is "replace", the recordings held before a fetch will be removed when the
+     first recording of the fetch is shown.
+342. When a fetch fetches no recording, the application will keep the recordings it held before the fetch.
+343. The player of Requirement 158 will become the selected player when the first recording of the fetch is shown.
+344. A recording shown during a fetch will stand in the recording list where the sort of the recording list puts it.
+345. The message of Requirement 99 will be shown when the fetch ends.
+## The "Has chats" column
+
+346. The recording list will have a column "Has chats".
+347. "Has chats" will stand directly after "Drop/Disconnect".
+348. "Has chats" will be "Yes" for a recording that has at least one chat message of Requirement 70.
+349. "Has chats" will be "No" for a recording that has no chat message of Requirement 70.
+350. A "Yes" of Requirement 348 will stand directly after the icon `chat_on_normal.png`.
+351. A "No" of Requirement 349 will stand directly after the icon `chat_off_normal.png`.
+352. "Export recordings" will give each recording's "Has chats" as "Yes" or "No".
+
+## Columns of the selected player
+
+353. While a player is selected, the recording list will have a column "Outcome".
+354. While a player is selected, the recording list will have a column "APM".
+355. While no player is selected, the recording list will not have the column "Outcome".
+356. While no player is selected, the recording list will not have the column "APM".
+357. "Outcome" will stand directly after "Has chats".
+358. "APM" will stand directly after "Outcome".
+359. "Outcome" will be "Victory" for a recording that the selected player won.
+360. "Outcome" will be "Defeat" for a recording that the selected player lost.
+361. "Outcome" will be "N/A" for a recording in which the selected player neither won nor lost.
+362. A "Victory" of Requirement 359 will stand directly after the icon `winner.png`.
+363. A "Defeat" of Requirement 360 will stand directly after the icon `defeated.png`.
+364. An "N/A" of Requirement 361 will stand directly after the icon `not_available.png`.
+365. "APM" will show the APM of Requirement 67 that the selected player has in that recording.
+366. "APM" will be empty for a recording that the selected player did not play in.
+
+## Recordings of every patch
+
+367. The application will load a recording saved by any patch of Age of Empires II: Definitive Edition.
+368. "Date played" will be "N/A" for a recording that holds no date played.
+
+## The "Game version" column
+
+369. The recording list will have a column "Game version".
+370. "Game version" will show the number of the game's build that saved the recording, such as "145651".
+371. "Game version" will stand directly after "Date played".
+
+## Tabs of the Options window
+
+372. The Options window will have a tab "Downloads".
+373. The Options window will have a tab "Table".
+374. "Downloads" will be the tab shown when the Options window is opened.
+375. Every setting that the Options window had before it had tabs will stand in the "Downloads" tab.
+376. The "Table" tab will have one checkbox for each column of the recording list that has a heading.
+377. Each checkbox of Requirement 376 will be labelled with its column's heading.
+378. The recording list will show a column of Requirement 376 only while its checkbox is ticked.
+379. Each checkbox of Requirement 376 will be ticked when no setting has been saved.
+
+## Team formats with a name
+
+380. The team format will be "Free for all" for a game of more than two teams in which every team has one player.
+381. The team format will be "Open diplomacy" for a game whose teams are not locked.
+382. Requirement 381 will hold before Requirement 380 and before Requirement 44.
+
+## Icons of "Drop/Disconnect" and "Ranked"
+
+383. In the recording list, a "No" of "Drop/Disconnect" will stand directly after the icon `connect_good.png`.
+384. In the recording list, a "Yes" of "Drop/Disconnect" will stand directly after the icon `connect_very_slow.png`.
+385. In the recording list, a "Ranked" of "Ranked" will stand directly after the icon `game_ranked.png`.
+386. In the recording list, an "Unranked" of "Ranked" will stand directly after the icon `game_unranked.png`.
+
+## Icons of maps and civilisations
+
+387. In the recording list, a map's name will stand directly after the picture of that map in `assets/maps/`.
+388. In the detail pane, the map's name will stand directly after the picture of that map in `assets/maps/`.
+389. In the player table, a civilisation's name will stand directly after the picture of that civilisation in
+     `assets/civs/`.
+390. A map that has no picture in `assets/maps/` will be shown by its name alone.
+391. A civilisation that has no picture in `assets/civs/` will be shown by its name alone.
+
+## Headers of the Options window
+
+392. The "Downloads" tab will have a header "Respecting API rate limits".
+393. The checkbox of Requirement 263 will stand under the header of Requirement 392.
+394. The checkbox of Requirement 323 will stand under the header of Requirement 392.
+395. The "Table" tab will have a header "Columns".
+396. The checkboxes of Requirement 376 will stand under the header of Requirement 395.
+397. The checkboxes of Requirement 376 will stand in two columns.
+398. The "Table" tab will have a header "Display".
+399. Under the header of Requirement 398 there will be a drop-down menu with the choices "Icons & labels", "Icons"
+     and "Labels".
+400. The choice of Requirement 399 will be "Icons & labels" when no setting has been saved.
+401. With "Icons & labels", a value that has an icon will be shown as its icon followed by its label.
+402. With "Icons", a value that has an icon will be shown as its icon alone.
+403. With "Labels", a value that has an icon will be shown as its label alone.
+404. A value that has no icon will be shown as its label, whatever the choice of Requirement 399.
+
+## The "Civilisation" column
+
+405. While a player is selected, the recording list will have a column "Civilisation".
+406. While no player is selected, the recording list will not have the column "Civilisation".
+407. "Civilisation" will stand directly after "APM".
+408. "Civilisation" will show the civilisation that the selected player played in that recording.
+409. "Civilisation" will be empty for a recording that the selected player did not play in.
+410. A civilisation of Requirement 408 will stand directly after the picture of that civilisation in `assets/civs/`.
+
+## The order and width of columns
+
+411. Dragging a column's heading in the recording list will move that column to where the heading is dropped.
+412. Dragging the right border of a column in the recording list will change that column's width.
+413. The application will keep the order of the columns between runs.
+414. The application will keep the widths of the columns between runs.
+415. The content of each cell of the recording list will stand at the left of its cell.
+
+## Browsing the recording list with the arrow keys
+
+416. Pressing the down arrow key will select the recording directly below the selected recording in the recording
+     list.
+417. Pressing the up arrow key will select the recording directly above the selected recording in the recording
+     list.
+418. Pressing the down arrow key while the last recording of the recording list is selected will keep it selected.
+419. Pressing the up arrow key while the first recording of the recording list is selected will keep it selected.
+420. Pressing the down arrow key while no recording is selected will select the first recording of the recording
+     list.
+421. Pressing the up arrow key while no recording is selected will select the last recording of the recording list.
+
+## Wins and total beside a win rate
+
+422. A win rate of Requirement 87 will be followed by the player's wins and the recordings counted, as
+     "39% (39/100)".
+423. The recordings counted of Requirement 422 will be the recordings that the win rate does not leave out.
+
+## The order of "Outcome"
+
+424. Sorting the recording list by "Outcome" will put "Victory" before "Defeat".
+425. Sorting the recording list by "Outcome" will put "Defeat" before "N/A".
+
+## APM of a short game
+
+426. The APM of Requirement 67 will be "N/A" for a recording shorter than 00:00:10.
+427. The "APM" of Requirement 365 will be "N/A" for a recording shorter than 00:00:10.
+
+## The icon of "Report player"
+
+428. The "Report player" button will show the icon `report_player_normal.png`.
+429. While the pointer is over it, the "Report player" button will show the icon `report_player_hover.png` instead.
+430. While it is pressed, the "Report player" button will show the icon `report_player_active.png` instead.
+
+## Ticking recordings by a value
+
+431. Clicking a value of a column of the recording list while Shift is held will tick every recording that has that
+     value in that column.
+432. The click of Requirement 431 will untick every other recording.
+433. Clicking a value of a column of the recording list while Ctrl is held will tick every recording that does not
+     have that value in that column.
+434. The click of Requirement 433 will untick every recording that has that value in that column.
+435. Clicking a value of a column of the recording list while Ctrl and Shift are held will tick every recording
+     that has that value in that column.
+436. The click of Requirement 435 will leave every other recording ticked or unticked as it was.
+
+## The search bar
+
+437. The window will have a search bar directly below the player card.
+438. While the search bar holds a text, the recording list will show only the recordings that match that text.
+439. While the search bar is empty, the recording list will show every recording held.
+440. A recording will match a text that is part of the name of one of its players.
+441. A recording will match a text that is part of the name of its map.
+442. A recording will match a text that is part of the name of the civilisation of one of its players.
+443. A recording will match a text that is part of the text of one of its chat messages.
+444. A recording will match a text that is part of its game version.
+445. A match of Requirements 440 to 444, 446 and 447 will take no account of upper and lower case.
+446. A recording will match a text that is part of its game type.
+447. A recording will match a text that is part of its team format.
+448. A text of several words will match a recording that every one of its words matches.
+449. A recording that the search bar hides will stay held.
+450. While the search bar holds a text, the footer bar will show the number of recordings shown and the number
+     held, as "2/71 matches".
+451. While the search bar holds a text, the averages panel will show averages over the recordings shown only.
+452. When the search bar hides the selected recording, no recording will be selected.
+453. The arrow keys of Requirements 416 to 421 will pass over the recordings that the search bar hides.
+454. While the search bar is empty, it will show the hint "Search".
+455. "Remove selected" will remove a ticked recording that the search bar hides.
+456. "Export recordings" will give a recording that the search bar hides.
+457. "Export players" will give the players of a recording that the search bar hides.
+458. A report for "Custom" will include a ticked recording that the search bar hides.
+459. When one recording is held, the footer bar of Requirement 450 will show "1/1 match".
+
+## The "Global" tab: time
+
+460. The Options window will have a tab "Global".
+461. The "Global" tab will have a header "Time".
+462. Under the header "Time" there will be the radio buttons "24 hours" and "12 hours".
+463. "24 hours" will be chosen when no setting has been saved.
+464. With "24 hours", a time of day will be shown from 00:00:00 to 23:59:59.
+465. With "12 hours", a time of day will be shown from 12:00:00 AM to 11:59:59 PM, as "03:07:09 PM".
+466. Under the header "Time" there will be a drop-down menu "Time zone".
+467. The first choice of "Time zone" will be "UTC".
+468. The second choice of "Time zone" will be "Local".
+469. After "Local", the choices of "Time zone" will be the whole hours from "UTC -12" to "UTC +12", in that order.
+470. A choice of Requirement 469 that has a commonly known name will be followed by that name in brackets, as
+     "UTC +2 (EET)".
+471. "UTC" will be chosen when no setting has been saved.
+472. A date played will be shown in the time zone chosen.
+473. With "Local", the time zone will be that of the user's computer.
+474. Under the header "Time" there will be a drop-down menu "Date".
+475. The first choice of "Date" will be "YYYY-MM-DD".
+476. After "YYYY-MM-DD", the choices of "Date" will be "DD/MM/YYYY", "MM/DD/YYYY" and "DD.MM.YYYY".
+477. "YYYY-MM-DD" will be chosen when no setting has been saved.
+478. A date played will be shown in the form chosen in "Date".
+
+## The "Global" tab: labels
+
+479. The "Global" tab will have a header "UI".
+480. Under the header "UI" there will be the radio buttons "Brief" and "Verbose", after the text "Labels".
+481. "Brief" will be chosen when no setting has been saved.
+482. With "Verbose", a game type will be written out, as "Random Map" for "RM".
+483. With "Verbose", "APM" will be written "Actions per minute".
+484. With "Verbose", the sizes of a team format will be joined by " vs ", as "1 vs 1" for "1v1".
+
+## The "Global" tab: what was settled after the first draft
+
+485. "Global" will stand directly before "Downloads".
+486. The choices under the header "Time" will hold for a date played in the recording list.
+487. The choices under the header "Time" will hold for a date played in the detail pane.
+488. A CSV file will give a date played as "YYYY-MM-DD", in 24 hours and in UTC, whatever is chosen under "Time".
+489. A report's text will give a date played as "YYYY-MM-DD", in 24 hours and in UTC, whatever is chosen under
+     "Time".
+490. A date played will be followed by the commonly known name of its time zone, as "EET".
+491. A date played in a time zone without a commonly known name will be followed by its offset, as "UTC +11".
+492. The commonly known names will be: -10 HST, -9 AKST, -8 PST, -7 MST, -6 CST, -5 EST, -4 AST, -3 BRT, +1 CET,
+     +2 EET, +3 MSK, +4 GST, +5 PKT, +7 ICT, +8 CST, +9 JST, +10 AEST, +12 NZST.
+493. The choices of Requirement 469 will not include "UTC +0".
+494. Under the header "Time" there will be a checkbox "Account for daylight savings".
+495. The checkbox of Requirement 494 will be ticked when no setting has been saved.
+496. While the checkbox of Requirement 494 is ticked, a date played that falls in the summer time of the time zone
+     chosen will be shown in that summer time.
+497. While the checkbox of Requirement 494 is unticked, a date played will be shown in the standard time of the
+     time zone chosen.
+498. With "Verbose", "N/A" will be written "Not available".
+499. The choice of Requirement 480 will not change a CSV file.
+500. The choice of Requirement 480 will not change a report's text.
+
+## The "Global" tab: daylight saving time
+
+501. The summer time of CET and of EET will run from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last
+     Sunday of October.
+502. The summer time of AKST, PST, MST, CST of UTC -6, EST and AST will run from 02:00 standard time on the second
+     Sunday of March to 02:00 summer time on the first Sunday of November.
+503. The summer time of AEST will run from 02:00 standard time on the first Sunday of October to 03:00 summer time
+     on the first Sunday of April.
+504. The summer time of NZST will run from 02:00 standard time on the last Sunday of September to 03:00 summer time
+     on the first Sunday of April.
+505. A choice of "Time zone" that Requirements 501 to 504 do not name will have no summer time, save "Local".
+506. A date played shown in summer time will be followed by the summer name of its time zone: AKDT, PDT, MDT, CDT,
+     EDT, ADT, CEST, EEST, AEDT or NZDT.
+507. With "Local", while the checkbox of Requirement 494 is ticked, a date played will be shown in the time of the
+     user's computer, its summer time included.
+508. With "Local", while the checkbox of Requirement 494 is unticked, a date played will be shown in the standard
+     time of the user's computer.
+509. With "Local", a date played will be followed by the name that Requirements 492 and 506 give its offset.
+510. The checkbox of Requirement 494 will be disabled while the time zone chosen has no summer time.
+
+## The "Global" tab: seconds
+
+511. Under the header "Time" there will be a checkbox "Show seconds".
+512. The checkbox of Requirement 511 will be ticked when no setting has been saved.
+513. While the checkbox of Requirement 511 is unticked, the time of day of a date played will be shown without its
+     seconds, cut off and not rounded, as "12:28 UTC" for "12:28:56 UTC".
+514. The checkbox of Requirement 511 will not change how a game length is shown.
+515. No choice under the header "Time" will change how a game length is shown.
+516. No choice under the header "Time" will change how the time of a chat message is shown.

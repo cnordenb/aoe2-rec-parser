@@ -23,8 +23,12 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Requirements drafted beside REQUIREMENTS.md.** The draft is `documentation/draft_REQUIREMENTS.md`, to be copied
   into `REQUIREMENTS.md`, which only the chief developer may change (Rule 2).
   [2026-12-06 00:03:51](DEVLOG/DEVLOG1.md#000351-the-project-set-up-and-its-requirements-drafted)
-- **Scope.** Windows only, English only, and recordings of the current patch of AoE2:DE only.
+- **Scope.** Windows only, English only. Recordings of every patch of AoE2:DE are read, from save version 12.97,
+  the first of the game. Requirement 0 says what is required, not what is not; a requirement of its own for the
+  older recordings is drafted as 367.
   [2026-12-06 00:03:51](DEVLOG/DEVLOG1.md#000351-the-project-set-up-and-its-requirements-drafted)
+  [2026-12-12 16:14:43](DEVLOG/DEVLOG5.md#161443-recordings-of-older-save-versions-are-read)
+  [2026-12-12 16:23:20](DEVLOG/DEVLOG5.md#162320-recordings-older-than-2616-are-read-and-three-more-drafts)
 - **Recordings.** Opened by drag and drop, by an "Open" item with the Windows file dialog, or by Ctrl+O. At most 50
   are held, and with more, the first 50 load and the skipped files are named. A drop either replaces the recordings
   held or adds to them, as an option sets; the default is replace. Valid files load and invalid ones are listed with
@@ -278,6 +282,83 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-06 23:01:34](DEVLOG/DEVLOG2.md#230134-the-report-window-a-window-of-its-own-and-every-wait-shown)
 - **Zip files stored, not compressed.** A zip file of 30 recordings, as stored now, was taken by the support form.
   [2026-12-06 18:03:48](DEVLOG/DEVLOG2.md#180348-zip-files-of-30-confirmed-small-enough)
+- **"Has chats", "Outcome", "APM" and "Game version"** (Requirements 346 to 366, 369 to 371). "Has chats" is "Yes"
+  or "No" after the icon of chat on or off, counting only chat the detail pane shows, and is in the CSV file of
+  "Export recordings". "Outcome", "Victory", "Defeat" or "N/A" after its icon, and "APM" are columns only while a
+  player is selected; a recording without that player gives "N/A" and an empty "APM". "Game version" is the build,
+  after "Date played". Built so that the CSV file also gets "Game version", a recording with no build shows
+  "N/A", "APM" sorts by number, and a player with no APM in a recording shows "N/A" there.
+  [2026-12-12 16:54:40](DEVLOG/DEVLOG5.md#165440-new-columns-in-the-recording-list-and-tabs-in-the-options-window)
+- **Requirements 380 to 415 are built as they were drafted.** Where they say nothing, the proposals of the drafts'
+  questions hold: a 1v1 with teams unlocked is "Open diplomacy"; the names of team formats show wherever the team
+  format does, the CSV file too; pictures are as high as the row's text; the detail pane's "Ranked" has no icon;
+  the checkboxes of "Table" run down the first column, then the second, and keep their own order; the CSV file
+  keeps the order of `Column`; a narrow column cuts its content off, 8 pixels the narrowest.
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **A picture belongs to a name only when the two are the same** once letters and digits alone are kept, in lower
+  case, and the picture's first word, as `rm_`, is left out. A near match is not guessed: such a name is shown alone.
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **The picture of the Hindustanis is `hindustanis.png`**, renamed from `indians.png`.
+  [2026-12-12 18:24:39](DEVLOG/DEVLOG5.md#182439-indianspng-is-the-picture-of-the-hindustanis)
+- **The display holds in the recording list, the detail pane and the player table**, for every value with an icon.
+  With "Icons" no label is shown on hover; no requirement asks for it.
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **The player columns may be moved among the others**, and keep their place while no player is selected. The
+  column of checkboxes and that of the "Remove" buttons stay at the ends.
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **A search hides, it does not remove** (drafted as Requirements 437 to 454). The recordings that do not match
+  stay held; the footer bar shows shown and held, as "2/71 matches"; the averages panel takes only those shown; the
+  detail pane closes when its recording is hidden. Searched: players' names, map, civilisations, the text of chat
+  messages, game version, game type and team format, every word of the text in any of them, whatever its case.
+  [2026-12-12 18:44:07](DEVLOG/DEVLOG5.md#184407-the-search-bars-questions-answered-and-its-draft-filled-out)
+- **Hidden recordings are still acted on** (drafted as Requirements 453 to 459). "Remove selected", the exports
+  and a "Custom" report take recordings that the search bar hides; the arrow keys pass over them. One recording
+  held is "1/1 match". The hint of the search bar is "Search".
+  [2026-12-12 18:45:33](DEVLOG/DEVLOG5.md#184533-hidden-recordings-are-still-acted-on)
+- **The "Global" tab** (drafted as Requirements 460 to 500). It stands first. Its time settings hold in the
+  recording list and the detail pane only: every file and the report's text give "YYYY-MM-DD", 24 hours, UTC. The
+  time zone stands after the time by its commonly known name, else as "UTC +n"; whole hours only, no "UTC +0". A
+  checkbox "Account for daylight savings" is ticked at first. "Verbose" writes out game types, as "Random Map",
+  "APM", the team format and "N/A", and changes no file.
+  [2026-12-12 19:05:44](DEVLOG/DEVLOG5.md#190544-the-questions-of-the-global-tab-answered)
+- **Daylight saving time by the region of a zone's name** (drafted as Requirements 501 to 510). Europe's for CET
+  and EET, North America's for AKST to AST, Australia's for AEST, New Zealand's for NZST, none for the others; a
+  date in summer time carries the summer name, as "EEST". "Local" follows the computer. The checkbox is disabled
+  for a choice without summer time. The days agree with the IANA time zone database. "Downloads" stays the tab shown when the Options window opens.
+  [2026-12-12 19:08:09](DEVLOG/DEVLOG5.md#190809-daylight-saving-time-drafted-for-the-global-tab)
+  [2026-12-12 19:11:53](DEVLOG/DEVLOG6.md#191153-the-days-of-summer-time-checked-against-the-time-zone-database)
+- **"Show seconds" cuts the seconds off** (drafted as Requirements 511 to 516), not rounding. No setting of time
+  changes a game length or the time of a chat message.
+  [2026-12-12 19:13:10](DEVLOG/DEVLOG6.md#191310-seconds-cut-off-and-game-times-left-alone-by-the-time-settings)
+- **Tabs of the Options window** (Requirements 372 to 379). "Downloads", shown when the window opens, holds the
+  settings the window had; "Table" has a checkbox for each of the eleven columns, all ticked at first. A column is
+  drawn only while ticked. The CSV file of "Export recordings" does not follow the checkboxes.
+  [2026-12-12 16:54:40](DEVLOG/DEVLOG5.md#165440-new-columns-in-the-recording-list-and-tabs-in-the-options-window)
+- **The match fetch delay** (Requirements 323 to 339). A checkbox "Wait between each match fetch" in the
+  Options window, directly after the 429 checkbox and unticked by default, shows a slider of 1 to 5 whole seconds,
+  at first 1, its value followed by "seconds". Ticked, a fetch by "Fetch" or "Current win streak" waits that long
+  between one match and the next, showing "Fetching n/m" meanwhile, but not after a match that had a retry wait. A
+  change during a fetch holds from its next match. At 1 the slider says "1 second". Any retry wait for a match
+  leaves out the delay before the next match.
+  [2026-12-12 11:57:25](DEVLOG/DEVLOG5.md#115725-requirements-drafted-for-the-match-fetch-delay)
+  [2026-12-12 14:27:00](DEVLOG/DEVLOG5.md#142700-the-match-fetch-delay-built-and-recordings-shown-as-they-are-fetched)
+  [2026-12-12 15:48:32](DEVLOG/DEVLOG5.md#154832-the-slider-says-1-second-and-assets-is-exempt-from-rule-14)
+- **Recordings shown as they are fetched** (Requirements 340 to 345). Each recording is shown in the
+  recording list as soon as it is fetched, where the sort puts it. With "replace", the recordings held before go
+  when the first arrives; a fetch that fetches none keeps them. The player of the profile ID is selected with the
+  first recording. The message on matches with no recording still comes when the fetch ends. Built so that the
+  warning of files skipped for the limit of 500 grows during the fetch, a row selected during a fetch stays
+  selected, and the messages of the load before go when a fetch starts. No player is selected from the start of
+  a fetch until its first recording, as Requirement 262 says.
+  [2026-12-12 12:20:48](DEVLOG/DEVLOG5.md#122048-requirements-drafted-for-recordings-shown-as-they-are-fetched)
+  [2026-12-12 14:27:00](DEVLOG/DEVLOG5.md#142700-the-match-fetch-delay-built-and-recordings-shown-as-they-are-fetched)
+  [2026-12-12 15:48:32](DEVLOG/DEVLOG5.md#154832-the-slider-says-1-second-and-assets-is-exempt-from-rule-14)
+- **Requirements 416 to 516 as built.** Arrow keys rest while a text is typed. The APM of a recording under
+  ten seconds is "N/A" everywhere, CSV files and averages included. "Report player" keeps its text after its
+  icon. A click with Shift or Ctrl ticks by the text of the cell, among the recordings shown only, and does
+  not select. The search bar searches the brief texts. "D3" is not written out by "Verbose". The standard
+  time of "Local" is the lesser of the computer's offsets of January and July.
+  [2026-12-12 19:55:10](DEVLOG/DEVLOG6.md#195510-recordings-browsed-searched-and-ticked-by-value-and-dates-shown-by-the-global-tab)
 
 ## Code and files
 
@@ -306,8 +387,10 @@ an earlier one, the earlier one is named after it, with its own link.
   the body there and adds nothing to the game length.
   [2026-12-06 02:11:02](DEVLOG/DEVLOG1.md#021102-game-length-read-from-every-sample-recording)
 - **Sources of the format and the names.** The layout follows aoc-mgz, checked against real recordings. Civilization
-  names follow the AI constants in each header; other names follow aoc-reference-data; taunts follow steamah.com.
+  names follow the AI constants in each header; other names follow aoc-reference-data; taunts follow the game's
+  own `key-value-strings-utf8.txt`, strings 11400 to 11504. Replaced: taunts follow steamah.com.
   [2026-12-06 02:41:39](DEVLOG/DEVLOG1.md#024139-every-requirement-built-the-parser-reading-players-settings-and-chat)
+  [2026-12-12 13:04:10](DEVLOG/DEVLOG5.md#130410-the-taunts-worded-as-the-game-words-them)
 - **Fixed blocks read by offset.** Each fixed stretch of the header is read as one block, and its fields are taken by
   offset, so that the layout is written in one place per block.
   [2026-12-06 02:41:39](DEVLOG/DEVLOG1.md#024139-every-requirement-built-the-parser-reading-players-settings-and-chat)
@@ -404,6 +487,48 @@ an earlier one, the earlier one is named after it, with its own link.
 - **A line of several links is a list of `Linked` parts**, as the thanks of "About" link both aoc-mgz and the
   aoe2companion API, the latter to https://github.com/denniske/aoe2companion-api, built before its requirement.
   [2026-12-07 21:57:16](DEVLOG/DEVLOG3.md#215716-the-source-and-the-thanks-in-about)
+- **A fetch tells what it does.** `fetch` and `fetch_streak` are given a `Tell` and tell it a `Told`: the
+  progress, the start of each match, and each recording as it is fetched. The `Batch` still holds every recording;
+  `Collection::take` leaves out those that arrived. The pause between matches is slept by the window's job, not by
+  the library, which only says how long through `Pacing`.
+  [2026-12-12 14:27:00](DEVLOG/DEVLOG5.md#142700-the-match-fetch-delay-built-and-recordings-shown-as-they-are-fetched)
+- **One type for bounded numbers.** `FetchCount` and `FetchDelay` are both `Bounded` in `src/fetch/count.rs`.
+  [2026-12-12 14:27:00](DEVLOG/DEVLOG5.md#142700-the-match-fetch-delay-built-and-recordings-shown-as-they-are-fetched)
+- **The layouts of older save versions follow aoc-mgz.** Where no recording was at hand, the header is read as
+  github.com/happyleavesaoc/aoc-mgz reads it. A recording older than 26.16 holds no date played and shows "N/A" as its date played.
+  The text that ends the newest slots is read when it is there, as it is not known from which save version it is.
+  [2026-12-12 16:14:43](DEVLOG/DEVLOG5.md#161443-recordings-of-older-save-versions-are-read)
+  [2026-12-12 16:23:20](DEVLOG/DEVLOG5.md#162320-recordings-older-than-2616-are-read-and-three-more-drafts)
+- **Columns in `src/table/columns.rs`.** `Column` moved there from `src/load.rs`, which neared 400 lines; `src/`
+  already held 7 files, so the file got a folder of its own. A cell is a `Cell`, text with an `Icon` or none.
+  [2026-12-12 16:54:40](DEVLOG/DEVLOG5.md#165440-new-columns-in-the-recording-list-and-tabs-in-the-options-window)
+- **The pictures of `assets/` are built into the program.** The nine icons of `assets/ui/` are named in
+  `src/table/pictures.rs`; the pictures of `assets/maps/` and `assets/civs/` are shrunk to 64 pixels by
+  `build/resources.rs`, with the build dependency `image`, as the 193 maps weigh 54 MB as they are. Replaced: five
+  icons read by `ICONS` in `columns.rs`.
+  [2026-12-12 16:54:40](DEVLOG/DEVLOG5.md#165440-new-columns-in-the-recording-list-and-tabs-in-the-options-window)
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **The recording list stays a grid of egui.** Moving and widening columns is drawn in `list.rs` itself: a heading
+  senses a drag, and the gap after each column is a border to drag. No table of `egui_extras` was added.
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **The order and widths of the columns are part of `Options`**, as `Arrangement`, and so kept as every setting is.
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **Icons in `assets/icons/`.** The build and `icons.rs` read the two icons there.
+  [2026-12-12 14:27:00](DEVLOG/DEVLOG5.md#142700-the-match-fetch-delay-built-and-recordings-shown-as-they-are-fetched)
+- **`assets/` is exempt from Rule 14.** Its folders may hold more than 7 files, as `documentation/DEVLOG/` may;
+  `check-rules.sh` leaves both out of its count.
+  [2026-12-12 15:48:32](DEVLOG/DEVLOG5.md#154832-the-slider-says-1-second-and-assets-is-exempt-from-rule-14)
+- **`chrono` for the computer's time zone.** The only use of the crate is "Local" in `src/table/clock.rs`;
+  the summer time of the named time zones is computed in that file from the rules of the requirements.
+  [2026-12-12 19:55:10](DEVLOG/DEVLOG6.md#195510-recordings-browsed-searched-and-ticked-by-value-and-dates-shown-by-the-global-tab)
+- **`Global` gives the cells shown; files do not pass through it.** The recording list and the detail pane
+  ask `Global`; CSV files and reports ask `Column::cell` and `PlayedAt`, so no choice can change a file.
+  [2026-12-12 19:55:10](DEVLOG/DEVLOG6.md#195510-recordings-browsed-searched-and-ticked-by-value-and-dates-shown-by-the-global-tab)
+- **No tool takes more than 30 GB of the drive.** A run of mutator grew `target/` to 75 GB. Build junk is moved
+  to `deletion/`, and the project's folder stays at 1 GB at most.
+  [2026-12-12 20:38:17](DEVLOG/DEVLOG6.md#203817-the-search-bar-keeps-the-keyboard-when-the-detail-pane-disappears-and-the-build-folder-emptied)
+- **The search bar has a fixed `Id`.** With an automatic one it lost the keyboard when the detail pane went.
+  [2026-12-12 20:38:17](DEVLOG/DEVLOG6.md#203817-the-search-bar-keeps-the-keyboard-when-the-detail-pane-disappears-and-the-build-folder-emptied)
 
 ## Tests
 
@@ -427,6 +552,14 @@ an earlier one, the earlier one is named after it, with its own link.
 - **A window's text is tested where it is drawn.** Test 29 takes in the Help windows' code from `src/gui/dialogs/`
   and draws it with egui and no screen, checking that no two rows of text overlap in "Support" or "About".
   [2026-12-08 14:15:59](DEVLOG/DEVLOG3.md#141559-no-text-overlapping-in-the-help-windows)
+- **Test 33 reads two players without a team.** Three would now be "Free for all" (Requirement 380).
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **A test that waits must wait for what is not yet shown.** `broken` in `window_drawn.rs` waits for "Dismiss
+  errors"; "0 matches" was shown before the load ended, so Test 243 failed once when the machine was slow.
+  [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
+- **No test for Requirement 500.** A report's text is made without the choice of labels, so a test of it
+  could not fail.
+  [2026-12-12 19:55:10](DEVLOG/DEVLOG6.md#195510-recordings-browsed-searched-and-ticked-by-value-and-dates-shown-by-the-global-tab)
 
 ## Documents
 

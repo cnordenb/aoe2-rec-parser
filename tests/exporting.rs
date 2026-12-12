@@ -25,7 +25,7 @@ fn test_014_exported_players_have_one_row_each() {
 #[test]
 fn test_015_exported_values_are_separated_by_commas() {
     let first = recordings_csv(&[held("a,b")]).lines().nth(1).map(str::to_owned).unwrap();
-    assert_eq!(first, "\"a,b\",1970-01-01 00:00:00 UTC,Arabia,00:00:01,1v1,RM,Unranked,Yes");
+    assert_eq!(first, "\"a,b\",1970-01-01 00:00:00 UTC,185872,Arabia,00:00:01,1v1,RM,Unranked,Yes,No");
 }
 
 #[test]
