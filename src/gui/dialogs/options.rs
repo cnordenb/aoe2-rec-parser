@@ -5,7 +5,7 @@ use crate::{
 use eframe::egui::{self, Context};
 use serde::{Deserialize, Serialize};
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(default)]
 pub struct Options {
     pub mode: Mode,
@@ -19,6 +19,32 @@ pub struct Options {
     pub display: Display,
     pub arrangement: Arrangement,
     pub global: Global,
+    pub duplicates: bool,
+    pub startup: bool,
+    pub skip_compression: bool,
+    pub account: Option<String>,
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            mode: Mode::default(),
+            fetch_count: FetchCount::default(),
+            fetch_kind: FetchKind::default(),
+            save_in: SaveIn::default(),
+            auto_retry: AutoRetry::default(),
+            delay_on: false,
+            fetch_delay: FetchDelay::default(),
+            hidden: vec![Column::MatchId, Column::GameVersion],
+            display: Display::default(),
+            arrangement: Arrangement::default(),
+            global: Global::default(),
+            duplicates: false,
+            startup: true,
+            skip_compression: false,
+            account: None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -48,7 +74,6 @@ fn delay(ui: &mut egui::Ui, on: &mut bool, delay: &mut FetchDelay) {
 fn save_in(ui: &mut egui::Ui, save_in: &mut SaveIn) {
     ui.label("Save fetched recordings in:");
     ui.radio_value(save_in, SaveIn::Local, "Local");
-    ui.radio_value(save_in, SaveIn::Downloads, "Downloads");
     custom(ui, save_in);
 }
 
@@ -114,7 +139,10 @@ fn time(ui: &mut egui::Ui, time: &mut Time) {
     ui.checkbox(&mut time.seconds, "Show seconds");
 }
 
-fn global(ui: &mut egui::Ui, global: &mut Global) {
+fn global(ui: &mut egui::Ui, startup: &mut bool, global: &mut Global) {
+    ui.strong("Startup");
+    ui.checkbox(startup, "Open local recs on app startup");
+    ui.separator();
     time(ui, &mut global.time);
     ui.separator();
     ui.strong("UI");
@@ -135,6 +163,8 @@ fn table(ui: &mut egui::Ui, options: &mut Options) {
             ui.selectable_value(&mut options.display, display, display.label());
         }
     });
+    ui.separator();
+    ui.checkbox(&mut options.duplicates, "Allow duplicate matches in the table");
 }
 
 pub fn show(ctx: &Context, open: &mut bool, options: &mut Options, tab: &mut Tab) {
@@ -146,7 +176,7 @@ pub fn show(ctx: &Context, open: &mut bool, options: &mut Options, tab: &mut Tab
         });
         ui.separator();
         match tab {
-            Tab::Global => global(ui, &mut options.global),
+            Tab::Global => global(ui, &mut options.startup, &mut options.global),
             Tab::Downloads => downloads(ui, options),
             Tab::Table => table(ui, options),
         }

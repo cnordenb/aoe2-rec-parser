@@ -7,7 +7,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use aoe2_rec_parser::{
-    Column, Failure, FetchCount, FetchKind, Held, Request, averages, fetch, load_decided, shown, status_failure,
+    Column, Failure, FetchCount, FetchKind, Held, Request, fetch, load_decided, shown, status_failure,
 };
 use serde_json::{Value, json};
 use server::{PROFILE, Server, downloads, listed};
@@ -40,6 +40,10 @@ fn dropped(folder: &str, answer: impl Fn() -> Answer) -> String {
     Column::DropDisconnect.value(&answered(folder, &[sync(1000)], answer).0.recording, None)
 }
 
+fn winner(held: &Held) -> String {
+    held.recording.match_rows().into_iter().find(|(label, _)| *label == "Winner").unwrap().1
+}
+
 fn alice(held: &Held) -> String {
     shown(held.recording.players[0].outcome)
 }
@@ -55,13 +59,12 @@ fn test_480_resignations_decide_when_ageofempires_com_gives_no_result() {
 }
 
 #[test]
-fn test_481_the_result_asked_for_a_recording_fetched_is_that_of_the_match_fetched() {
+fn test_481_the_match_of_a_recording_fetched_is_the_match_fetched() {
     let mut server = Server::with(vec![listed(42, "rm_1v1")]);
     let wanted = (FetchCount::default(), FetchKind::Ranked1v1);
-    fetch(PROFILE, wanted, &downloads("outcome_fetched"), &mut |request| server.ask(request), &mut |_| {}).unwrap();
-    let details = server.asked.iter().filter(|request| request.url.ends_with("GetMatchDetail"));
-    let bodies = details.filter_map(|request| request.body.as_ref());
-    assert_eq!(bodies.filter(|body| body.contains("\"matchId\":42")).count(), 1);
+    let folder = downloads("outcome_fetched");
+    let batch = fetch(PROFILE, wanted, &folder, &mut |request| server.ask(request), &mut |_| {}).unwrap();
+    assert_eq!(batch.loaded[0].as_ref().unwrap().recording.match_id, Some(42));
 }
 
 #[test]
@@ -71,15 +74,13 @@ fn test_482_the_result_asked_for_a_file_named_as_a_replay_is_that_of_its_number(
 }
 
 #[test]
-fn test_483_a_result_of_ageofempires_com_is_no_recorded_winner() {
-    assert!(!opened("unrecorded", &[sync(1000)], &detail(Some("Win"), Some("Loss"))).0.recording.has_winner());
+fn test_483_winner_shows_the_winner_of_a_result_of_ageofempires_com() {
+    assert_eq!(winner(&opened("unrecorded", &[sync(1000)], &detail(Some("Win"), Some("Loss"))).0), "Alice");
 }
 
 #[test]
-fn test_484_a_win_rate_leaves_out_a_result_of_ageofempires_com_alone() {
-    let by_site = opened("rate_site", &[sync(60_000)], &detail(Some("Win"), Some("Loss"))).0.recording;
-    let resigned = opened("rate_recorded", &[sync(60_000), resign(1)], &detail(None, None)).0.recording;
-    assert_eq!(averages(&[by_site, resigned], &[]).unwrap().chosen[0].win_rate, Some(0.0));
+fn test_484_the_winner_that_the_recording_holds_comes_before_a_result_of_ageofempires_com() {
+    assert_eq!(winner(&opened("recorded", &[sync(1000), resign(1)], &detail(Some("Win"), Some("Loss"))).0), "Bob");
 }
 
 #[test]

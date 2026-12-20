@@ -2,7 +2,6 @@ use std::fmt;
 use std::path::Path;
 
 use super::count::FetchCount;
-use super::results::match_result::decide_by_site;
 use super::sources::{FetchKind, Match, list_url, matches, recording_url};
 use super::streak::player_name;
 use super::zip::unzip;
@@ -133,7 +132,7 @@ fn download(game: &Match, ask: Ask) -> Result<Vec<u8>, Failure> {
     Err(failure)
 }
 
-fn keep(game: &Match, zip: Result<Vec<u8>, Failure>, folder: &Path, ask: Ask) -> Result<Held, LoadError> {
+fn keep(game: &Match, zip: Result<Vec<u8>, Failure>, folder: &Path) -> Result<Held, LoadError> {
     let failed = |why: String| LoadError::new(format!("match {}", game.id), why);
     let zip = zip.map_err(|failure| failed(failure.to_string()))?;
     let (name, contents) = unzip(&zip).map_err(failed)?;
@@ -142,7 +141,8 @@ fn keep(game: &Match, zip: Result<Vec<u8>, Failure>, folder: &Path, ask: Ask) ->
         .and_then(|()| std::fs::write(&path, contents))
         .map_err(|e| failed(e.to_string()))?;
     let mut held = load_held(&path)?;
-    decide_by_site(&mut held.recording, game.id, ask);
+    held.recording.match_id = Some(game.id);
+    held.await_site();
     Ok(held)
 }
 
@@ -196,7 +196,7 @@ pub(super) fn fetch_all(games: &[Match], folder: &Path, ask: Ask, tell: &mut dyn
         if let Err(why @ (Failure::TooMany(_) | Failure::Cancelled)) = &zip {
             return (loaded, vec![stopped(&games[index..], why)]);
         }
-        let kept = keep(game, zip, folder, ask);
+        let kept = keep(game, zip, folder);
         kept.iter().for_each(|held| tell(Step::Fetched(held)));
         loaded.push(kept);
         tell(Step::Progress(Progress { stage: Stage::Fetching, done: index + 1, total }));

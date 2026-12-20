@@ -1,10 +1,12 @@
 use std::cmp::Ordering;
 use std::fmt;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
 
+use crate::fetch::results::match_result::match_id;
 use crate::table::columns::Column;
 use crate::{Recording, parse};
 
@@ -40,7 +42,8 @@ pub fn load(path: &Path) -> Result<Recording, LoadError> {
 
 pub fn load_held(path: &Path) -> Result<Held, LoadError> {
     let (file, path) = (file_name(path), path.to_path_buf());
-    load(&path).map(|recording| Held { file, path, recording, ticked: false, quoted: Vec::new() })
+    let recording = Recording { match_id: match_id(&file), ..load(&path)? };
+    Ok(Held { file, path, recording, ticked: false, quoted: Vec::new() })
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -50,6 +53,19 @@ pub struct Held {
     pub recording: Recording,
     pub ticked: bool,
     pub quoted: Vec<usize>,
+}
+
+impl Recording {
+    fn named(&self) -> Vec<(Option<u32>, &str)> {
+        let mut named: Vec<_> = self.players.iter().map(|player| (player.profile_id, player.name.as_str())).collect();
+        named.sort_unstable();
+        named
+    }
+
+    pub fn duplicates(&self, other: &Recording) -> bool {
+        let dated = self.played_at.unix().is_some() && self.played_at == other.played_at;
+        dated && self.named() == other.named()
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -108,6 +124,7 @@ pub struct Collection {
     pub length: crate::LengthFilter,
     pub player: Option<crate::Selected>,
     pub streaks: std::collections::HashMap<u32, crate::Streak>,
+    pub single: bool,
 }
 
 impl Collection {
@@ -147,7 +164,10 @@ impl Collection {
         if let Arrival::Awaited(mode) = std::mem::replace(&mut self.arrival, Arrival::Shown) {
             self.begin(mode, player);
         }
-        if self.recordings.len() < limit {
+        let twin = |other: &Held| self.single && other.recording.duplicates(&held.recording);
+        if let Some(at) = self.recordings.iter().position(twin) {
+            self.recordings[at] = held;
+        } else if self.recordings.len() < limit {
             self.insert(held);
         } else {
             self.skipped.push(held.file);
@@ -269,25 +289,58 @@ fn newest(folder: &Path) -> Option<SystemTime> {
     entries.filter_map(|entry| entry.metadata().ok()?.modified().ok()).max()
 }
 
+fn savegames(home: &Path) -> Vec<PathBuf> {
+    let accounts = std::fs::read_dir(home.join("Games").join("Age of Empires 2 DE"));
+    let folders = accounts.into_iter().flatten().flatten().map(|account| account.path().join("savegame"));
+    folders.filter(|folder| folder.is_dir()).collect()
+}
+
 pub fn savegame_folder(home: &Path) -> Option<PathBuf> {
-    let accounts = std::fs::read_dir(home.join("Games").join("Age of Empires 2 DE")).ok()?.flatten();
-    let folders = accounts.map(|account| account.path().join("savegame")).filter(|folder| folder.is_dir());
-    folders.max_by_key(|folder| newest(folder))
+    savegames(home).into_iter().max_by_key(|folder| newest(folder))
+}
+
+pub fn accounts(home: &Path) -> Vec<String> {
+    let named = |folder: PathBuf| folder.parent().map(file_name);
+    let mut accounts: Vec<String> = savegames(home).into_iter().filter_map(named).collect();
+    accounts.sort();
+    accounts
+}
+
+pub fn savegame_of(home: &Path, account: Option<&str>) -> Option<PathBuf> {
+    let chosen = savegames(home).into_iter().find(|folder| folder.parent().map(file_name).as_deref() == account);
+    chosen.or_else(|| savegame_folder(home))
+}
+
+fn played_at(path: &Path) -> Option<crate::PlayedAt> {
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut header = vec![0; 4];
+    file.read_exact(&mut header).ok()?;
+    let end = u32::from_le_bytes([header[0], header[1], header[2], header[3]]) as usize;
+    header.resize(end.max(4), 0);
+    file.read_exact(&mut header[4..]).ok()?;
+    crate::parse::played_at(&header)
+}
+
+pub fn played_last(folder: &Path, most: usize) -> Vec<PathBuf> {
+    let entries = std::fs::read_dir(folder).into_iter().flatten().flatten().map(|entry| entry.path());
+    let recordings = entries.filter(|path| path.extension().is_some_and(|extension| extension == "aoe2record"));
+    let mut dated: Vec<_> = recordings.filter_map(|path| played_at(&path).map(|played| (played, path))).collect();
+    dated.sort_by(|a, b| b.cmp(a));
+    dated.into_iter().take(most).map(|(_, path)| path).collect()
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SaveIn {
-    Local,
     #[default]
-    Downloads,
+    #[serde(alias = "Downloads")]
+    Local,
     Custom(PathBuf),
 }
 
 impl SaveIn {
-    pub fn folder(&self, downloads: &Path, home: &Path) -> Result<PathBuf, String> {
+    pub fn folder(&self, savegame: Option<PathBuf>) -> Result<PathBuf, String> {
         match self {
-            Self::Local => savegame_folder(home).ok_or_else(|| String::from("savegame folder cannot be found")),
-            Self::Downloads => Ok(downloads.to_path_buf()),
+            Self::Local => savegame.ok_or_else(|| String::from("savegame folder cannot be found")),
             Self::Custom(folder) => Ok(folder.clone()),
         }
     }

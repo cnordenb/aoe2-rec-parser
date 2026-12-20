@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
+use aoe2_rec_parser::gui::dialogs::options::Options;
+use aoe2_rec_parser::Asks;
 use aoe2_rec_parser::gui::window::Window;
 use eframe::egui::{
     Context, DroppedFile, DroppedFileHandle, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, Shape, Vec2,
@@ -40,7 +42,19 @@ fn texts_of(shape: &Shape, found: &mut Vec<(String, Rect)>) {
 
 impl Driver {
     pub fn new() -> Self {
-        let mut driver = Self { ctx: Context::default(), window: Window::default(), shapes: Vec::new(), time: 0.0 };
+        Self::with(Options { duplicates: true, ..Options::default() })
+    }
+
+    pub fn with(options: Options) -> Self {
+        Self::of(Window::with(options))
+    }
+
+    pub fn asking(make: fn() -> Asks) -> Self {
+        Self::of(Window::default().asking(make))
+    }
+
+    pub fn of(window: Window) -> Self {
+        let mut driver = Self { ctx: Context::default(), window, shapes: Vec::new(), time: 0.0 };
         driver.frames(2);
         driver
     }

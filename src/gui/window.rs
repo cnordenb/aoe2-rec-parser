@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use crate::{
-    Collection, Column, Icon, MAX_HELD, RawExport, Recording, Selected, SteamId, player_card, players_csv,
+    Asker, Asks, Collection, Column, Icon, MAX_HELD, RawExport, Recording, Selected, SteamId, player_card, players_csv,
     recordings_csv,
 };
 use eframe::egui::{self, Context, Key, KeyboardShortcut, Modifiers, ThemePreference, Ui};
@@ -16,6 +16,7 @@ use crate::gui::dialogs::report::{self, About, ReportWindow};
 use crate::gui::filters::length_window::{self, FilterWindow};
 use crate::gui::list::{self, Choice};
 use crate::gui::loader::{self, Loader};
+use crate::gui::starting::startup::{self, Startup};
 use crate::gui::steam_ids::SteamIds;
 use crate::gui::{detail, panel};
 
@@ -42,13 +43,50 @@ pub struct Window {
     help: Help,
     external: Option<egui::TextureHandle>,
     filter: FilterWindow,
+    site: Asker,
+    home: Option<PathBuf>,
+    startup: Startup,
 }
 
 impl Window {
     pub fn new(cc: &eframe::CreationContext) -> Self {
         cc.egui_ctx.set_theme(ThemePreference::System);
         let options = cc.storage.and_then(|storage| eframe::get_value(storage, eframe::APP_KEY)).unwrap_or_default();
-        Self { options, external: Some(icons::external(&cc.egui_ctx)), ..Self::default() }
+        Self { external: Some(icons::external(&cc.egui_ctx)), startup: Startup::pending(), ..Self::with(options) }
+    }
+
+    pub fn with(options: Options) -> Self {
+        Self { options, ..Self::default() }
+    }
+
+    pub fn asking(self, make: fn() -> Asks) -> Self {
+        Self { site: Asker::with(make), ..self }
+    }
+
+    pub fn starting_in(self, home: PathBuf) -> Self {
+        Self { home: Some(home), startup: Startup::pending(), ..self }
+    }
+
+    fn home(&self) -> PathBuf {
+        self.home.clone().unwrap_or_else(loader::home)
+    }
+
+    fn start_up(&mut self, ctx: &Context) {
+        let (home, make) = (self.home(), self.site.make());
+        if let Some(folder) = startup::show(ctx, &mut self.startup, &home, &mut self.options, make) {
+            let (job, progress) = loader::startup(folder);
+            self.loader = Some(loader::start(job, progress, self.options.mode, ctx.clone()));
+        }
+    }
+
+    fn ask_site(&mut self, ctx: &Context) {
+        for (path, verdict) in self.site.answers() {
+            self.held.answered(&path, &verdict);
+        }
+        self.site.ask(self.held.due(), &|| {
+            let ctx = ctx.clone();
+            Box::new(move || ctx.request_repaint())
+        });
     }
 }
 
@@ -65,10 +103,14 @@ fn report_button(ui: &mut Ui, look: &mut Look, enabled: bool) -> bool {
     button.on_hover_text("Report the selected player to the game's support.").clicked()
 }
 
-fn search_row(ui: &mut Ui, search: &mut String, filter: &mut bool) {
-    let bar = egui::TextEdit::singleline(search).id(egui::Id::unique("search bar"));
+fn search_row(ui: &mut Ui, held: &mut Collection, filter: &mut bool) {
+    let bar = egui::TextEdit::singleline(&mut held.search).id(egui::Id::unique("search bar"));
     ui.add(bar.hint_text("Search").desired_width(SEARCH_WIDTH));
     *filter |= ui.button("Filter").on_hover_text("Show recordings by their game length.").clicked();
+    let check = ui.button("Check for drops");
+    if check.on_hover_text("Ask ageofempires.com whether each match was a disconnect.").clicked() {
+        held.check_drops();
+    }
 }
 
 fn card(
@@ -85,7 +127,7 @@ fn card(
             ui.heading("Player");
             detail::pairs(ui, "player card", &player_card(held.player.as_ref(), &steam), look.global.labels);
         });
-        ui.horizontal(|ui| search_row(ui, &mut held.search, filter));
+        ui.horizontal(|ui| search_row(ui, held, filter));
     });
     report_button(ui, look, profile.is_some())
 }
@@ -116,7 +158,7 @@ impl Item {
     }
 }
 
-const FILE_ITEMS: [Item; 7] = [
+const FILE_ITEMS: [Item; 6] = [
     Item {
         label: "Open",
         tooltip: None,
@@ -140,12 +182,6 @@ const FILE_ITEMS: [Item; 7] = [
         tooltip: Some("Save the players of the recordings as a CSV file."),
         enabled: |_| true,
         action: |window, _| window.notice = export("players.csv", players_csv(&window.held.recordings)),
-    },
-    Item {
-        label: "Export raw text",
-        tooltip: Some("Save the selected recording as readable text."),
-        enabled: |window| window.held.selected.is_some(),
-        action: |window, _| window.notice = window.held.raw_export().and_then(save_raw),
     },
     Item {
         label: "Clear",
@@ -182,7 +218,8 @@ impl Window {
 
     fn fetch(&mut self, ctx: &Context, wanted: Wanted) {
         self.held.player = None;
-        let folder = self.options.save_in.folder(&loader::downloads(), &loader::home());
+        let savegame = crate::savegame_of(&self.home(), self.options.account.as_deref());
+        let folder = self.options.save_in.folder(savegame);
         self.notice = folder.as_ref().err().cloned();
         if let Ok(folder) = folder {
             self.held.start_fetch(self.options.mode);
@@ -285,6 +322,7 @@ impl Window {
             Choice::TickBy(column, index, how) => return self.held.tick_by(column, index, how),
             Choice::Toggle(index) => return self.held.toggle(index),
             Choice::Select(index) => return self.held.select(index),
+            Choice::ExportRaw(index) => return self.notice = self.held.raw_export(index).and_then(save_raw),
         }
         self.held.selected = None;
     }
@@ -293,10 +331,12 @@ impl Window {
         let Some(player) = self.held.player.clone() else { return };
         let steam = self.steam.of(player.profile_id, ctx);
         let about = About { held: &self.held.recordings, player: &player, ready: steam != SteamId::Looking };
-        if let Some(violation) = report::show(ctx, &mut self.report, &about) {
+        let skip = &mut self.options.skip_compression;
+        if let Some(violation) = report::show(ctx, &mut self.report, &about, skip) {
             let streak = player.profile_id.and_then(|profile| self.held.streaks.get(&profile)).copied();
             let held = self.report.quoted.applied(self.held.recordings.clone());
-            report::make(&mut self.report, Asked { held, player, steam, violation, streak }, ctx);
+            let skip = self.options.skip_compression;
+            report::make(&mut self.report, Asked { held, player, steam, violation, streak, skip }, ctx);
         }
     }
 
@@ -345,11 +385,15 @@ impl Window {
 impl Window {
     pub fn draw(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
+        self.held.single = !self.options.duplicates;
+        self.start_up(&ctx);
+        (self.open_from.home, self.open_from.account) = (self.home(), self.options.account.clone());
         self.open(&ctx, dropped(&ctx));
         if ctx.input_mut(|input| input.consume_shortcut(&OPEN)) {
             self.open_from.open = true;
         }
         self.receive(&ctx);
+        self.ask_site(&ctx);
         self.browse(&ctx);
         egui::Panel::top("menu").show(ui, |ui| self.menu(ui));
         egui::Panel::bottom("footer bar").show(ui, |ui| ui.label(self.held.footer()));

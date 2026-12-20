@@ -356,7 +356,7 @@ fn test_202_a_report_made_again_removes_the_zip_files_it_no_longer_makes() {
 #[test]
 fn test_203_more_than_5_zip_files_are_warned_of() {
     let expected = "The support form takes at most 5 attachments; this report has 6 zip files.";
-    assert_eq!(Written { folder: PathBuf::new(), zips: 6 }.warning().as_deref(), Some(expected));
+    assert_eq!(Written { folder: PathBuf::new(), zips: 6, oversized: Vec::new() }.warning().as_deref(), Some(expected));
 }
 
 #[test]

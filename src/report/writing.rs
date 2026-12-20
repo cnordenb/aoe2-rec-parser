@@ -13,39 +13,90 @@ const MOST_BYTES: u64 = 50_000_000;
 const END_BYTES: u64 = 22;
 const ENTRY_BYTES: u64 = 30 + 46;
 const MOST_ATTACHED: usize = 5;
+const MOST_LOOSE: usize = 5;
 const ZIP: &str = "replay_files";
+const RECORDING: &str = ".aoe2record";
+const OWN_ZIP: &str = ".aoe2record.zip";
+const STORED: u16 = 0;
+const DEFLATED: u16 = 8;
+const CRC_TABLE: [u32; 256] = crc_table();
 
-fn crc32(bytes: &[u8]) -> u32 {
-    let mut crc = !0_u32;
-    for &byte in bytes {
-        crc ^= u32::from(byte);
-        for _ in 0..8 {
-            crc = if crc & 1 == 1 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
-        }
-    }
-    !crc
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Packing {
+    Zipped,
+    Loose,
 }
 
-fn fields(name: &str, data: &[u8]) -> Vec<u8> {
-    let size = (data.len() as u32).to_le_bytes();
-    let mut fields = Vec::new();
-    [20, UTF8_NAMES, 0, 0, FIRST_OF_1980].iter().for_each(|field: &u16| fields.extend(field.to_le_bytes()));
-    fields.extend(crc32(data).to_le_bytes());
-    fields.extend(size);
-    fields.extend(size);
-    fields.extend((name.len() as u16).to_le_bytes());
-    fields.extend(0_u16.to_le_bytes());
-    fields
+impl Packing {
+    pub(super) fn of(skip: bool, count: usize) -> Self {
+        if skip && count <= MOST_LOOSE { Self::Loose } else { Self::Zipped }
+    }
+}
+
+const fn crc_table() -> [u32; 256] {
+    let mut table = [0_u32; 256];
+    let mut index = 0;
+    while index < 256 {
+        let mut crc = index as u32;
+        let mut bit = 0;
+        while bit < 8 {
+            crc = if crc & 1 == 1 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
+            bit += 1;
+        }
+        table[index] = crc;
+        index += 1;
+    }
+    table
+}
+
+fn crc32(bytes: &[u8]) -> u32 {
+    !bytes.iter().fold(!0_u32, |crc, &byte| CRC_TABLE[((crc ^ u32::from(byte)) & 0xFF) as usize] ^ (crc >> 8))
+}
+
+struct Entry<'a> {
+    name: &'a str,
+    method: u16,
+    crc: u32,
+    size: u32,
+    packed: &'a [u8],
+}
+
+impl<'a> Entry<'a> {
+    fn stored(name: &'a str, data: &'a [u8]) -> Self {
+        Self { name, method: STORED, crc: crc32(data), size: data.len() as u32, packed: data }
+    }
+
+    fn fields(&self) -> Vec<u8> {
+        let mut fields = Vec::new();
+        let first = [20, UTF8_NAMES, self.method, 0, FIRST_OF_1980];
+        first.iter().for_each(|field: &u16| fields.extend(field.to_le_bytes()));
+        fields.extend(self.crc.to_le_bytes());
+        fields.extend((self.packed.len() as u32).to_le_bytes());
+        fields.extend(self.size.to_le_bytes());
+        fields.extend((self.name.len() as u16).to_le_bytes());
+        fields.extend(0_u16.to_le_bytes());
+        fields
+    }
 }
 
 fn stored_zip(files: &[(String, Vec<u8>)]) -> Vec<u8> {
+    let entries: Vec<Entry> = files.iter().map(|(name, data)| Entry::stored(name, data)).collect();
+    zip_of(&entries)
+}
+
+fn deflated_zip(name: &str, data: &[u8]) -> Vec<u8> {
+    let packed = miniz_oxide::deflate::compress_to_vec(data, 6);
+    zip_of(&[Entry { name, method: DEFLATED, crc: crc32(data), size: data.len() as u32, packed: &packed }])
+}
+
+fn zip_of(entries: &[Entry]) -> Vec<u8> {
     let (mut zip, mut central) = (Vec::new(), Vec::new());
-    for (name, data) in files {
-        let (offset, fields) = (zip.len() as u32, fields(name, data));
+    for entry in entries {
+        let (offset, fields, name) = (zip.len() as u32, entry.fields(), entry.name);
         zip.extend(LOCAL.to_le_bytes());
         zip.extend(&fields);
         zip.extend(name.as_bytes());
-        zip.extend(data);
+        zip.extend(entry.packed);
         central.extend(CENTRAL.to_le_bytes());
         central.extend(20_u16.to_le_bytes());
         central.extend(&fields);
@@ -53,7 +104,7 @@ fn stored_zip(files: &[(String, Vec<u8>)]) -> Vec<u8> {
         central.extend(offset.to_le_bytes());
         central.extend(name.as_bytes());
     }
-    let (start, count) = (zip.len() as u32, (files.len() as u16).to_le_bytes());
+    let (start, count) = (zip.len() as u32, (entries.len() as u16).to_le_bytes());
     zip.extend(&central);
     zip.extend(END.to_le_bytes());
     zip.extend([0; 4]);
@@ -81,10 +132,15 @@ fn is_replay_zip(name: &str) -> bool {
         .is_some_and(|rest| rest.is_empty() || numbered(rest))
 }
 
-fn remove_zips(folder: &Path) -> io::Result<()> {
+fn put_before(name: &str) -> bool {
+    is_replay_zip(name) || name.ends_with(RECORDING) || name.ends_with(OWN_ZIP)
+}
+
+fn remove_old(folder: &Path, recordings: &[(String, PathBuf)]) -> io::Result<()> {
     for entry in fs::read_dir(folder)? {
         let path = entry?.path();
-        if path.file_name().and_then(|name| name.to_str()).is_some_and(is_replay_zip) {
+        let read_from = recordings.iter().any(|(_, source)| *source == path);
+        if !read_from && path.file_name().and_then(|name| name.to_str()).is_some_and(put_before) {
             fs::remove_file(path)?;
         }
     }
@@ -109,14 +165,51 @@ fn parts_of(entries: &[u64]) -> Vec<usize> {
 pub struct Written {
     pub folder: PathBuf,
     pub zips: usize,
+    pub oversized: Vec<String>,
+}
+
+fn too_large(file: &String) -> String {
+    let advice = "It may not be possible to submit as attachment on ageofempires.com";
+    format!("Warning: replay file {file} is larger than 50mb. {advice}")
 }
 
 impl Written {
     pub fn warning(&self) -> Option<String> {
         let zips = self.zips;
-        (zips > MOST_ATTACHED).then(|| {
+        let many = (zips > MOST_ATTACHED).then(|| {
             format!("The support form takes at most {MOST_ATTACHED} attachments; this report has {zips} zip files.")
-        })
+        });
+        let lines: Vec<String> = many.into_iter().chain(self.oversized.iter().map(too_large)).collect();
+        (!lines.is_empty()).then(|| lines.join("\n"))
+    }
+}
+
+pub(super) struct Packed {
+    pub zips: usize,
+    pub oversized: Vec<String>,
+}
+
+fn loose(folder: &Path, recordings: &[(String, PathBuf)]) -> io::Result<Packed> {
+    let mut oversized = Vec::new();
+    for (name, path) in recordings {
+        let data = fs::read(path)?;
+        if data.len() as u64 <= MOST_BYTES {
+            fs::write(folder.join(name), data)?;
+            continue;
+        }
+        let zip = deflated_zip(name, &data);
+        oversized.extend((zip.len() as u64 > MOST_BYTES).then(|| name.clone()));
+        fs::write(folder.join(format!("{name}.zip")), zip)?;
+    }
+    Ok(Packed { zips: 0, oversized })
+}
+
+pub(super) fn pack(folder: &Path, recordings: &[(String, PathBuf)], packing: Packing) -> io::Result<Packed> {
+    fs::create_dir_all(folder)?;
+    remove_old(folder, recordings)?;
+    match packing {
+        Packing::Zipped => write_zips(folder, recordings).map(|zips| Packed { zips, oversized: Vec::new() }),
+        Packing::Loose => loose(folder, recordings),
     }
 }
 
@@ -129,9 +222,7 @@ pub(super) fn zip_count(recordings: &[(String, PathBuf)]) -> io::Result<usize> {
     Ok(parts(recordings)?.len())
 }
 
-pub(super) fn write_zips(folder: &Path, recordings: &[(String, PathBuf)]) -> io::Result<usize> {
-    fs::create_dir_all(folder)?;
-    remove_zips(folder)?;
+fn write_zips(folder: &Path, recordings: &[(String, PathBuf)]) -> io::Result<usize> {
     let read = |(name, path): &(String, PathBuf)| fs::read(path).map(|data| (name.clone(), data));
     let parts = parts(recordings)?;
     let mut rest = recordings;
@@ -153,7 +244,7 @@ impl Report {
     pub fn write(&self, reports: &Path) -> io::Result<Written> {
         let folder = reports.join(&self.folder);
         self.write_text(&folder)?;
-        let zips = write_zips(&folder, &self.recordings)?;
-        Ok(Written { folder, zips })
+        let Packed { zips, oversized } = pack(&folder, &self.recordings, Packing::Zipped)?;
+        Ok(Written { folder, zips, oversized })
     }
 }

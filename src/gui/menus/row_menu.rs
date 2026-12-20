@@ -11,10 +11,11 @@ fn view(ui: &mut Ui, site: Site, held: &Held, external: &TextureHandle) {
     }
 }
 
-pub fn show(ui: &mut Ui, held: &Held, external: &TextureHandle) {
+pub fn show(ui: &mut Ui, held: &Held, external: &TextureHandle) -> bool {
     let folder = ui.button("Open containing folder").on_hover_text("Show the recording's file in its folder.");
     if folder.clicked() {
         reveal(&held.path).spawn().ok();
     }
     Site::ALL.into_iter().for_each(|site| view(ui, site, held, external));
+    ui.button("Export raw text").on_hover_text("Save this recording as readable text.").clicked()
 }

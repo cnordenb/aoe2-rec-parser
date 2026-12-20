@@ -2,7 +2,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 use std::time::Duration;
 
-use crate::{Held, Report, Selected, SteamId, Step, Streak, Violation, Written, make_in_steps};
+use crate::{Held, Packing, Report, Selected, SteamId, Step, Streak, Violation, Written, make_in_steps};
 use eframe::egui::{Color32, Context, Id, Modal, Ui};
 
 use crate::gui::loader::reports;
@@ -17,29 +17,36 @@ pub struct Asked {
     pub steam: SteamId,
     pub violation: Violation,
     pub streak: Option<Streak>,
+    pub skip: bool,
 }
 
 type Made = Result<(Report, Written), String>;
 
 #[derive(Clone, Copy)]
 struct Look {
-    text: fn(Step) -> String,
+    text: fn(Step, Packing) -> String,
     sign: Option<(Color32, &'static str)>,
     spinner: bool,
 }
 
-fn named(step: Step) -> String {
-    step.name().to_owned()
+fn named(step: Step, packing: Packing) -> String {
+    step.name_for(packing).to_owned()
+}
+
+enum Event {
+    Done(Packing),
+    Made(Made),
 }
 
 const DONE: Look = Look { text: named, sign: Some((GREEN, "\u{2714}")), spinner: false };
 const FAILED: Look = Look { text: named, sign: Some((RED, "\u{2716}")), spinner: false };
-const WORKING: Look = Look { text: Step::working, sign: None, spinner: true };
-const WAITING: Look = Look { text: Step::working, sign: None, spinner: false };
+const WORKING: Look = Look { text: Step::working_for, sign: None, spinner: true };
+const WAITING: Look = Look { text: Step::working_for, sign: None, spinner: false };
 
 pub struct Making {
-    receiver: Receiver<Option<Made>>,
+    receiver: Receiver<Event>,
     done: usize,
+    packing: Packing,
     failed: Option<String>,
     finished_at: Option<f64>,
 }
@@ -48,19 +55,20 @@ pub fn start(asked: Asked, ctx: Context) -> Making {
     let (sender, receiver) = channel();
     thread::spawn(move || {
         let player = (&asked.player, &asked.steam);
-        let mut done = |_| {
-            sender.send(None).ok();
+        let mut done = |_, packing| {
+            sender.send(Event::Done(packing)).ok();
             ctx.request_repaint();
         };
-        let made = make_in_steps(&asked.held, player, asked.violation, asked.streak.as_ref(), &reports(), &mut done);
-        sender.send(Some(made)).ok();
+        let (violation, streak) = (asked.violation, asked.streak.as_ref());
+        let made = make_in_steps(&asked.held, player, violation, streak, &reports(), asked.skip, &mut done);
+        sender.send(Event::Made(made)).ok();
         ctx.request_repaint();
     });
-    Making { receiver, done: 0, failed: None, finished_at: None }
+    Making { receiver, done: 0, packing: Packing::Zipped, failed: None, finished_at: None }
 }
 
-fn line(ui: &mut Ui, step: Step, look: Look) {
-    ui.label((look.text)(step));
+fn line(ui: &mut Ui, step: Step, look: Look, packing: Packing) {
+    ui.label((look.text)(step, packing));
     look.sign.iter().for_each(|&(colour, sign)| {
         ui.colored_label(colour, sign);
     });
@@ -69,9 +77,14 @@ fn line(ui: &mut Ui, step: Step, look: Look) {
 
 impl Making {
     fn poll(&mut self, now: f64) -> Option<(Report, Written)> {
-        let events: Vec<Option<Made>> = self.receiver.try_iter().collect();
-        self.done += events.iter().filter(|event| event.is_none()).count();
-        events.into_iter().flatten().next().and_then(|finished| self.finish(finished, now))
+        let mut made = None;
+        for event in self.receiver.try_iter().collect::<Vec<Event>>() {
+            match event {
+                Event::Done(packing) => (self.done, self.packing) = (self.done + 1, packing),
+                Event::Made(finished) => made = self.finish(finished, now),
+            }
+        }
+        made
     }
 
     fn finish(&mut self, finished: Made, now: f64) -> Option<(Report, Written)> {
@@ -86,7 +99,7 @@ impl Making {
 
     fn lines(&self, ui: &mut Ui) -> bool {
         Step::ALL.into_iter().enumerate().for_each(|(index, step)| {
-            ui.horizontal(|ui| line(ui, step, self.look(index)));
+            ui.horizontal(|ui| line(ui, step, self.look(index), self.packing));
         });
         let Some(error) = &self.failed else { return false };
         ui.colored_label(RED, error);

@@ -150,7 +150,7 @@ fn test_289_game_version_shows_the_build_that_saved_the_recording() {
 fn test_290_the_options_window_has_the_tab_downloads() {
     let mut driver = Driver::new();
     driver.click("Options");
-    assert_eq!(shown_times(&driver, "Downloads"), 2);
+    assert!(driver.shows("Downloads"));
 }
 
 #[test]
@@ -188,8 +188,8 @@ fn test_295_a_column_is_not_shown_while_its_checkbox_is_unticked() {
 }
 
 #[test]
-fn test_296_every_column_is_ticked_when_no_setting_was_saved() {
-    assert!(Options::default().hidden.is_empty());
+fn test_296_game_version_is_hidden_when_no_setting_was_saved() {
+    assert!(Options::default().hidden.contains(&Column::GameVersion));
 }
 
 #[test]

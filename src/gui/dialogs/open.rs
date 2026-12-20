@@ -1,13 +1,14 @@
 use std::path::{Path, PathBuf};
 
-use crate::savegame_folder;
+use crate::savegame_of;
 use eframe::egui::{self, Context, Ui};
 
-use crate::gui::loader::{downloads, home};
 
 #[derive(Default)]
 pub struct OpenFrom {
     pub open: bool,
+    pub home: PathBuf,
+    pub account: Option<String>,
     missing: bool,
 }
 
@@ -18,22 +19,15 @@ fn pick(folder: Option<&Path>) -> Vec<PathBuf> {
 }
 
 fn local(state: &mut OpenFrom) -> Vec<PathBuf> {
-    let folder = savegame_folder(&home());
+    let folder = savegame_of(&state.home, state.account.as_deref());
     state.missing = folder.is_none();
     folder.map(|folder| pick(Some(&folder))).unwrap_or_default()
 }
 
-fn previous_downloads() -> Vec<PathBuf> {
-    let folder = downloads();
-    std::fs::create_dir_all(&folder).ok();
-    pick(Some(&folder))
-}
-
 type Source = fn(&mut OpenFrom) -> Vec<PathBuf>;
 
-const SOURCES: [(&str, &str, Source); 3] = [
+const SOURCES: [(&str, &str, Source); 2] = [
     ("Local", "Open recordings from the game's savegame folder.", local),
-    ("Previous downloads", "Open recordings fetched before.", |_| previous_downloads()),
     ("Explore...", "Open recordings from any folder.", |_| pick(None)),
 ];
 
@@ -42,7 +36,7 @@ fn clicked(ui: &mut Ui, (label, tooltip, _): &(&str, &str, Source)) -> bool {
 }
 
 fn explore(ui: &mut Ui) -> bool {
-    clicked(ui, &SOURCES[2])
+    clicked(ui, &SOURCES[1])
 }
 
 fn choices(ui: &mut Ui, state: &mut OpenFrom) -> Option<Vec<PathBuf>> {

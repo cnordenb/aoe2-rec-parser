@@ -31,10 +31,17 @@ fn listed(names: &[String]) -> String {
     }
 }
 
+fn found(zips: &[String]) -> String {
+    if zips.is_empty() {
+        String::from("You can find their replay files as attachments.")
+    } else {
+        format!("You can find their replay files in {}.", listed(zips))
+    }
+}
+
 fn following(count: usize, within: bool, zips: &[String]) -> String {
     let span = if within { " within the span of the \"win streak\"" } else { "" };
-    let zips = listed(zips);
-    format!("The following {count} matches are disconnects{span}. You can find their replay files in {zips}.")
+    format!("The following {count} matches are disconnects{span}. {}", found(zips))
 }
 
 fn match_line(held: &Held) -> String {
@@ -53,11 +60,12 @@ fn chat_messages(included: &[&Held], zips: &[String]) -> String {
     let count: usize = included.iter().map(|held| quoted(held).len()).sum();
     let sent = format!("\n\nThe following {count} chat messages were sent by the reported player.");
     let lines = included.iter().map(|held| format!("{}\n{}", match_line(held), quotes(held)));
-    format!("{sent} You can find their replay files in {}.\n\n{}", listed(zips), lines.collect::<String>())
+    format!("{sent} {}\n\n{}", found(zips), lines.collect::<String>())
 }
 
 fn attached(zips: &[String]) -> String {
-    format!("\n\nThe following concerned matches are attached in {}.\n\n", listed(zips))
+    let named = || format!("The following concerned matches are attached in {}.", listed(zips));
+    format!("\n\n{}\n\n", if zips.is_empty() { found(zips) } else { named() })
 }
 
 pub(super) fn report_text(

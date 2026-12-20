@@ -104,6 +104,10 @@ pub fn profile_url(profile: u32) -> String {
     format!("{COMPANION}/profiles/{profile}")
 }
 
+pub fn account_url(steam: &str) -> String {
+    format!("{COMPANION}/profiles?steam_id={steam}")
+}
+
 pub fn recording_url(id: u64, profile: u32) -> String {
     format!("{GAME_STATS}/GetMatchReplay/?gameId={id}&profileId={profile}&matchId={id}")
 }

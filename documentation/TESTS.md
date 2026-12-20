@@ -143,10 +143,10 @@ Functional completeness & correctness tests:
 - [Test 112](#test-112): the selected player cleared on opening
 - [Test 113](#test-113): the selected player cleared by Clear
 - [Test 114](#test-114): the selected player cleared as a fetch starts
-- [Test 115](#test-115): Downloads saves in downloads
+- [Test 115](#test-115): a saved "Downloads" is "Local"
 - [Test 116](#test-116): Local saves in the savegame folder
 - [Test 117](#test-117): Custom saves in its folder
-- [Test 118](#test-118): Downloads by default
+- [Test 118](#test-118): Local by default
 - [Test 119](#test-119): Local with no savegame folder says so
 - [Test 120](#test-120): the match list asked for is that of ranked 1v1 Random Map
 - [Test 121](#test-121): as many matches as the number to fetch
@@ -324,7 +324,7 @@ Functional completeness & correctness tests:
 - [Test 293](#test-293): the settings stand in "Downloads" only
 - [Test 294](#test-294): "Table" has a checkbox for each heading
 - [Test 295](#test-295): an unticked column is not shown
-- [Test 296](#test-296): every column is ticked at first
+- [Test 296](#test-296): "Game version" is hidden at first
 - [Test 297](#test-297): sorting by "APM" orders by number
 - [Test 298](#test-298): more than two teams of one are "Free for all"
 - [Test 299](#test-299): teams not locked are "Open diplomacy"
@@ -468,10 +468,10 @@ Functional completeness & correctness tests:
 - [Test 437](#test-437): a player who typed "black death" won
 - [Test 438](#test-438): the opponent of a player who typed "black death" lost
 - [Test 439](#test-439): a cheat code decides no outcome in a match without cheats
-- [Test 440](#test-440): the "File" menu has the item "Export raw text"
-- [Test 441](#test-441): "Export raw text" stands directly after "Export players"
-- [Test 442](#test-442): no raw text is exported while no recording is selected
-- [Test 443](#test-443): the raw text exported is that of the selected recording
+- [Test 440](#test-440): the menu of a recording has "Export raw text"
+- [Test 441](#test-441): "Export raw text" stands last in the menu
+- [Test 442](#test-442): the "File" menu has no "Export raw text"
+- [Test 443](#test-443): the raw text exported is that of the row
 - [Test 444](#test-444): the raw text is named as the recording with the ending ".txt"
 - [Test 445](#test-445): the raw text starts with the part "Header"
 - [Test 446](#test-446): the part "Header" gives each row of the match data
@@ -509,10 +509,10 @@ Functional completeness & correctness tests:
 - [Test 478](#test-478): a recording that the filter hides stays held
 - [Test 479](#test-479): a result of ageofempires.com is the player's outcome
 - [Test 480](#test-480): resignations decide when ageofempires.com gives no result
-- [Test 481](#test-481): the result asked for a recording fetched is that of the match fetched
+- [Test 481](#test-481): the match of a recording fetched is the match fetched
 - [Test 482](#test-482): the result asked for a file named as a replay is that of its number
-- [Test 483](#test-483): a result of ageofempires.com is no recorded winner
-- [Test 484](#test-484): a win rate leaves out a result of ageofempires.com alone
+- [Test 483](#test-483): "Winner" shows the winner of a site result
+- [Test 484](#test-484): the recording's winner comes before a site result
 - [Test 485](#test-485): HTTP 204 is told apart as no content
 - [Test 486](#test-486): Drop/Disconnect is "Yes" for no content
 - [Test 487](#test-487): Drop/Disconnect is "No" for a result
@@ -547,11 +547,72 @@ Functional completeness & correctness tests:
 - [Test 516](#test-516): Chat messages writes its subject in report.txt
 - [Test 517](#test-517): Chat messages has its subject
 - [Test 518](#test-518): clicking a chat message of the player ticks it
+- [Test 519](#test-519): Chat messages for a player without chat says so
+- [Test 520](#test-520): a team that lost one player still wins
+- [Test 521](#test-521): "Match ID" shows the number of the file name
+- [Test 522](#test-522): "Match ID" is N/A without such a number
+- [Test 523](#test-523): "Match ID" is hidden at first
+- [Test 524](#test-524): "Open" has no "Previous downloads"
+- [Test 525](#test-525): the save folder offers no "Downloads"
+- [Test 526](#test-526): the save folder offers "Local" and "Custom"
+- [Test 527](#test-527): a recording opened replaces its duplicate
+- [Test 528](#test-528): a duplicate is loaded while allowed
+- [Test 529](#test-529): one of two duplicates dropped together is loaded
+- [Test 530](#test-530): a duplicate replaced gives no message
+- [Test 531](#test-531): a recording fetched replaces its duplicate
+- [Test 532](#test-532): the "Table" tab has "Allow duplicate matches in the table"
+- [Test 533](#test-533): duplicates are not allowed at first
+- [Test 534](#test-534): another date played is no duplicate
+- [Test 535](#test-535): other players are no duplicate
+- [Test 536](#test-536): "Skip compression when possible" is unticked at first
+- [Test 537](#test-537): "Skip compression when possible" is kept
+- [Test 538](#test-538): 5 matches without compression are 5 files
+- [Test 539](#test-539): a recording as a file keeps its name
+- [Test 540](#test-540): 5 matches without compression have no zip file
+- [Test 541](#test-541): more than 5 matches are zipped all the same
+- [Test 542](#test-542): no zip file: the replay files are attachments
+- [Test 543](#test-543): no zip file: the progress line names files
+- [Test 544](#test-544): 5 matches without compression are told as loose
+- [Test 545](#test-545): recordings of an earlier report are removed
+- [Test 546](#test-546): a recording over 50 MB gets a zip file of its own
+- [Test 547](#test-547): a zip file over 50 MB gives a warning
+- [Test 548](#test-548): a recording opened is shown before the answer
+- [Test 549](#test-549): "Drop/Disconnect" shows a spinner meanwhile
+- [Test 550](#test-550): "Drop/Disconnect" shows the answer when it comes
+- [Test 551](#test-551): no spinner for a recording that names no match
+- [Test 552](#test-552): a spinner of "Drop/Disconnect" sorts as N/A
+- [Test 553](#test-553): a report takes a spinner of "Drop/Disconnect" as N/A
+- [Test 554](#test-554): an export writes N/A for a spinner of "Drop/Disconnect"
+- [Test 555](#test-555): a recording fetched is shown before the answer
+- [Test 556](#test-556): "Winner" shows a spinner meanwhile
+- [Test 557](#test-557): "Outcome" shows a spinner meanwhile
+- [Test 558](#test-558): "Winner" is N/A when the site has no result
+- [Test 559](#test-559): a spinner of "Winner" sorts as N/A
+- [Test 560](#test-560): a report takes a spinner of "Winner" as no winner
+- [Test 561](#test-561): an export writes N/A for a spinner of "Winner"
+- [Test 562](#test-562): "Check for drops" asks about each match
+- [Test 563](#test-563): the window has "Check for drops"
+- [Test 564](#test-564): the recordings played last are picked
+- [Test 565](#test-565): the savegame folder is loaded at startup
+- [Test 566](#test-566): "Global" has "Open local recs on app startup"
+- [Test 567](#test-567): "Global" has the header "Startup"
+- [Test 568](#test-568): "Startup" stands above the other headers
+- [Test 569](#test-569): the checkbox stands under "Startup"
+- [Test 570](#test-570): "Open local recs on app startup" is ticked at first
+- [Test 571](#test-571): nothing is loaded at startup while unticked
+- [Test 572](#test-572): nothing is loaded with no savegame folder
+- [Test 573](#test-573): no message with no savegame folder
+- [Test 574](#test-574): no request for a recording loaded at startup
+- [Test 575](#test-575): the first start asks which account
+- [Test 576](#test-576): the question names accounts by player name
+- [Test 577](#test-577): the name is asked for by Steam ID
+- [Test 578](#test-578): the chosen account's savegame folder is used
+- [Test 579](#test-579): the account chosen is kept
 
 Maintainability tests:
 
-- [Test 519](#test-519): no function is longer than 60 lines
-- [Test 520](#test-520): the code has no comments
+- [Test 580](#test-580): no function is longer than 60 lines
+- [Test 581](#test-581): the code has no comments
 
 ## Test 1
 
@@ -716,7 +777,7 @@ Two recordings of 2 players each give 5 lines: the headings and 4 rows.
 Verify that an exported CSV file separates values with commas (Req. 92).
 
 ### Assertion expectation:
-The row is `"a,b",1970-01-01 00:00:00 UTC,185872,Arabia,00:00:01,1v1,RM,Unranked,N/A,No`, the name quoted.
+The row is `"a,b",N/A,1970-01-01 00:00:00 UTC,185872,Arabia,00:00:01,1v1,RM,Unranked,N/A,No`, the name quoted.
 
 ## Test 16
 
@@ -1604,10 +1665,10 @@ After two recordings are opened and cleared, none is held.
 `tests/recordings.rs`, lines 145-150
 
 ### Purpose:
-Verify that the recording list has its columns in their order (Req. 25-31, 346, 347, 357, 358, 369, 371, 407).
+Verify that the recording list has its columns in their order (Req. 25-31, 346, 347, 357, 358, 369, 371, 407, 631, 634).
 
 ### Assertion expectation:
-The eleven headings from Date played to APM in their order, then Civilisation; a failure shows both lists.
+The twelve headings from Match ID to APM in their order, then Civilisation; a failure shows both lists.
 
 ## Test 97
 
@@ -1813,10 +1874,10 @@ With Alice selected, after `start_fetch`, `player` is `None`.
 `tests/recordings.rs`, lines 326-329
 
 ### Purpose:
-Verify that "Downloads" saves fetched recordings in downloads (Req. 249).
+Verify that a saved setting "Downloads" of "Save fetched recordings in" is "Local" (Req. 628).
 
 ### Assertion expectation:
-`SaveIn::Downloads` gives the folder `downloads` it is handed.
+The JSON text `"Downloads"` is read as `SaveIn::Local`.
 
 ## Test 116
 
@@ -1846,10 +1907,10 @@ Verify that "Custom" saves fetched recordings in its folder (Req. 251).
 `tests/recordings.rs`, lines 344-347
 
 ### Purpose:
-Verify that fetched recordings are saved in downloads by default (Req. 255).
+Verify that fetched recordings are saved in "Local" when no setting has been saved (Req. 627).
 
 ### Assertion expectation:
-`SaveIn::default()` is `SaveIn::Downloads`.
+`SaveIn::default()` is `SaveIn::Local`.
 
 ## Test 119
 
@@ -2800,7 +2861,7 @@ With 2 zip files, body line 3 ends `You can find their replay files in replay_fi
 ## Test 205
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 59-62
+`tests/report/report_steps.rs`, lines 60-63
 
 ### Purpose:
 Verify the progress window's line of finding the matches (Req. 237).
@@ -2811,7 +2872,7 @@ Verify the progress window's line of finding the matches (Req. 237).
 ## Test 206
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 64-67
+`tests/report/report_steps.rs`, lines 65-68
 
 ### Purpose:
 Verify the progress window's line of writing the zip files (Req. 238).
@@ -2822,7 +2883,7 @@ Verify the progress window's line of writing the zip files (Req. 238).
 ## Test 207
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 69-72
+`tests/report/report_steps.rs`, lines 70-73
 
 ### Purpose:
 Verify the progress window's line of writing the subject and body (Req. 239).
@@ -2833,7 +2894,7 @@ Verify the progress window's line of writing the subject and body (Req. 239).
 ## Test 208
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 74-77
+`tests/report/report_steps.rs`, lines 75-78
 
 ### Purpose:
 Verify that the progress window's lines are in the order of Requirements 237 to 239 (Req. 240).
@@ -2844,7 +2905,7 @@ Verify that the progress window's lines are in the order of Requirements 237 to 
 ## Test 209
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 79-82
+`tests/report/report_steps.rs`, lines 80-83
 
 ### Purpose:
 Verify that finding the matches is the first step reported done (Req. 241).
@@ -2855,7 +2916,7 @@ Of a report of one disconnect, the first step `make_in_steps` reports done is `S
 ## Test 210
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 84-88
+`tests/report/report_steps.rs`, lines 85-89
 
 ### Purpose:
 Verify that the zip step is reported done once the zip files are written (Req. 242).
@@ -2866,7 +2927,7 @@ When `make_in_steps` reports `Step::Aggregating` done, `replay_files.zip` is in 
 ## Test 211
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 90-94
+`tests/report/report_steps.rs`, lines 91-95
 
 ### Purpose:
 Verify that the draft step is reported done once the subject and body are made (Req. 243).
@@ -2877,7 +2938,7 @@ When `make_in_steps` reports `Step::Generating` done, `report.txt` is in a folde
 ## Test 212
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 96-99
+`tests/report/report_steps.rs`, lines 97-100
 
 ### Purpose:
 Verify that fewer than 5 violating matches are not enough data (Req. 258).
@@ -2888,7 +2949,7 @@ Verify that fewer than 5 violating matches are not enough data (Req. 258).
 ## Test 213
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 101-104
+`tests/report/report_steps.rs`, lines 102-105
 
 ### Purpose:
 Verify that fewer than 5 violating matches make no report (Req. 259).
@@ -2943,7 +3004,7 @@ The fifth line of the body is "Match: 42, Date: 2025-10-31, Time: 09:22:09 UTC, 
 ## Test 218
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 71-77
+`tests/report/custom_report.rs`, lines 71-78
 
 ### Purpose:
 Verify that a report for "Custom" is made from fewer than 5 matches (Req. 316).
@@ -2954,7 +3015,7 @@ Verify that a report for "Custom" is made from fewer than 5 matches (Req. 316).
 ## Test 219
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 79-83
+`tests/report/custom_report.rs`, lines 80-84
 
 ### Purpose:
 Verify that "Custom" with no ticked match of the player says so (Req. 317).
@@ -2965,7 +3026,7 @@ The error is "no ticked matches with the selected player".
 ## Test 220
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 85-90
+`tests/report/custom_report.rs`, lines 86-91
 
 ### Purpose:
 Verify that "Custom" writes "Subject: " with nothing after it in report.txt (Req. 318).
@@ -2976,7 +3037,7 @@ The first line of `report.txt` is "Subject: ".
 ## Test 221
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 92-95
+`tests/report/custom_report.rs`, lines 93-96
 
 ### Purpose:
 Verify that the subject of a report for "Custom" is empty (Req. 319).
@@ -2987,7 +3048,7 @@ Verify that the subject of a report for "Custom" is empty (Req. 319).
 ## Test 222
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 97-101
+`tests/report/custom_report.rs`, lines 98-102
 
 ### Purpose:
 Verify the tooltip of "Elo deflation" (Req. 320).
@@ -2998,7 +3059,7 @@ Verify the tooltip of "Elo deflation" (Req. 320).
 ## Test 223
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 103-107
+`tests/report/custom_report.rs`, lines 104-108
 
 ### Purpose:
 Verify the tooltip of "Disconnect abuse" (Req. 321).
@@ -3009,7 +3070,7 @@ Verify the tooltip of "Disconnect abuse" (Req. 321).
 ## Test 224
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 109-112
+`tests/report/custom_report.rs`, lines 110-113
 
 ### Purpose:
 Verify the tooltip of "Custom" (Req. 322).
@@ -3122,10 +3183,10 @@ With 2 recordings held, after "File" and "Clear" the footer shows `0 matches`.
 `tests/gui/window_drawn.rs`, lines 60-66
 
 ### Purpose:
-Verify that "Open" in the "File" menu shows the choice of where to open from (Req. 115, Rule 25).
+Verify that "Open" in the "File" menu shows the choice of where to open from (Req. 623, Rule 25).
 
 ### Assertion expectation:
-After "File" and "Open", `Previous downloads` is shown.
+After "File" and "Open", `Explore...` is shown.
 
 ## Test 235
 
@@ -3246,7 +3307,7 @@ After "Dismiss errors", no text holding `Could not load` is shown.
 Verify that Ctrl+O in the window shows the same choice as "Open" (Req. 5, Rule 25).
 
 ### Assertion expectation:
-After Ctrl+O, `Previous downloads` is shown.
+After Ctrl+O, `Explore...` is shown.
 
 ## Test 246
 
@@ -3741,7 +3802,7 @@ A made-up recording with the build 185872 gives `185872`.
 Verify that the Options window has a tab "Downloads" (Req. 372).
 
 ### Assertion expectation:
-With "Options" clicked, `Downloads` is drawn twice: the tab and the choice of where to save.
+With "Options" clicked, `Downloads` is shown.
 
 ## Test 291
 
@@ -3804,10 +3865,10 @@ With the checkbox "Map" clicked, `Map` is drawn once, as the checkbox, not as a 
 `tests/gui/table_columns.rs`, lines 190-193
 
 ### Purpose:
-Verify that every checkbox of "Table" is ticked when no setting has been saved (Req. 379).
+Verify that "Game version" is hidden when no setting has been saved (Req. 636).
 
 ### Assertion expectation:
-`Options::default()` hides no column.
+`Options::default()` hides `Column::GameVersion`.
 
 ## Test 297
 
@@ -4192,7 +4253,7 @@ With the border before "Length" dragged 60 pixels right, "Length" stands over 40
 Verify that the order of the columns is kept between runs (Req. 413).
 
 ### Assertion expectation:
-Options with "Map" moved first, written as JSON and read again, arrange "Map" first.
+Options with "Map" moved before "Match ID", written as JSON and read again, arrange "Map" first.
 
 ## Test 332
 
@@ -5385,51 +5446,51 @@ In a match without cheats, after player 1 typed cheat 114, the outcome of player
 ## Test 440
 
 ### File residence:
-`tests/raw/raw_menu.rs`, lines 12-15
+`tests/raw/raw_menu.rs`, lines 24-27
 
 ### Purpose:
-Verify that the "File" menu has the item "Export raw text" (Req. 525).
+Verify that the menu of a recording has the item "Export raw text" (Req. 653).
 
 ### Assertion expectation:
-With the "File" menu open, `Export raw text` is shown.
+After a right-click on a row, `Export raw text` is shown.
 
 ## Test 441
 
 ### File residence:
-`tests/raw/raw_menu.rs`, lines 21-29
+`tests/raw/raw_menu.rs`, lines 29-37
 
 ### Purpose:
-Verify that "Export raw text" stands directly after "Export players" (Req. 526).
+Verify that "Export raw text" stands last in the menu of a recording (Req. 654).
 
 ### Assertion expectation:
-The first item below `Export players` in the "File" menu is `Export raw text`.
+No text of the menu stands under `Export raw text`; a failure lists those that do.
 
 ## Test 442
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 50-53
+`tests/raw/raw_menu.rs`, lines 39-44
 
 ### Purpose:
-Verify that "Export raw text" has nothing to export while no recording is selected (Req. 527).
+Verify that the "File" menu does not have the item "Export raw text" (Req. 667).
 
 ### Assertion expectation:
-`raw_export` of a collection with no selected recording is `None`, which disables the item.
+After "File" is clicked, `Export raw text` is not shown.
 
 ## Test 443
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 55-61
+`tests/raw/raw_text.rs`, lines 49-55
 
 ### Purpose:
-Verify that "Export raw text" gives the text of the selected recording (Req. 528).
+Verify that "Export raw text" saves the text of the row's recording (Req. 655).
 
 ### Assertion expectation:
-The file that `raw_export` saves holds `raw_text` of the selected recording's file.
+The file that `raw_export(0)` saves holds `raw_text` of the first recording's file.
 
 ## Test 444
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 63-66
+`tests/raw/raw_text.rs`, lines 57-60
 
 ### Purpose:
 Verify that the text file is proposed under the recording's file name with ".txt" (Req. 529).
@@ -5440,7 +5501,7 @@ For the selected `game.aoe2record`, the name of `raw_export` is `game.txt`.
 ## Test 445
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 68-71
+`tests/raw/raw_text.rs`, lines 62-65
 
 ### Purpose:
 Verify that the text file starts with a part headed "Header" (Req. 530).
@@ -5451,7 +5512,7 @@ The first line of the raw text is `Header`.
 ## Test 446
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 73-80
+`tests/raw/raw_text.rs`, lines 67-74
 
 ### Purpose:
 Verify that the part "Header" gives each row of the detail pane's match data (Req. 531).
@@ -5462,7 +5523,7 @@ Each row of `match_rows` is a line of the raw text, as `label: value`; none is m
 ## Test 447
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 82-85
+`tests/raw/raw_text.rs`, lines 76-79
 
 ### Purpose:
 Verify that the part "Header" gives each player of the player table on a line (Req. 532).
@@ -5473,7 +5534,7 @@ The raw text of a recording of 2 players has 2 lines starting `Player: `.
 ## Test 448
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 87-90
+`tests/raw/raw_text.rs`, lines 81-84
 
 ### Purpose:
 Verify that the part "Header" says that the rest of the header is left out (Req. 533).
@@ -5484,7 +5545,7 @@ A line of the raw text is `The rest of the header is left out.`
 ## Test 449
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 92-97
+`tests/raw/raw_text.rs`, lines 86-91
 
 ### Purpose:
 Verify that the part "Body" stands after the part "Header" (Req. 534).
@@ -5495,7 +5556,7 @@ The line `Body` comes after the line `The rest of the header is left out.`
 ## Test 450
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 99-102
+`tests/raw/raw_text.rs`, lines 93-96
 
 ### Purpose:
 Verify that the part "Body" gives every operation of the body, one a line (Req. 535).
@@ -5506,7 +5567,7 @@ A body of 5 operations gives 5 lines that start with a game time.
 ## Test 451
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 104-107
+`tests/raw/raw_text.rs`, lines 98-101
 
 ### Purpose:
 Verify that the line of an operation starts with its game time to the millisecond (Req. 536).
@@ -5517,7 +5578,7 @@ A command after a sync of 1500 ms is on a line starting `00:00:01.500`.
 ## Test 452
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 109-113
+`tests/raw/raw_text.rs`, lines 103-107
 
 ### Purpose:
 Verify that the line of an operation names the operation's kind (Req. 537).
@@ -5528,7 +5589,7 @@ The lines name `action`, `sync`, `view lock`, `chat` and `postgame block`, in th
 ## Test 453
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 115-118
+`tests/raw/raw_text.rs`, lines 109-112
 
 ### Purpose:
 Verify that the line of an action gives the name of the player who gave it (Req. 538).
@@ -5539,7 +5600,7 @@ The line of a command of player 1 holds `Alice`.
 ## Test 454
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 120-123
+`tests/raw/raw_text.rs`, lines 114-117
 
 ### Purpose:
 Verify that the line of an action gives the name of a kind that is known (Req. 539).
@@ -5550,7 +5611,7 @@ The line of a resignation holds `resign`.
 ## Test 455
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 125-128
+`tests/raw/raw_text.rs`, lines 119-122
 
 ### Purpose:
 Verify that the line of an action gives the number of a kind that is not known (Req. 540).
@@ -5561,7 +5622,7 @@ The line of an action of kind 9 holds `kind 9`.
 ## Test 456
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 130-133
+`tests/raw/raw_text.rs`, lines 124-127
 
 ### Purpose:
 Verify that the line of an action gives its bytes as hexadecimal numbers (Req. 541).
@@ -5572,7 +5633,7 @@ The line of the resignation of player 2 ends with `0b 02 01 00 00`.
 ## Test 457
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 135-138
+`tests/raw/raw_text.rs`, lines 129-132
 
 ### Purpose:
 Verify that the line of a cheat code gives the cheat code's text (Req. 542).
@@ -5583,7 +5644,7 @@ The line of cheat 114 holds `cheat code "i r winner"`.
 ## Test 458
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 140-143
+`tests/raw/raw_text.rs`, lines 134-137
 
 ### Purpose:
 Verify that the line of a sync gives the milliseconds it moves the clock on (Req. 543).
@@ -5594,7 +5655,7 @@ The line of a sync of 28 ms ends with `+28 ms`.
 ## Test 459
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 145-148
+`tests/raw/raw_text.rs`, lines 139-142
 
 ### Purpose:
 Verify that the line of a chat gives the text of the chat (Req. 544).
@@ -5605,7 +5666,7 @@ The line of the chat message "gg" holds `"message":"gg"`.
 ## Test 460
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 150-153
+`tests/raw/raw_text.rs`, lines 144-147
 
 ### Purpose:
 Verify that the line of a view lock gives its bytes as hexadecimal numbers (Req. 545).
@@ -5616,7 +5677,7 @@ The line of a view lock of twelve bytes `01` ends with `01` twelve times.
 ## Test 461
 
 ### File residence:
-`tests/raw/raw_text.rs`, lines 155-158
+`tests/raw/raw_text.rs`, lines 149-152
 
 ### Purpose:
 Verify that the line of the postgame block gives its bytes as hexadecimal numbers (Req. 546).
@@ -5814,7 +5875,7 @@ With two of three recordings hidden, 3 recordings are held.
 ## Test 479
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 47-50
+`tests/outcome/site_outcome.rs`, lines 51-54
 
 ### Purpose:
 Verify that a result given by ageofempires.com is the player's outcome (Req. 521).
@@ -5825,7 +5886,7 @@ With "Win" answered for Alice and no resignation in the recording, her outcome i
 ## Test 480
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 52-55
+`tests/outcome/site_outcome.rs`, lines 56-59
 
 ### Purpose:
 Verify that resignations decide when ageofempires.com gives no result (Req. 522).
@@ -5836,18 +5897,18 @@ With no result answered and a resignation of Alice, her outcome is `Lost`.
 ## Test 481
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 57-65
+`tests/outcome/site_outcome.rs`, lines 61-68
 
 ### Purpose:
 Verify that the match of a recording fetched is the match that was fetched (Req. 523).
 
 ### Assertion expectation:
-Fetching match 42 asks `GetMatchDetail` once with `"matchId":42`.
+The recording fetched for match 42 has the `match_id` 42.
 
 ## Test 482
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 67-71
+`tests/outcome/site_outcome.rs`, lines 70-74
 
 ### Purpose:
 Verify that a file named "AgeIIDE_Replay_" and a number is asked for by that number (Req. 524).
@@ -5858,29 +5919,29 @@ Opening `AgeIIDE_Replay_7.aoe2record` asks with `"matchId":7`.
 ## Test 483
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 73-76
+`tests/outcome/site_outcome.rs`, lines 76-79
 
 ### Purpose:
-Verify that a result of ageofempires.com alone gives a recording no recorded winner (Req. 32).
+Verify that "Winner" shows the winner of a result of ageofempires.com (Req. 672, 676).
 
 ### Assertion expectation:
-With "Win" answered for Alice and no resignation, `has_winner` of the recording is false.
+With "Win" answered for Alice and no resignation, "Winner" is `Alice`.
 
 ## Test 484
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 78-83
+`tests/outcome/site_outcome.rs`, lines 81-84
 
 ### Purpose:
-Verify that a win rate leaves out a recording with no recorded winner but a site result (Req. 88).
+Verify that "Winner" is the winner the recording holds, whatever ageofempires.com answers (Req. 671).
 
 ### Assertion expectation:
-Of a win by the site alone and a recorded loss, the win rate of Alice is 0.0.
+With Alice resigned and "Win" answered for Alice, "Winner" is `Bob`.
 
 ## Test 485
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 85-88
+`tests/outcome/site_outcome.rs`, lines 86-89
 
 ### Purpose:
 Verify that an answer with HTTP status 204 is told apart from every other answer (Req. 566).
@@ -5891,7 +5952,7 @@ Verify that an answer with HTTP status 204 is told apart from every other answer
 ## Test 486
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 90-93
+`tests/outcome/site_outcome.rs`, lines 91-94
 
 ### Purpose:
 Verify that "Drop/Disconnect" is "Yes" for a match answered with HTTP 204 and no content (Req. 566).
@@ -5902,7 +5963,7 @@ With `Failure::NoContent` answered for match 7, the column's value is `Yes`.
 ## Test 487
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 95-98
+`tests/outcome/site_outcome.rs`, lines 96-99
 
 ### Purpose:
 Verify that "Drop/Disconnect" is "No" for a match answered with a result (Req. 567).
@@ -5913,7 +5974,7 @@ With "Win" and "Loss" answered for match 7, the column's value is `No`.
 ## Test 488
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 100-103
+`tests/outcome/site_outcome.rs`, lines 101-104
 
 ### Purpose:
 Verify that "Drop/Disconnect" is "N/A" for a match answered with the text "null" (Req. 568).
@@ -5924,7 +5985,7 @@ With `null` answered for match 7, the column's value is `N/A`.
 ## Test 489
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 105-108
+`tests/outcome/site_outcome.rs`, lines 106-109
 
 ### Purpose:
 Verify that "Drop/Disconnect" is "N/A" for a match that ageofempires.com gives no answer for (Req. 570).
@@ -6254,6 +6315,677 @@ After a click on `[00:00:01] Alice (All): gg` in the drawn list, the recording's
 ## Test 519
 
 ### File residence:
+`tests/report/chat_report.rs`, lines 199-203
+
+### Purpose:
+Verify that "Make report" for "Chat messages" says when the selected player sent no chat message at all.
+
+### Assertion expectation:
+The error is `no chat messages available for selected player`.
+
+## Test 520
+
+### File residence:
+`tests/outcome/team_winner.rs`, lines 20-23
+
+### Purpose:
+Verify that a team wins when every other team resigned whole, though one of its own resigned (Req. 686).
+
+### Assertion expectation:
+In a 2v2 with players 1, 3 and 4 resigned, "Winner" is `Team 1`.
+
+## Test 521
+
+### File residence:
+`tests/columns/match_id_column.rs`, lines 19-22
+
+### Purpose:
+Verify that "Match ID" shows the number in a recording's file name (Req. 632).
+
+### Assertion expectation:
+For `AgeIIDE_Replay_42.aoe2record`, the value of `Column::MatchId` is `42`.
+
+## Test 522
+
+### File residence:
+`tests/columns/match_id_column.rs`, lines 24-27
+
+### Purpose:
+Verify that "Match ID" is "N/A" for a file name without such a number (Req. 633).
+
+### Assertion expectation:
+For `MP Replay.aoe2record`, the value of `Column::MatchId` is `N/A`.
+
+## Test 523
+
+### File residence:
+`tests/columns/match_id_column.rs`, lines 29-32
+
+### Purpose:
+Verify that "Match ID" is hidden when no setting has been saved (Req. 635).
+
+### Assertion expectation:
+`Options::default()` hides `Column::MatchId`.
+
+## Test 524
+
+### File residence:
+`tests/folders/local_only.rs`, lines 12-18
+
+### Purpose:
+Verify that "Open" does not show the choice "Previous downloads" (Req. 624).
+
+### Assertion expectation:
+After "File" and "Open", `Previous downloads` is not shown.
+
+## Test 525
+
+### File residence:
+`tests/folders/local_only.rs`, lines 20-24
+
+### Purpose:
+Verify that "Save fetched recordings in" does not offer "Downloads" (Req. 626).
+
+### Assertion expectation:
+With "Options" clicked, `Downloads` is drawn once: the tab alone.
+
+## Test 526
+
+### File residence:
+`tests/folders/local_only.rs`, lines 26-31
+
+### Purpose:
+Verify that "Save fetched recordings in" offers "Local" and "Custom" (Req. 625).
+
+### Assertion expectation:
+With "Options" clicked, both `Local` and `Custom` are shown; a failure lists the one missing.
+
+## Test 527
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 44-47
+
+### Purpose:
+Verify that a recording opened takes the place of its duplicate while duplicates are not allowed (Req. 650, 660).
+
+### Assertion expectation:
+Of two recordings with one date played and the same players, opened in turn, only `second.aoe2record` is held.
+
+## Test 528
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 49-52
+
+### Purpose:
+Verify that a duplicate is loaded while duplicates are allowed (Req. 661).
+
+### Assertion expectation:
+Of two duplicates opened in turn with `single` false, 2 are held.
+
+## Test 529
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 54-60
+
+### Purpose:
+Verify that only one of two duplicates opened together is loaded (Req. 664).
+
+### Assertion expectation:
+With the options as first saved, two duplicates dropped on the window give the footer `1 match`.
+
+## Test 530
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 62-65
+
+### Purpose:
+Verify that no message is shown about a duplicate that is replaced (Req. 665).
+
+### Assertion expectation:
+After a duplicate was replaced, `has_messages` is false.
+
+## Test 531
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 67-76
+
+### Purpose:
+Verify that a recording fetched takes the place of its duplicate (Req. 666).
+
+### Assertion expectation:
+A recording that arrives from a fetch while its duplicate is held leaves only `second.aoe2record` held.
+
+## Test 532
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 78-84
+
+### Purpose:
+Verify that the "Table" tab has the checkbox "Allow duplicate matches in the table" (Req. 651).
+
+### Assertion expectation:
+With "Options" and "Table" clicked, `Allow duplicate matches in the table` is shown.
+
+## Test 533
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 86-89
+
+### Purpose:
+Verify that "Allow duplicate matches in the table" is unticked when no setting has been saved (Req. 652).
+
+### Assertion expectation:
+`Options::default().duplicates` is false.
+
+## Test 534
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 91-94
+
+### Purpose:
+Verify that a recording with another date played is no duplicate (Req. 650).
+
+### Assertion expectation:
+Two recordings of the same players played a second apart are both held.
+
+## Test 535
+
+### File residence:
+`tests/duplicates/one_row.rs`, lines 96-101
+
+### Purpose:
+Verify that a recording with other players is no duplicate (Req. 650).
+
+### Assertion expectation:
+Two recordings of one date played, one with Carol for Bob, are both held.
+
+## Test 536
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 72-75
+
+### Purpose:
+Verify that "Skip compression when possible" is unticked when no setting has been saved (Req. 638).
+
+### Assertion expectation:
+`Options::default().skip_compression` is false.
+
+## Test 537
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 77-82
+
+### Purpose:
+Verify that the choice of "Skip compression when possible" is kept between runs (Req. 639).
+
+### Assertion expectation:
+Options with it ticked, written as JSON and read again, have it ticked.
+
+## Test 538
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 84-87
+
+### Purpose:
+Verify that a report of 5 matches without compression holds each recording as a file (Req. 641).
+
+### Assertion expectation:
+The report's folder holds 5 files ending in `.aoe2record`.
+
+## Test 539
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 89-92
+
+### Purpose:
+Verify that a recording held as a file of its own keeps its file name (Req. 642).
+
+### Assertion expectation:
+The first recording in the report's folder is `m0.aoe2record`.
+
+## Test 540
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 94-97
+
+### Purpose:
+Verify that a report of 5 matches without compression holds no zip file (Req. 643).
+
+### Assertion expectation:
+No file of the report's folder ends in `.zip`; a failure lists those that do.
+
+## Test 541
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 99-102
+
+### Purpose:
+Verify that a report of more than 5 matches holds zip files though compression is skipped (Req. 644).
+
+### Assertion expectation:
+With 6 matches the only zip file of the report's folder is `replay_files.zip`.
+
+## Test 542
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 104-109
+
+### Purpose:
+Verify that "report.txt" of a report with no zip file says the replay files are attachments (Req. 645).
+
+### Assertion expectation:
+`report.txt` holds `You can find their replay files as attachments.`
+
+## Test 543
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 111-114
+
+### Purpose:
+Verify that the progress line of a report with no zip file is "Aggregating files of replays..." (Req. 646).
+
+### Assertion expectation:
+`Step::Aggregating.working_for(Packing::Loose)` is `Aggregating files of replays...`.
+
+## Test 544
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 116-121
+
+### Purpose:
+Verify that the progress window is told that a report of 5 matches holds no zip file (Req. 646).
+
+### Assertion expectation:
+The first step reported by `make_in_steps` carries `Packing::Loose`.
+
+## Test 545
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 123-129
+
+### Purpose:
+Verify that "Make report" removes the recordings an earlier report put in the folder (Req. 647).
+
+### Assertion expectation:
+After a second report of other recordings, the folder's first recording is `n0.aoe2record`.
+
+## Test 546
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 131-134
+
+### Purpose:
+Verify that a recording larger than 50 000 000 bytes is put in a zip file of its own (Req. 648).
+
+### Assertion expectation:
+The only zip file of the report's folder is `m0.aoe2record.zip`.
+
+## Test 547
+
+### File residence:
+`tests/report/uncompressed.rs`, lines 136-143
+
+### Purpose:
+Verify that a recording whose own zip file is larger than 50 000 000 bytes gives a warning (Req. 649).
+
+### Assertion expectation:
+The warning is `Warning: replay file m0.aoe2record is larger than 50mb. It may not be possible to submit as ...`.
+
+## Test 548
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 77-82
+
+### Purpose:
+Verify that a recording opened is shown before ageofempires.com has answered about its match (Req. 656, 673).
+
+### Assertion expectation:
+With a server that does not answer, a file dropped on the window gives the footer `1 match`.
+
+## Test 549
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 84-89
+
+### Purpose:
+Verify that "Drop/Disconnect" shows a spinner while ageofempires.com has not answered (Req. 657).
+
+### Assertion expectation:
+With a server that does not answer, the row of a file dropped on the window shows no `N/A`.
+
+## Test 550
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 91-98
+
+### Purpose:
+Verify that "Drop/Disconnect" shows the answer once ageofempires.com has answered (Req. 658).
+
+### Assertion expectation:
+Once the made-up server answers HTTP 204 for a file dropped on the window, `Yes` is shown.
+
+## Test 551
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 100-105
+
+### Purpose:
+Verify that a recording that names no match shows no spinner in "Drop/Disconnect" (Req. 659).
+
+### Assertion expectation:
+`Column::DropDisconnect.awaits` is false for `a.aoe2record` after `await_site`.
+
+## Test 552
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 107-112
+
+### Purpose:
+Verify that a row whose "Drop/Disconnect" shows a spinner is sorted as one with "N/A" (Req. 668).
+
+### Assertion expectation:
+Sorted by "Drop/Disconnect", the awaiting recording stands before the one with "Yes", as "N/A" would.
+
+## Test 553
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 114-118
+
+### Purpose:
+Verify that a report takes a recording whose "Drop/Disconnect" shows a spinner as "N/A" (Req. 669).
+
+### Assertion expectation:
+"Disconnect abuse" of 5 awaiting ranked recordings gives `no violating matches found`.
+
+## Test 554
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 120-124
+
+### Purpose:
+Verify that an export writes "N/A" for a "Drop/Disconnect" that shows a spinner (Req. 670).
+
+### Assertion expectation:
+The CSV row of an awaiting recording ends with `Ranked,N/A,No`.
+
+## Test 555
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 126-133
+
+### Purpose:
+Verify that a recording fetched is shown before ageofempires.com has answered about its match (Req. 677).
+
+### Assertion expectation:
+The recording that a fetch returns is still `awaited`: the fetch did not ask about its match.
+
+## Test 556
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 135-138
+
+### Purpose:
+Verify that "Winner" shows a spinner while ageofempires.com has not answered (Req. 674).
+
+### Assertion expectation:
+`awaits_winner` is true for a recording with no winner that awaits the site.
+
+## Test 557
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 140-143
+
+### Purpose:
+Verify that "Outcome" shows a spinner while ageofempires.com has not answered (Req. 675).
+
+### Assertion expectation:
+`Column::Outcome.awaits` is true for a recording with no winner that awaits the site.
+
+## Test 558
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 145-151
+
+### Purpose:
+Verify that "Winner" is "N/A" when ageofempires.com has answered with no result (Req. 682).
+
+### Assertion expectation:
+After the answer `null`, "Winner" of the recording is `N/A`.
+
+## Test 559
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 153-158
+
+### Purpose:
+Verify that a row whose "Winner" shows a spinner is sorted as one with "N/A" (Req. 683).
+
+### Assertion expectation:
+Sorted by "Outcome", the awaiting recording stands after the one Alice lost, as "N/A" would.
+
+## Test 560
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 160-163
+
+### Purpose:
+Verify that a report takes a recording whose "Winner" shows a spinner as one with no winner (Req. 684).
+
+### Assertion expectation:
+"Elo deflation" of one short ranked awaiting recording gives an error: it is not a match the player lost.
+
+## Test 561
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 165-169
+
+### Purpose:
+Verify that an export writes "N/A" for a "Winner" that shows a spinner (Req. 685).
+
+### Assertion expectation:
+The first player's row of "Export players" for an awaiting recording ends with `N/A`.
+
+## Test 562
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 171-177
+
+### Purpose:
+Verify that "Check for drops" asks ageofempires.com about the match of each recording held (Req. 680).
+
+### Assertion expectation:
+After `check_drops`, `due` holds one query, for match 7.
+
+## Test 563
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 179-182
+
+### Purpose:
+Verify that the window has a button "Check for drops" (Req. 679).
+
+### Assertion expectation:
+`Check for drops` is shown in a window just opened.
+
+## Test 564
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 61-67
+
+### Purpose:
+Verify that the recordings loaded at startup are those played last (Req. 609).
+
+### Assertion expectation:
+Of three recordings played at 100, 300 and 200, `played_last` with 2 gives `new` then `middle`.
+
+## Test 565
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 69-72
+
+### Purpose:
+Verify that the recordings of the savegame folder are loaded when the application starts (Req. 609).
+
+### Assertion expectation:
+A window starting in a home whose savegame folder holds one recording shows `1 match`.
+
+## Test 566
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 74-77
+
+### Purpose:
+Verify that the "Global" tab has a checkbox "Open local recs on app startup" (Req. 610).
+
+### Assertion expectation:
+With "Options" and "Global" clicked, `Open local recs on app startup` is shown.
+
+## Test 567
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 79-82
+
+### Purpose:
+Verify that the "Global" tab has a header "Startup" (Req. 611).
+
+### Assertion expectation:
+With "Options" and "Global" clicked, `Startup` is shown.
+
+## Test 568
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 84-88
+
+### Purpose:
+Verify that the header "Startup" stands above every other header of the "Global" tab (Req. 612).
+
+### Assertion expectation:
+`Startup` ends above where `Time`, the next header, starts.
+
+## Test 569
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 90-95
+
+### Purpose:
+Verify that "Open local recs on app startup" stands under the header "Startup" (Req. 613).
+
+### Assertion expectation:
+The checkbox stands below `Startup` and above `Time`.
+
+## Test 570
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 97-100
+
+### Purpose:
+Verify that "Open local recs on app startup" is ticked when no setting has been saved (Req. 614).
+
+### Assertion expectation:
+`Options::default().startup` is true.
+
+## Test 571
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 102-106
+
+### Purpose:
+Verify that no recording is loaded at startup while the checkbox is unticked (Req. 615).
+
+### Assertion expectation:
+A window starting with `startup` false in a home with one recording shows `0 matches`.
+
+## Test 572
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 108-111
+
+### Purpose:
+Verify that no recording is loaded at startup when no savegame folder can be found (Req. 616).
+
+### Assertion expectation:
+A window starting in an empty home shows `0 matches`.
+
+## Test 573
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 113-116
+
+### Purpose:
+Verify that no message is shown at startup when no savegame folder can be found (Req. 617).
+
+### Assertion expectation:
+A window starting in an empty home does not mention `cannot be found`.
+
+## Test 574
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 118-123
+
+### Purpose:
+Verify that ageofempires.com is not asked about a recording loaded at startup (Req. 618).
+
+### Assertion expectation:
+After `AgeIIDE_Replay_7.aoe2record` was loaded at startup, the made-up server was asked 0 times.
+
+## Test 575
+
+### File residence:
+`tests/accounts/account_choice.rs`, lines 53-56
+
+### Purpose:
+Verify that the first start with more than one savegame folder asks which account to use (Req. 619).
+
+### Assertion expectation:
+A window starting in a home with two accounts shows `Which account's savegame folder should be used?`.
+
+## Test 576
+
+### File residence:
+`tests/accounts/account_choice.rs`, lines 58-61
+
+### Purpose:
+Verify that the question names each account by its player name (Req. 620).
+
+### Assertion expectation:
+With a made-up server naming the accounts Alice and Bob, `Bob` is shown.
+
+## Test 577
+
+### File residence:
+`tests/accounts/account_choice.rs`, lines 63-71
+
+### Purpose:
+Verify that the player name of an account is fetched from aoe2companion.com by its Steam ID (Req. 678).
+
+### Assertion expectation:
+The one request is `https://data.aoe2companion.com/api/profiles?steam_id=76561198000000001`.
+
+## Test 578
+
+### File residence:
+`tests/accounts/account_choice.rs`, lines 73-78
+
+### Purpose:
+Verify that the savegame folder is that of the account the user chose (Req. 621).
+
+### Assertion expectation:
+With Alice clicked, whose savegame folder holds one recording and Bob's two, `1 match` is shown.
+
+## Test 579
+
+### File residence:
+`tests/accounts/account_choice.rs`, lines 80-86
+
+### Purpose:
+Verify that the account chosen is kept between runs (Req. 622).
+
+### Assertion expectation:
+Options with the second account, written as JSON and read again, give that account's savegame folder.
+
+## Test 580
+
+### File residence:
 `tests/rules.rs`, lines 48-54
 
 ### Purpose:
@@ -6262,7 +6994,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 520
+## Test 581
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

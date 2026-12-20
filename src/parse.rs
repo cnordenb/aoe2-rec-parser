@@ -23,6 +23,8 @@ pub fn parse(file: &[u8]) -> Result<Recording, ParseError> {
         chat: Vec::new(),
         recorded_winner: Vec::new(),
         dropped: None,
+        match_id: None,
+        awaited: false,
     };
     players::count(&mut recording.players, &body.commands, &ratings);
     let teams: Vec<Vec<u8>> = recording.teams().iter().map(|team| team.iter().map(|p| p.number).collect()).collect();
@@ -31,6 +33,10 @@ pub fn parse(file: &[u8]) -> Result<Recording, ParseError> {
     recording.recorded_winner = players::winners_of(&recording.players);
     recording.chat = chat::messages(&body.chat, &recording.players);
     Ok(recording)
+}
+
+pub fn played_at(header: &[u8]) -> Option<crate::PlayedAt> {
+    header::read(header).ok().map(|header| header.played_at)
 }
 
 pub struct Raw<'a> {

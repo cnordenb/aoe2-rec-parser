@@ -22,11 +22,13 @@ sync - an operation that moves the game's clock on; the game length is the sum o
 command - an action that a player gave, one operation each
 resignation - a command by which a player gives up the game
 winning cheat code - "black death" or "i r winner": in a match with cheats enabled, the player who typed it wins
-recorded winner - the team of the first winning cheat code, else the one team with no resignation when another has one
-site result - "Win" or "Loss", as ageofempires.com gives it for one player of a match; it is no recorded winner
+recorded winner - the team of the first winning cheat code, else the one team that did not resign as a whole
+site result - "Win" or "Loss", as ageofempires.com gives it for one player of a match
+winner - the recorded winner, or else, once ageofempires.com has answered, the team its site results give "Win"
 postgame block - the operation that ends some recordings and holds the players' ratings
 taunt - a numbered chat message that the game turns into a fixed text, e.g. taunt 14, "14 (Start the game)"
 held - of a recording: loaded by the application and not removed or cleared since; at most 500, save a win streak
+duplicate - a recording with the same date played and the same players as another recording held
 recording list - the table at the window's left with one row for each recording held, sortable by each column
 game version - the number of the game's build that saved a recording, e.g. 145651; a column of the recording list
 detail pane - the part of the window at the right that shows the recording selected in the recording list
@@ -45,6 +47,8 @@ chosen player - a player the averages panel shows averages for: one in every rec
 "N/A" - the text shown for any value that cannot be determined from a recording
 profile ID - the number by which Age of Empires II: Definitive Edition knows a player, e.g. 8908806
 match - one game played online, known by its match ID, e.g. 525737328; each of its players may have saved a recording
+match ID - the number of a match, read from a file name like "AgeIIDE_Replay_42.aoe2record"
+awaited - of a recording: asked about at ageofempires.com and not answered yet; a spinner is shown meanwhile
 match list - the matches of a profile ID, newest first, as aoe2companion lists them, matches with no result included
 fetch - to download a match's recording from the game's servers and load it, as if it had been dropped on the window
 downloads - the folder beside the program file where recordings fetched are saved unless another is chosen
@@ -60,6 +64,7 @@ Steam ID - the 17-digit number by which Steam knows a player, e.g. 7656119801667
 selected player - the player last clicked in the detail pane; their name, profile ID and Steam ID are shown
 ticked - of a recording held: its checkbox in the recording list is ticked, so that "Remove selected" removes it
 savegame folder - where the game saves the user's own recordings: Games\Age of Empires 2 DE\<account>\savegame
+account - a folder of the game in the user's home folder, named by a Steam ID, that holds a savegame folder
 save folder - where recordings fetched are saved: the savegame folder, downloads, or a folder of the user's own
 raw mouse motion - the mouse's own movement reports, apart from the cursor; the application asks Windows for none
 player card - the box above the recording list, right of the averages panel, showing the selected player

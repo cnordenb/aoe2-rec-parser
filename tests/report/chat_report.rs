@@ -171,7 +171,7 @@ fn test_514_chat_messages_is_made_from_fewer_than_5_matches() {
     let held = [quoting(talked("few", "a", 0), &[1])];
     let reports = folder("few").join("reports");
     let player = (&alice(), &SteamId::Missing);
-    assert!(make_in_steps(&held, player, Violation::ChatMessages, None, &reports, &mut |_| {}).is_ok());
+    assert!(make_in_steps(&held, player, Violation::ChatMessages, None, &reports, false, &mut |_, _| {}).is_ok());
 }
 
 #[test]
@@ -194,4 +194,10 @@ fn test_517_chat_messages_has_the_subject_inappropriate_chat_messages() {
 #[test]
 fn test_518_clicking_a_chat_message_of_the_selected_player_ticks_it() {
     assert_eq!(ticked_by_a_click(vec![talked("clicked", "a", 0)], "[00:00:01] Alice (All): gg"), [1]);
+}
+
+#[test]
+fn test_519_chat_messages_for_a_player_who_sent_no_chat_message_says_so() {
+    let silent = saved("unsaid", "a", &Game::default(), &[sync(1000), said(2, 1, "hi")]);
+    assert_eq!(chat(&[silent]).unwrap_err(), "no chat messages available for selected player");
 }

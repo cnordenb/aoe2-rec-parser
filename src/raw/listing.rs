@@ -25,8 +25,8 @@ impl RawExport {
 }
 
 impl Collection {
-    pub fn raw_export(&self) -> Option<RawExport> {
-        let held = self.recordings.get(self.selected?)?;
+    pub fn raw_export(&self, index: usize) -> Option<RawExport> {
+        let held = self.recordings.get(index)?;
         let stem = held.path.file_stem().map_or_else(|| held.file.clone(), |stem| stem.to_string_lossy().into_owned());
         Some(RawExport { name: format!("{stem}.txt"), path: held.path.clone() })
     }

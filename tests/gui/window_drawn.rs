@@ -62,7 +62,7 @@ fn test_234_open_in_the_file_menu_shows_the_choice_of_where_to_open_from() {
     let mut driver = Driver::new();
     driver.click("File");
     driver.click("Open");
-    assert!(driver.shows("Previous downloads"));
+    assert!(driver.shows("Explore..."));
 }
 
 #[test]
@@ -148,7 +148,7 @@ fn test_244_dismiss_errors_removes_the_error_messages() {
 fn test_245_ctrl_o_shows_the_choice_of_where_to_open_from() {
     let mut driver = Driver::new();
     driver.press(Key::O, Modifiers::CTRL);
-    assert!(driver.shows("Previous downloads"));
+    assert!(driver.shows("Explore..."));
 }
 
 #[test]

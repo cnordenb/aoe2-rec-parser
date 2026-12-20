@@ -95,11 +95,14 @@ fn winners<'a>(resigned: &[u8], victor: Option<u8>, teams: &'a [Vec<u8>]) -> Opt
     if let Some(victor) = victor {
         return teams.iter().find(|team| team.contains(&victor));
     }
-    let standing: Vec<&Vec<u8>> = teams.iter().filter(|team| !team.iter().any(|n| resigned.contains(n))).collect();
-    match standing.as_slice() {
-        [only] if !resigned.is_empty() => Some(only),
-        _ => None,
-    }
+    let gone = |number: &u8| resigned.contains(number);
+    let untouched = only(teams.iter().filter(|team| !team.iter().any(gone)));
+    let standing = || only(teams.iter().filter(|team| !team.iter().all(gone)));
+    untouched.or_else(standing).filter(|_| !resigned.is_empty())
+}
+
+fn only<'a>(mut teams: impl Iterator<Item = &'a Vec<u8>>) -> Option<&'a Vec<u8>> {
+    teams.next().filter(|_| teams.next().is_none())
 }
 
 pub fn decide(players: &mut [Player], resigned: &[u8], victor: Option<u8>, teams: &[Vec<u8>]) {

@@ -1,9 +1,9 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
 use crate::fetch::fetching::{Ask, Failure, Request};
-use crate::{Held, LoadError, Outcome, Recording, load_held};
+use crate::{Collection, Held, LoadError, Outcome, Recording, load_held};
 
 const DETAIL: &str = "https://api.ageofempires.com/api/GameStats/AgeII/GetMatchDetail";
 const RECORDED: (&str, &str) = ("AgeIIDE_Replay_", ".aoe2record");
@@ -51,6 +51,69 @@ pub(super) fn asker(recording: &Recording) -> Option<u32> {
     recording.players.iter().filter(|player| !player.ai).find_map(|player| player.profile_id)
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Query {
+    pub path: PathBuf,
+    pub id: u64,
+    pub profile: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Verdict {
+    dropped: Option<bool>,
+    results: Vec<(u32, Outcome)>,
+}
+
+impl Query {
+    pub fn ask(&self, ask: Ask) -> Verdict {
+        let answer = ask(&request(self.id, self.profile));
+        let results = answer.as_ref().map_or_else(|_| Vec::new(), |json| results(json));
+        Verdict { dropped: dropped(&answer, &results), results }
+    }
+}
+
+impl Held {
+    pub fn query(&self) -> Option<Query> {
+        let (id, profile) = (self.recording.match_id?, asker(&self.recording)?);
+        Some(Query { path: self.path.clone(), id, profile })
+    }
+
+    pub fn await_site(&mut self) {
+        self.recording.awaited = self.query().is_some();
+    }
+}
+
+impl Recording {
+    pub fn answer(&mut self, verdict: &Verdict) {
+        self.awaited = false;
+        self.dropped = verdict.dropped;
+        if self.has_winner() {
+            return;
+        }
+        for player in &mut self.players {
+            let found = verdict.results.iter().find(|(profile, _)| player.profile_id == Some(*profile));
+            player.outcome = found.map(|(_, outcome)| *outcome).or(player.outcome);
+        }
+        let won = self.players.iter().filter(|player| player.outcome == Some(Outcome::Won));
+        self.recorded_winner = won.map(|player| player.number).collect();
+    }
+}
+
+impl Collection {
+    pub fn due(&self) -> Vec<Query> {
+        self.recordings.iter().filter(|held| held.recording.awaited).filter_map(Held::query).collect()
+    }
+
+    pub fn answered(&mut self, path: &Path, verdict: &Verdict) {
+        let asked = self.recordings.iter_mut().filter(|held| held.recording.awaited && held.path == path);
+        asked.for_each(|held| held.recording.answer(verdict));
+    }
+
+    pub fn check_drops(&mut self) {
+        self.recordings.iter_mut().for_each(Held::await_site);
+    }
+}
+
 fn dropped(answer: &Result<Vec<u8>, Failure>, results: &[(u32, Outcome)]) -> Option<bool> {
     match answer {
         Err(Failure::NoContent) => Some(true),
@@ -59,21 +122,10 @@ fn dropped(answer: &Result<Vec<u8>, Failure>, results: &[(u32, Outcome)]) -> Opt
     }
 }
 
-pub fn decide_by_site(recording: &mut Recording, id: u64, ask: Ask) {
-    let Some(profile) = asker(recording) else { return };
-    let answer = ask(&request(id, profile));
-    let results = answer.as_ref().map_or_else(|_| Vec::new(), |json| results(json));
-    recording.dropped = dropped(&answer, &results);
-    for player in &mut recording.players {
-        let found = results.iter().find(|(profile, _)| player.profile_id == Some(*profile));
-        player.outcome = found.map(|(_, outcome)| *outcome).or(player.outcome);
-    }
-}
-
 pub fn load_decided(path: &Path, ask: Ask) -> Result<Held, LoadError> {
     let mut held = load_held(path)?;
-    if let Some(id) = match_id(&held.file) {
-        decide_by_site(&mut held.recording, id, ask);
+    if let Some(query) = held.query() {
+        held.recording.answer(&query.ask(ask));
     }
     Ok(held)
 }

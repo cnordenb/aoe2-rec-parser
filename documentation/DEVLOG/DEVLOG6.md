@@ -6,10 +6,9 @@
 - [2026-12-17](#2026-12-17)
 - [2026-12-18](#2026-12-18)
 - [2026-12-19](#2026-12-19)
-- [2026-12-20](#2026-12-20)
 
-Part 6 of the development log. It follows [part 5](DEVLOG5.md). The decisions made in the log are listed in
-[DECISIONS.md](../DECISIONS.md).
+Part 6 of the development log. It follows [part 5](DEVLOG5.md) and goes on in [part 7](DEVLOG7.md). The
+decisions made in the log are listed in [DECISIONS.md](../DECISIONS.md).
 
 ## 2026-12-12
 
@@ -878,57 +877,3 @@ recorded winner, and would need a new wording once these are requirements.
 
 1. **`.metrics/mutate`.** Mutator's results there are from 2026-12-06 and name modules that no longer exist.
    Whether mutator reads them again is not known. Should they be moved to `deletion/` too?
-
-## 2026-12-20
-
-### 13:12:12: old mutator results moved to deletion
-
-#### What changed
-
-- **Answers.** Of the question of 22:02:48, in
-  [coverage build output moved to deletion](#220248-coverage-build-output-moved-to-deletion): the old results of
-  mutator are moved as well (1).
-- **Moved.** `.metrics/mutate` is now in `deletion/mutator_results_2026-12-06/`. `.metrics/` keeps `crap.edn` and
-  `dry.edn`.
-- **Checked.** No test was run; Git ignores `.metrics/`, so no file that Git follows was moved.
-- **Documents.** `DECISIONS.md`.
-
-### 13:18:02: draft requirements for loading at startup, no folder "downloads" and a column "Match ID"
-
-#### What changed
-
-- **Drafts.** `documentation/draft_REQUIREMENTS.md` was made again, with drafts 609 to 626: the recordings of the
-  savegame folder loaded when the application starts, with a checkbox "Open local recs on app startup" in the
-  "Global" tab (609 to 615); no folder "downloads", so no "Previous downloads" in "Open" and no "Downloads" in
-  "Save fetched recordings in", which starts as "Local" (616 to 622); a column "Match ID" (623 to 626).
-- **Checked.** `check-rules.sh` passed. No code was changed and no test was run.
-
-#### Not done
-
-- Nothing of the drafts was built.
-
-#### Questions
-
-1. **The drafts.** Eleven questions stand at the end of `draft_REQUIREMENTS.md`: which recordings are loaded at
-   startup, requests to ageofempires.com at startup, a missing savegame folder, the header of the checkbox, files
-   already in "downloads", the reading of "Custom" and "Explore...", several savegame folders, and the heading,
-   place, empty value and first showing of "Match ID".
-
-### 13:20:49: draft requirements for a report without zip files
-
-#### What changed
-
-- **Drafts.** `documentation/draft_REQUIREMENTS.md` gained drafts 627 to 634: a checkbox "Skip compression when
-  possible" in the report window, unticked at first, with which a report of 5 or fewer matches included holds
-  the recordings themselves and no zip file.
-- **Checked.** `check-rules.sh` passed. No code was changed and no test was run.
-
-#### Not done
-
-- Nothing of the drafts was built.
-
-#### Questions
-
-1. **The drafts.** Questions 12 to 16 at the end of `draft_REQUIREMENTS.md`: the sentence of "report.txt" that
-   names the zip files, the progress line, whether the choice is kept between runs, a size limit for a recording
-   on its own, and the names of the files.

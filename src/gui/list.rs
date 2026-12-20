@@ -12,6 +12,7 @@ pub enum Choice {
     Move(Column, Column),
     Widen(Column, f32),
     TickBy(Column, usize, TickBy),
+    ExportRaw(usize),
 }
 
 pub struct Table<'a> {
@@ -104,14 +105,21 @@ fn cell(ui: &mut Ui, look: &mut Look, cell: Cell, selected: bool) -> Response {
     ui.add(egui::Button::selectable(selected, (image, text)).gap(gap))
 }
 
-fn row(ui: &mut Ui, table: &mut Table, held: &Held, player: Option<&Selected>, selected: bool) -> Option<Column> {
-    let mut clicked = None;
+#[derive(Default)]
+struct Clicked {
+    column: Option<Column>,
+    export: bool,
+}
+
+fn row(ui: &mut Ui, table: &mut Table, held: &Held, player: Option<&Selected>, selected: bool) -> Clicked {
+    let mut clicked = Clicked::default();
     for column in table.columns {
         let value = table.look.global.cell(*column, &held.recording, player);
-        let look = &mut table.look;
-        let drawn = sized(ui, table.arrangement.width(*column), |ui| cell(ui, look, value, selected));
-        drawn.context_menu(|ui| row_menu::show(ui, held, table.external));
-        clicked = drawn.clicked().then_some(*column).or(clicked);
+        let (look, awaited) = (&mut table.look, column.awaits(&held.recording));
+        let draw = |ui: &mut Ui| if awaited { ui.spinner() } else { cell(ui, look, value, selected) };
+        let drawn = sized(ui, table.arrangement.width(*column), draw);
+        drawn.context_menu(|ui| clicked.export |= row_menu::show(ui, held, table.external));
+        clicked.column = drawn.clicked().then_some(*column).or(clicked.column);
     }
     clicked
 }
@@ -127,9 +135,9 @@ fn rows(ui: &mut Ui, held: &Collection, table: &mut Table) -> (Option<Choice>, V
         let recording = &held.recordings[index];
         let selected = held.selected == Some(index);
         choice = tick(ui, index, recording.ticked).or(choice.take());
-        if let Some(column) = row(ui, table, recording, held.player.as_ref(), selected) {
-            choice = Some(clicked(ui, column, index));
-        }
+        let on_row = row(ui, table, recording, held.player.as_ref(), selected);
+        choice = on_row.column.map(|column| clicked(ui, column, index)).or(choice.take());
+        choice = on_row.export.then_some(Choice::ExportRaw(index)).or(choice.take());
         if selected && table.reveal {
             ui.scroll_to_cursor(Some(Align::Center));
         }

@@ -7,6 +7,7 @@ mod fetch {
     pub mod results {
         pub mod match_pages;
         pub mod match_result;
+        pub mod site_asker;
     }
     pub mod sources;
     pub mod steam;
@@ -37,6 +38,9 @@ pub mod gui {
     pub mod panel;
     pub mod reporting {
         pub mod chat_list;
+    }
+    pub mod starting {
+        pub mod startup;
     }
     pub mod steam_ids;
     pub mod window;
@@ -73,14 +77,16 @@ pub use fetch::fetching::{
     Arrived, Ask, Batch, Failure, FetchError, Loaded, Request, RetryAt, Streak, Tell, Told, fetch,
 };
 pub use fetch::results::match_pages::{Site, reveal};
-pub use fetch::results::match_result::load_decided;
+pub use fetch::results::match_result::{Query, Verdict, load_decided};
+pub use fetch::results::site_asker::{Asker, Asks, Wake};
 pub use fetch::sources::FetchKind;
 pub use fetch::http::{AutoRetry, Pacing, cancellable, getter, retrying, status_failure};
-pub use fetch::steam::{SteamId, steam_id};
+pub use fetch::steam::{SteamId, account_name, steam_id};
 pub use fetch::streak::fetch_streak;
 pub use format::{GameLength, PlayedAt, shown};
 pub use load::{
-    Collection, Held, LoadError, MAX_HELD, Mode, Progress, SaveIn, Stage, load, load_held, savegame_folder,
+    Collection, Held, LoadError, MAX_HELD, Mode, Progress, SaveIn, Stage, accounts, load, load_held, played_last,
+    savegame_folder, savegame_of,
 };
 pub use names::Colour;
 pub use table::arrangement::{Arrangement, Display};
@@ -95,7 +101,7 @@ pub use raw::listing::{RawExport, raw_text};
 pub use report::chat_log::{ChatGroup, ChatLine, chat_log};
 pub use report::steps::{Step, make_in_steps};
 pub use report::violations::{NoViolations, Report, Violation, make_report};
-pub use report::writing::Written;
+pub use report::writing::{Packing, Written};
 
 pub const TITLE: &str = "AoE2 Rec Parser";
 pub const DONATE: &str = "https://ko-fi.com/hjoerleif";
@@ -166,6 +172,8 @@ pub struct Recording {
     pub chat: Vec<ChatMessage>,
     pub recorded_winner: Vec<u8>,
     pub dropped: Option<bool>,
+    pub match_id: Option<u64>,
+    pub awaited: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -373,6 +381,10 @@ impl Recording {
 
     pub fn has_winner(&self) -> bool {
         !self.recorded_winner.is_empty()
+    }
+
+    pub fn awaits_winner(&self) -> bool {
+        self.awaited && !self.has_winner()
     }
 
     pub fn ranked_text(&self) -> &'static str {

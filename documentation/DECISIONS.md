@@ -190,6 +190,59 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-17 16:46:00](DEVLOG/DEVLOG6.md#164600-the-report-chat-messages-redrafted-with-the-answers)
   [2026-12-18 12:30:29](DEVLOG/DEVLOG6.md#123029-dropdisconnect-by-ageofempirescom-the-menu-of-a-recording-and-the-report-chat-messages-built)
 
+- **A player without chat has a message of their own.** "Make report" for "Chat messages" shows "no chat messages
+  available for selected player" when the selected player sent no chat message, and "no chat messages ticked"
+  (Requirement 594) only when there was one to tick.
+  [2026-12-20 13:44:02](DEVLOG/DEVLOG7.md#134402-chat-messages-tells-a-player-without-chat-from-chat-left-unticked)
+
+- **Startup is drafted to load the 100 newest recordings, with no request.** The savegame folder's 100 newest
+  recordings are loaded when the application starts, and ageofempires.com is asked nothing by itself.
+  [2026-12-20 13:47:03](DEVLOG/DEVLOG7.md#134703-startup-drafted-to-load-the-100-newest-recordings-and-to-ask-ageofempirescom-nothing)
+
+- **The winner is drafted to come from the recording first.** ageofempires.com would be asked only when the
+  recording holds no winner; this would replace the order of 2026-12-15 once it stands in `REQUIREMENTS.md`.
+  [2026-12-20 14:19:54](DEVLOG/DEVLOG7.md#141954-duplicates-replaced-raw-text-only-by-right-click-and-the-winner-by-the-recording-first-drafted)
+- **A duplicate is drafted to be replaced, silently.** A recording opened or fetched takes the place of a
+  recording with the same date played and players, unless "Allow duplicate matches in the table" is ticked.
+  [2026-12-20 14:19:54](DEVLOG/DEVLOG7.md#141954-duplicates-replaced-raw-text-only-by-right-click-and-the-winner-by-the-recording-first-drafted)
+- **A team that lost a player to resignation is drafted to win when every other team resigned whole.** Drafted
+  as 686; ageofempires.com gives every player of such a team "Win", the one who resigned too.
+  [2026-12-20 16:30:11](DEVLOG/DEVLOG7.md#163011-the-winner-of-a-team-game-drafted-a-known-disconnect-and-a-team-game-asked-about)
+- **An unranked match answered with HTTP 204 stays "Yes" under "Drop/Disconnect".** Nothing is changed for it.
+  [2026-12-20 16:30:11](DEVLOG/DEVLOG7.md#163011-the-winner-of-a-team-game-drafted-a-known-disconnect-and-a-team-game-asked-about)
+- **One resignation in a team game still gives the other team the win.** Requirement 686 adds the team of which
+  not every player resigned; it does not take the older rule away.
+  [2026-12-20 17:01:19](DEVLOG/DEVLOG7.md#170119-six-of-the-twelve-new-features-built-the-rest-waits-for-disk-space)
+- **Requirements 635 and 636 come before 379.** "Match ID" and "Game version" are unticked at first.
+  [2026-12-20 17:01:19](DEVLOG/DEVLOG7.md#170119-six-of-the-twelve-new-features-built-the-rest-waits-for-disk-space)
+- **"Hidden when no setting has been saved" is read by the letter.** Saved options keep their columns.
+  [2026-12-20 17:01:19](DEVLOG/DEVLOG7.md#170119-six-of-the-twelve-new-features-built-the-rest-waits-for-disk-space)
+- **Recordings with no date played are never duplicates.**
+  [2026-12-20 17:01:19](DEVLOG/DEVLOG7.md#170119-six-of-the-twelve-new-features-built-the-rest-waits-for-disk-space)
+- **A large recording's own zip file is compressed and named as the recording with `.zip` after it.**
+  [2026-12-20 17:01:19](DEVLOG/DEVLOG7.md#170119-six-of-the-twelve-new-features-built-the-rest-waits-for-disk-space)
+- **"Custom" without zip files says "You can find their replay files as attachments."** So does a report with
+  loose files and the zip file of one large recording.
+  [2026-12-20 17:01:19](DEVLOG/DEVLOG7.md#170119-six-of-the-twelve-new-features-built-the-rest-waits-for-disk-space)
+- **"Make report" removes every recording and every zip file of one recording from the report's folder,** save a
+  file the report reads from.
+  [2026-12-20 17:01:19](DEVLOG/DEVLOG7.md#170119-six-of-the-twelve-new-features-built-the-rest-waits-for-disk-space)
+- **Requirements 629, 630, 637 and 640 have no test.** None can be written honestly.
+  [2026-12-20 17:01:19](DEVLOG/DEVLOG7.md#170119-six-of-the-twelve-new-features-built-the-rest-waits-for-disk-space)
+- **A winner known from ageofempires.com alone counts everywhere:** "Winner", "Outcome" and the win rate.
+  Replaced: a site result is no recorded winner.
+  [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
+- **Requests after loading are not paced,** and HTTP 429 shows as "N/A".
+  [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
+- **The question of which account cannot be closed without a choice,** and no setting changes the account later.
+  [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
+- **The chosen account decides every use of the savegame folder.** With none chosen, the newest decides.
+  [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
+- **"Check for drops" stands after "Filter"** and asks only about recordings with a match ID.
+  [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
+- **Of two duplicates opened together the last is kept;** unticking the option leaves duplicates held.
+  [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
+
 ## Fetching
 
 - **Sources.** The match list is read from aoe2companion's API; the recordings are downloaded from the game's own
@@ -586,7 +639,7 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-12 20:38:17](DEVLOG/DEVLOG6.md#203817-the-search-bar-keeps-the-keyboard-when-the-detail-pane-disappears-and-the-build-folder-emptied)
 - **Old results of mutator are junk.** Results in `.metrics/mutate` that name modules no longer there are moved
   to `deletion/`, as the coverage build of crapper is.
-  [2026-12-20 13:12:12](DEVLOG/DEVLOG6.md#131212-old-mutator-results-moved-to-deletion)
+  [2026-12-20 13:12:12](DEVLOG/DEVLOG7.md#131212-old-mutator-results-moved-to-deletion)
 - **The search bar has a fixed `Id`.** With an automatic one it lost the keyboard when the detail pane went.
   [2026-12-12 20:38:17](DEVLOG/DEVLOG6.md#203817-the-search-bar-keeps-the-keyboard-when-the-detail-pane-disappears-and-the-build-folder-emptied)
 - **The build folder may stand outside the project.** The tests were built with `CARGO_TARGET_DIR` set to a folder

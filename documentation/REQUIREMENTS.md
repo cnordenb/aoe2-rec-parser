@@ -977,3 +977,148 @@ Requirements 566 to 570 would replace Requirement 32, and Requirement 571 would 
      messages".
 608. For a report for "Chat messages", the text field "Subject" of Requirement 207 will hold "Inappropriate chat
      messages".
+
+## Recordings of the savegame folder loaded at startup
+
+609. When the application starts, it will load the 100 recordings of the savegame folder that were played last.
+610. The "Global" tab will have a checkbox "Open local recs on app startup".
+611. The "Global" tab will have a header "Startup".
+612. The header "Startup" will stand above every other header of the "Global" tab.
+613. The checkbox "Open local recs on app startup" will stand under the header "Startup".
+614. The checkbox "Open local recs on app startup" will be ticked when no setting has been saved.
+615. While the checkbox "Open local recs on app startup" is unticked, the application will load no recording when
+     it starts.
+616. When no savegame folder can be found, the application will load no recording when it starts.
+617. When no savegame folder can be found, the application will show no message when it starts.
+618. The application will send no request to ageofempires.com for a recording loaded when it starts.
+
+## "Check for drops"
+
+679. The window will have a button "Check for drops".
+680. "Check for drops" will ask ageofempires.com about the match of each recording held.
+
+## Several accounts
+
+619. When the application starts for the first time and finds more than one savegame folder, it will ask the user
+     which account's savegame folder to use.
+620. The question of which account to use will name each account by its player name.
+678. The player name of an account will be fetched from aoe2companion.com by the Steam ID that names the
+     folder of its savegame folder.
+621. The savegame folder will be the savegame folder of the account the user chose.
+622. The application will keep the account the user chose between runs.
+
+## No folder "downloads"
+
+623. "Open" will show a choice of "Local" and "Explore...", before any file dialog.
+624. "Open" will not show the choice "Previous downloads".
+625. The setting "Save fetched recordings in" will offer the choices "Local" and "Custom".
+626. The setting "Save fetched recordings in" will not offer the choice "Downloads".
+627. The setting "Save fetched recordings in" will be "Local" when no setting has been saved.
+628. When the setting saved for "Save fetched recordings in" is "Downloads", the setting will be "Local".
+629. The application will not create a folder "downloads" beside the application's program file.
+630. The application will move no file.
+
+## The "Match ID" column
+
+631. The recording list will have a column "Match ID".
+632. The column "Match ID" will show the number in a recording's file name of the form
+     "AgeIIDE_Replay_<number>.aoe2record".
+633. The column "Match ID" will show "N/A" for a recording whose file name has no such number.
+634. The column "Match ID" will stand directly to the left of "Date played" when no order of the columns has been
+     saved.
+635. The column "Match ID" will be hidden when no setting has been saved.
+636. The column "Game version" will be hidden when no setting has been saved.
+
+## "Skip compression when possible"
+
+637. The report window will have a checkbox "Skip compression when possible".
+638. The checkbox "Skip compression when possible" will be unticked when no setting has been saved.
+639. The application will keep the choice of "Skip compression when possible" between runs.
+640. The checkbox "Skip compression when possible" will have the tooltip "Skip compressing matches to zip file if
+     they are 5 or fewer".
+641. While "Skip compression when possible" is ticked, a report of 5 or fewer matches included will hold the
+     recording of each match included as a file of its own in the report's folder.
+642. A recording held in the report's folder as a file of its own will keep its own file name.
+643. While "Skip compression when possible" is ticked, a report of 5 or fewer matches included will hold no zip
+     file, save for the zip files of recordings larger than 50 000 000 bytes.
+644. While "Skip compression when possible" is ticked, a report of more than 5 matches included will hold zip
+     files as it does while the checkbox is unticked.
+645. For a report that holds no zip file, "report.txt" will say "You can find their replay files as attachments."
+     in place of the sentence that names the zip files.
+646. For a report that holds no zip file, the progress window will show the line "Aggregating files of
+     replays..." in place of "Aggregating zip files of replays...".
+647. "Make report" will remove from the report's folder every recording that an earlier report put there and this
+     one does not.
+
+## A recording larger than 50 MB in a report without zip files
+
+648. While "Skip compression when possible" is ticked, a recording larger than 50 000 000 bytes of a report of 5
+     or fewer matches included will be put in a zip file of its own.
+649. When the zip file of a recording larger than 50 000 000 bytes is itself larger than 50 000 000 bytes, the
+     report window will show the message "Warning: replay file f is larger than 50mb. It may not be possible to
+     submit as attachment on ageofempires.com", with f the recording's file name.
+
+## One row for a match
+
+650. A recording will be a duplicate of another when both have the same date played and the same players.
+651. The "Table" tab of the Options window will have a checkbox "Allow duplicate matches in the table".
+652. The checkbox "Allow duplicate matches in the table" will be unticked when no setting has been saved.
+660. While "Allow duplicate matches in the table" is unticked, a recording opened will take the place of a
+     recording already held that it is a duplicate of.
+661. While "Allow duplicate matches in the table" is ticked, the application will load a recording that is a
+     duplicate of a recording already held.
+664. While "Allow duplicate matches in the table" is unticked, the application will load only one of two
+     recordings opened together that are duplicates of each other.
+665. The application will show no message about a duplicate that is not loaded or that is replaced.
+666. While "Allow duplicate matches in the table" is unticked, a recording fetched will take the place of a
+     recording already held that it is a duplicate of.
+
+## "Export raw text" in the menu of a recording
+
+653. The menu shown by right-clicking a row of the recording list will have the item "Export raw text".
+654. "Export raw text" will stand last in that menu.
+655. "Export raw text" in that menu will save a text file of that row's recording.
+667. The "File" menu will not have the item "Export raw text".
+
+## "Drop/Disconnect" asked for after loading
+
+656. The application will show a recording opened from disk in the recording list before ageofempires.com has
+     answered about its match.
+657. While ageofempires.com has not yet answered about a recording's match, "Drop/Disconnect" will show a spinner
+     for that recording.
+658. When ageofempires.com has answered about a recording's match, "Drop/Disconnect" will show "Yes", "No" or
+     "N/A" for that recording, as the answer says.
+659. A recording that names no match will show no spinner in "Drop/Disconnect".
+668. A row whose "Drop/Disconnect" shows a spinner will be sorted as a row whose "Drop/Disconnect" is "N/A".
+669. A report will take a recording whose "Drop/Disconnect" shows a spinner as one whose "Drop/Disconnect" is
+     "N/A".
+670. An export will write "N/A" for a "Drop/Disconnect" that shows a spinner.
+677. The application will show a recording fetched in the recording list before ageofempires.com has answered
+     about its match.
+
+## The winner by the recording first
+
+These would replace the rule built now, by which the result of ageofempires.com comes before the recording's.
+
+671. "Winner" will be the winner that the recording holds, when the recording holds one.
+672. When a recording holds no winner, the application will ask ageofempires.com for the result of its match.
+673. The application will show a recording in the recording list before ageofempires.com has answered about its
+     result.
+674. While ageofempires.com has not yet answered about a recording's result, "Winner" will show a spinner for
+     that recording.
+675. While ageofempires.com has not yet answered about a recording's result, "Outcome" will show a spinner for
+     that recording.
+676. When ageofempires.com has answered with a result, "Winner" will show the winner of that result.
+681. When ageofempires.com has answered with a result, "Outcome" will show the selected player's outcome of that
+     result.
+682. When ageofempires.com has answered with no result, "Winner" will show "N/A".
+683. A row whose "Winner" shows a spinner will be sorted as a row whose "Winner" is "N/A".
+684. A report will take a recording whose "Winner" shows a spinner as one that has no winner.
+685. An export will write "N/A" for a "Winner" that shows a spinner.
+
+## The winner of a team game
+
+Now a team with one player who resigned can never be the winner by the recording.
+
+686. When every player of every team but one has resigned, the winner that the recording holds will be the team
+     of which not every player has resigned.

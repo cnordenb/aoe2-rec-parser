@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 
-use crate::{Arrived, Batch, Mode, Progress, Stage, Told, getter, load_decided};
+use crate::{Arrived, Batch, Mode, Progress, Stage, Told, load_held, played_last};
 use eframe::egui::Context;
 
 pub type Job = Box<dyn FnOnce(&mut dyn FnMut(Told), &Signals) -> Result<Batch, String> + Send>;
@@ -43,18 +43,30 @@ pub fn start(job: Job, progress: Progress, mode: Mode, ctx: Context) -> Loader {
     Loader { receiver, progress, mode, signals }
 }
 
+const AT_STARTUP: usize = 100;
+
+pub fn startup(folder: PathBuf) -> (Job, Progress) {
+    job_of(move || played_last(&folder, AT_STARTUP), false, AT_STARTUP)
+}
+
 pub fn parsing(paths: Vec<PathBuf>) -> (Job, Progress) {
     let total = paths.len();
+    job_of(move || paths, true, total)
+}
+
+fn job_of(find: impl FnOnce() -> Vec<PathBuf> + Send + 'static, asking: bool, expected: usize) -> (Job, Progress) {
     let job: Job = Box::new(move |report, _| {
-        let mut ask = getter();
+        let paths = find();
+        let total = paths.len();
         let each = paths.iter().enumerate().map(|(index, path)| {
-            let held = load_decided(path, &mut ask);
+            let mut held = load_held(path);
+            held.iter_mut().filter(|_| asking).for_each(crate::Held::await_site);
             report(Told::Progress(Progress { stage: Stage::Parsing, done: index + 1, total }));
             held
         });
         Ok(Batch { loaded: each.collect(), ..Batch::default() })
     });
-    (job, Progress { stage: Stage::Parsing, done: 0, total })
+    (job, Progress { stage: Stage::Parsing, done: 0, total: expected })
 }
 
 impl Loader {
@@ -89,10 +101,6 @@ fn beside_program(name: &str) -> PathBuf {
 
 pub fn home() -> PathBuf {
     PathBuf::from(std::env::var_os("USERPROFILE").unwrap_or_default())
-}
-
-pub fn downloads() -> PathBuf {
-    beside_program("downloads")
 }
 
 pub fn reports() -> PathBuf {

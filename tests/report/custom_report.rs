@@ -72,7 +72,8 @@ fn test_217_custom_lists_each_match_as_disconnect_abuse_does() {
 fn test_218_custom_is_made_from_fewer_than_5_matches() {
     let held = [ticked(saved("few", "a", &ranked_at(0), &[sync(LONG)]))];
     let reports = folder("few").join("reports");
-    let made = make_in_steps(&held, (&alice(), &SteamId::Missing), Violation::Custom, None, &reports, &mut |_| {});
+    let player = (&alice(), &SteamId::Missing);
+    let made = make_in_steps(&held, player, Violation::Custom, None, &reports, false, &mut |_, _| {});
     assert!(made.is_ok());
 }
 

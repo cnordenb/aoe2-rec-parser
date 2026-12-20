@@ -1,5 +1,5 @@
 use crate::gui::dialogs::icons::Look;
-use crate::{Cell, Labels, Player, Recording, SteamId, player_card, shown, team_name};
+use crate::{Labels, Player, Recording, SteamId, player_card, shown, team_name};
 use eframe::egui::{self, Color32, Ui};
 
 const PLAYER_HEADINGS: [&str; 8] = ["", "Colour", "Name", "Civilization", "Rating", "Profile ID", "APM", "Outcome"];
@@ -14,11 +14,16 @@ pub fn pairs(ui: &mut Ui, id: &str, rows: &[(&str, String)], labels: Labels) {
     });
 }
 
-fn cells(ui: &mut Ui, id: &str, rows: Vec<(&str, Cell)>, look: &mut Look) {
-    egui::Grid::new(id).num_columns(2).striped(true).show(ui, |ui| {
+fn cells(ui: &mut Ui, recording: &Recording, look: &mut Look) {
+    let rows = look.global.match_cells(recording);
+    egui::Grid::new("match").num_columns(2).striped(true).show(ui, |ui| {
         for (label, cell) in rows {
             ui.label(label);
-            look.value(ui, cell);
+            if label == "Winner" && recording.awaits_winner() {
+                ui.spinner();
+            } else {
+                look.value(ui, cell);
+            }
             ui.end_row();
         }
     });
@@ -85,7 +90,7 @@ pub fn show(ui: &mut Ui, mut shown_as: Shown, picked: Option<(&Player, SteamId)>
     let recording = shown_as.recording;
     egui::ScrollArea::vertical().id_salt("detail pane").show(ui, |ui| {
         ui.heading("Match");
-        cells(ui, "match", shown_as.look.global.match_cells(recording), &mut shown_as.look);
+        cells(ui, recording, &mut shown_as.look);
         ui.separator();
         ui.heading("Players");
         clicked = players(ui, &mut shown_as, picked.map(|(player, _)| player.number));

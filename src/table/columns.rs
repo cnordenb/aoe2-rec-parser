@@ -4,7 +4,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Icon, Outcome, Player, Recording, Selected, shown};
 
-const HEADINGS: [&str; 12] = [
+const HEADINGS: [&str; 13] = [
+    "Match ID",
     "Date played",
     "Game version",
     "Map",
@@ -41,6 +42,7 @@ impl Cell {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Column {
+    MatchId,
     DatePlayed,
     GameVersion,
     Map,
@@ -113,7 +115,8 @@ fn apm_shown(recording: &Recording, player: Option<&Selected>) -> String {
 }
 
 impl Column {
-    pub const ALL: [Column; 12] = [
+    pub const ALL: [Column; 13] = [
+        Self::MatchId,
         Self::DatePlayed,
         Self::GameVersion,
         Self::Map,
@@ -143,6 +146,7 @@ impl Column {
 
     fn of_recording(self, recording: &Recording) -> String {
         match self {
+            Self::MatchId => shown(recording.match_id),
             Self::DatePlayed => recording.played_at.to_string(),
             Self::GameVersion => shown(recording.build),
             Self::Length => recording.length.to_string(),
@@ -165,12 +169,21 @@ impl Column {
         }
     }
 
+    pub fn awaits(self, recording: &Recording) -> bool {
+        match self {
+            Self::DropDisconnect => recording.awaited,
+            Self::Outcome => recording.awaits_winner(),
+            _ => false,
+        }
+    }
+
     pub fn value(self, recording: &Recording, player: Option<&Selected>) -> String {
         self.cell(recording, player).text
     }
 
     pub(crate) fn order(self, a: &Recording, b: &Recording, player: Option<&Selected>) -> Ordering {
         match self {
+            Self::MatchId => a.match_id.cmp(&b.match_id),
             Self::DatePlayed => a.played_at.cmp(&b.played_at),
             Self::Length => a.length.cmp(&b.length),
             Self::Outcome => rank(a, player).cmp(&rank(b, player)),

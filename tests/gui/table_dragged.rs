@@ -53,7 +53,7 @@ fn test_330_dragging_the_right_border_of_a_column_changes_its_width() {
 #[test]
 fn test_331_the_order_of_the_columns_is_kept_between_runs() {
     let mut options = Options::default();
-    options.arrangement.move_to(Column::Map, Column::DatePlayed);
+    options.arrangement.move_to(Column::Map, Column::MatchId);
     assert_eq!(saved(&options).arrangement.arranged(Column::ALL.to_vec())[0], Column::Map);
 }
 

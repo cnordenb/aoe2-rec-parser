@@ -16,6 +16,8 @@ const BODY_ROWS: usize = 32;
 const SUPPORT: &str = "https://support.ageofempires.com/hc/en-us/requests/new?ticket_form_id=360001706471";
 const STEAM_WAIT: &str = "Looking up the Steam ID...";
 const CONTACT: &str = "Contact Support";
+const SKIP: &str = "Skip compression when possible";
+const SKIP_TOOLTIP: &str = "Skip compressing matches to zip file if they are 5 or fewer";
 
 struct Made {
     subject: String,
@@ -90,12 +92,17 @@ pub struct About<'a> {
     pub ready: bool,
 }
 
-fn contents(ui: &mut Ui, window: &mut ReportWindow, about: &About) -> Option<Violation> {
+fn contents(ui: &mut Ui, window: &mut ReportWindow, about: &About, skip: &mut bool) -> Option<Violation> {
     let ReportWindow { choice, made, making, external, quoted, .. } = window;
     let ready = about.ready;
-    Violation::ALL.iter().for_each(|&violation| {
+    let mut radio = |ui: &mut Ui, violation: Violation| {
         ui.radio_value(choice, violation, violation.name()).on_hover_text(violation.tooltip());
+    };
+    ui.horizontal(|ui| {
+        radio(ui, Violation::ALL[0]);
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.checkbox(skip, SKIP).on_hover_text(SKIP_TOOLTIP));
     });
+    Violation::ALL[1..].iter().for_each(|&violation| radio(ui, violation));
     if *choice == Violation::ChatMessages {
         chat_list::show(ui, about.held, about.player, quoted);
     }
@@ -114,7 +121,7 @@ fn centred(ctx: &Context) -> (Pos2, Vec2) {
     (Pos2::new(at.x, at.y.max(0.0)), size)
 }
 
-pub fn show(ctx: &Context, window: &mut ReportWindow, about: &About) -> Option<Violation> {
+pub fn show(ctx: &Context, window: &mut ReportWindow, about: &About, skip: &mut bool) -> Option<Violation> {
     if !window.open {
         (window.made, window.opened) = (None, None);
         window.quoted.clear();
@@ -128,7 +135,7 @@ pub fn show(ctx: &Context, window: &mut ReportWindow, about: &About) -> Option<V
         .with_inner_size(size);
     ctx.show_viewport_immediate(ViewportId::from_hash_of("report player"), builder, |ui, _| {
         window.open &= !ui.input(|input| input.viewport().close_requested());
-        egui::CentralPanel::default().show(ui, |ui| contents(ui, window, about)).inner
+        egui::CentralPanel::default().show(ui, |ui| contents(ui, window, about, skip)).inner
     })
 }
 

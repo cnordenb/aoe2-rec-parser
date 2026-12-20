@@ -145,7 +145,7 @@ fn test_095_clear_removes_every_recording() {
 #[test]
 fn test_096_the_recording_list_has_its_columns() {
     let headings: Vec<&str> = Column::ALL.iter().map(|column| column.heading()).collect();
-    let before = ["Date played", "Game version", "Map", "Length", "Team format", "Game type", "Ranked"];
+    let before = ["Match ID", "Date played", "Game version", "Map", "Length", "Team format", "Game type", "Ranked"];
     assert_eq!(headings, [&before[..], &["Drop/Disconnect", "Has chats", "Outcome", "APM", "Civilisation"]].concat());
 }
 
@@ -320,12 +320,12 @@ fn test_114_a_fetch_starting_clears_the_selected_player() {
 }
 
 fn saved_in(save_in: &SaveIn, home: &Path) -> Result<PathBuf, String> {
-    save_in.folder(Path::new("downloads"), home)
+    save_in.folder(savegame_folder(home))
 }
 
 #[test]
-fn test_115_downloads_saves_fetched_recordings_in_downloads() {
-    assert_eq!(saved_in(&SaveIn::Downloads, &home("save_downloads")), Ok(PathBuf::from("downloads")));
+fn test_115_a_saved_setting_of_downloads_is_local() {
+    assert_eq!(serde_json::from_str::<SaveIn>("\"Downloads\"").ok(), Some(SaveIn::Local));
 }
 
 #[test]
@@ -342,8 +342,8 @@ fn test_117_custom_saves_fetched_recordings_in_its_folder() {
 }
 
 #[test]
-fn test_118_fetched_recordings_are_saved_in_downloads_by_default() {
-    assert_eq!(SaveIn::default(), SaveIn::Downloads);
+fn test_118_fetched_recordings_are_saved_in_local_by_default() {
+    assert_eq!(SaveIn::default(), SaveIn::Local);
 }
 
 #[test]

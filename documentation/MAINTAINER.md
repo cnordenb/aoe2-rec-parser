@@ -7,6 +7,7 @@
    - [How a recording is laid out](#how-a-recording-is-laid-out)
    - [The columns of the recording list](#the-columns-of-the-recording-list)
    - [How recordings are fetched](#how-recordings-are-fetched)
+   - [What happens at startup](#what-happens-at-startup)
    - [How a report is made](#how-a-report-is-made)
    - [The raw text of a recording](#the-raw-text-of-a-recording)
    - [Tests](#tests)
@@ -53,7 +54,7 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `src/parse/reader.rs` | `Reader`, which takes bytes from the front of a slice and fails if it ends too early. |
 | `src/names.rs`, `src/names/` | The tables that turn ids into names: maps, civilizations, game types, colours, taunts and settings. |
 | `src/format.rs` | `PlayedAt`, `GameLength`, and `shown`, which writes "N/A" for a value that is not known. |
-| `src/load.rs` | `load`, `Collection` (the recordings held, at most 500 save a win streak, which are ticked, and the footer bar's text), `Progress`, and `savegame_folder`. |
+| `src/load.rs` | `load`, `Collection` (the recordings held, at most 500 save a win streak, which are ticked, and the footer bar's text), `Recording::duplicates`, `Progress`, `SaveIn` and `savegame_folder`. |
 | `src/table/columns.rs` | `Column`, the columns of the recording list: their headings, which are shown, the `Cell` of each for a recording, and their order when sorted. |
 | `src/table/pictures.rs` | `Icon`, a picture built into the program, which a cell stands after: the icons of `assets/ui/`, and the pictures of maps and civilisations found by name. |
 | `src/table/arrangement.rs` | `Display`, whether icons, labels or both are shown, and `Arrangement`, the order and widths the user gave the columns. |
@@ -64,16 +65,18 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `src/export.rs` | The two CSV exports, and `player_values`, a player's values as the player table shows them. |
 | `src/raw/` | The raw text of a recording: `listing.rs` writes it, and gives the file name that "Export raw text" proposes; `kinds.rs` names the kinds of action. |
 | `src/table/length_filter.rs` | `LengthFilter`, the game length filter: its two game lengths, how they are typed and shown, and where each stands on the slider. |
-| `src/fetch/results/match_result.rs` | Asks ageofempires.com for the site result of a match, gives it to the players as their outcome and tells from the answer whether the match is a disconnect; reads the match ID from a file's name. |
+| `src/fetch/results/match_result.rs` | Asks ageofempires.com about a match (`Query`), and gives the answer (`Verdict`) to a recording: whether the match is a disconnect and, where the recording holds no winner, the players' outcomes and the winner; reads the match ID from a file's name. |
+| `src/fetch/results/site_asker.rs` | `Asker`, which asks ageofempires.com about recordings on a thread of its own, one after another, while the window goes on. |
+| `src/gui/starting/startup.rs` | What the window does once when the program starts: the question of which account to use, and the savegame folder to load. |
 | `src/fetch/results/match_pages.rs` | The address of a match's page on ageofempires.com, aoe2insights.com and aoe2companion.com, and the command that shows a file in its folder. |
-| `src/gui/menus/row_menu.rs` | The menu shown by right-clicking a row of the recording list. |
+| `src/gui/menus/row_menu.rs` | The menu shown by right-clicking a row of the recording list, with "Export raw text" last. |
 | `src/gui/reporting/chat_list.rs` | The chat messages of the report window, with a checkbox for each message of the reported player, and which of them are ticked. |
 | `src/gui/filters/length_window.rs` | The "Filter" window: the two text fields and the slider with two knobs between them. |
 | `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch and the match fetch delay, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
 | `src/report/` | Reporting a player: which matches are included, `violations.rs`, the chat messages to tick and to quote, `chat_log.rs`, the body, `text.rs`, the folder with `report.txt` and the zip files, `writing.rs`, and the three steps of making it, `steps.rs`; see [How a report is made](#how-a-report-is-made). |
 | `src/gui/main.rs` | The program, and the only file of `src/gui/` outside the library. Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
 | `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the search bar with the button "Filter", the footer bar, and where each part is drawn. |
-| `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
+| `src/gui/loader.rs` | Runs a job, parsing files, loading the savegame folder at startup or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
 | `src/gui/list.rs`, `detail.rs`, `panel.rs` | The recording list, the detail pane and the averages panel. |
 | `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, the "Help" menu and its "Support" and "About" windows, `help.rs`, the program's icon, the external icon and the icons of the recording list's cells, `icons.rs`, the "Report player" window, `report.rs`, which also opens the report's folder and the support form, and its progress window, `progress.rs`. |
 | `src/gui/steam_ids.rs` | Looks up the selected player's Steam ID on a thread of its own, and keeps each answer until the program closes. |
@@ -95,7 +98,7 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 | `Cargo.toml`, `Cargo.lock` | The package, its dependencies, and the exact versions of them that are used. |
 | `src/` | The code: the library, and in `src/gui/` the window. See [How the code works](#how-the-code-works). |
-| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports, `tests/gui/` those of the window, `tests/help/` those of the "Help" menu, `tests/raw/` those of "Export raw text", `tests/filter/` those of the game length filter, `tests/outcome/` those of the site result and of "Drop/Disconnect", and `tests/menu/` those of the menu of a recording. |
+| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports, `tests/gui/` those of the window, `tests/help/` those of the "Help" menu, `tests/raw/` those of "Export raw text", `tests/filter/` those of the game length filter, `tests/outcome/` those of the site result, of "Drop/Disconnect" and of the winner of a team game, `tests/menu/` those of the menu of a recording, `tests/columns/` those of "Match ID", `tests/folders/` those of the choices of folders, `tests/duplicates/` those of duplicates, `tests/asking/` those of asking ageofempires.com after loading, `tests/startup/` those of the start of the program, and `tests/accounts/` those of the choice of account. |
 | `assets/` | Files that are not code. `assets/icons/` holds `aoe2-rec-parser.ico`, the program's icon, and `external.ico`, shown after each link that opens a web page. `assets/ui/` holds the game's icons, `assets/maps/` its pictures of maps and `assets/civs/` those of civilisations; see [The columns of the recording list](#the-columns-of-the-recording-list). |
 | `build/resources.rs` | Run by Cargo before building, as `Cargo.toml`'s `build` says: puts the program's icon into `aoe2-rec-parser.exe` with `winresource`, and shrinks the pictures of `assets/maps/` and `assets/civs/` with `image` into Cargo's build folder, with a table of them that `src/table/pictures.rs` reads. |
 | `temp/` | Real recordings for trying the program; Git leaves this folder out. |
@@ -105,7 +108,7 @@ shows comes from the library's `Collection`. As the window is part of the librar
 ```mermaid
 flowchart TD
     main[gui/main.rs] --> window[gui/window.rs]
-    window --> parts[gui: list, detail, panel, dialogs, menus, reporting, steam_ids]
+    window --> parts[gui: list, detail, panel, dialogs, menus, reporting, starting, steam_ids]
     window --> loader[gui/loader.rs]
     loader --> fetch[fetch/: fetching, streak, count, sources, zip, http, steam]
     parts --> fetch
@@ -151,7 +154,9 @@ little-endian.
 3. **The body:** after the header, 32 bytes of settings, then operations to the end of the file. Each starts with
    its kind:
    - `1`, an action: its length, that many bytes, and 4 more. The first byte is the kind of action, the second the
-     player who gave it; every action counts as one command for APM. Kind `11` is a resignation. Kind `103` with
+     player who gave it; every action counts as one command for APM. Kind `11` is a resignation: `winners` in
+     `src/parse/players.rs` gives the win to the one team with no resignation, or else to the one team of which
+     not every player resigned. Kind `103` with
      command `6` is a cheat code, its number in the eleventh byte: `105` is "black death" and `114` "i r winner",
      the winning cheat codes, which `WINNING_CHEAT_CODES` in `body.rs` lists. `parse` in `src/parse.rs` heeds
      them only in a match with cheats enabled.
@@ -216,7 +221,14 @@ above the maximum takes the maximum along.
 
 To add a column: add it to `Column`, `Column::ALL` and `HEADINGS` at its place, give it a value in `of_recording`
 or `cell`, and an order in `order` when its text does not sort rightly. For example, "Game version" is
-`shown(recording.build)`, "N/A" for a recording older than save version 25.22, which holds no build.
+`shown(recording.build)`, "N/A" for a recording older than save version 25.22, which holds no build. A column that
+is hidden until the user ticks it, as "Match ID" and "Game version" are, is listed in `hidden` of `Options::default`
+in `src/gui/dialogs/options.rs`. "Match ID" is `Recording::match_id`, which `load_held` reads from a file name like
+`AgeIIDE_Replay_527787923.aoe2record`.
+
+While "Allow duplicate matches in the table" of the "Table" tab is unticked, `Window::draw` sets
+`Collection::single`, and `Collection::place` then puts a recording in the place of the one it
+`Recording::duplicates`: the same date played, when it is known, and the same players by profile ID and name.
 
 ### How recordings are fetched
 
@@ -236,9 +248,10 @@ or `cell`, and an order in `order` when its text does not sort rightly. For exam
 
 `fetching.rs` puts the two together and saves each recording in the folder that "Save fetched recordings in", in the
 Options window, chooses, then loads it as if it had been dropped. That setting is a `SaveIn` in `src/load.rs`:
-`Local`, the savegame folder; `Downloads`, the default, `downloads` beside the program; or `Custom`, a folder of the
-user's own. `SaveIn::folder` gives the folder; with `Local` and no savegame folder it gives "savegame folder cannot be
-found", and `Window::fetch` shows that and does not fetch. It is given the function that downloads, so the tests hand it a made-up server instead of the
+`Local`, the default, the savegame folder; or `Custom`, a folder of the user's own. A setting saved as "Downloads" by
+an older version is read as `Local`. `SaveIn::folder` gives the folder; with `Local` and no savegame folder it gives
+"savegame folder cannot be found", and `Window::fetch` shows that and does not fetch. `fetching.rs` is given the
+function that downloads, so the tests hand it a made-up server instead of the
 network; `http.rs` is the real one. When fetching stops working, open the two addresses above in a browser: if the
 list's fields have new names, change them in `sources.rs`; if the download address has moved, change `GAME_STATS`.
 
@@ -253,14 +266,23 @@ latest 9 matches when tried; a streak with more wins than it lists stops with "C
 Every fetch returns a `Batch`: the recordings, the warnings, and whether the limit of 500 applies, which
 `Collection::take` honours. The tests' made-up server, `tests/fetch/server.rs`, answers all five addresses.
 
-The outcome comes first from ageofempires.com (Requirements 521 to 524). `decide_by_site` in
-`src/fetch/results/match_result.rs` posts a match ID and one player's profile ID to `GetMatchDetail`, which answers
-with a `playerList` of `userId` and `winLoss`, "Win" or "Loss". Each player listed with a result gets it as the
-outcome; with no result, or no answer, the outcome that `parse` decided stays. `keep` in `fetching.rs` asks for the
-match it fetched, and `load_decided`, which the window's loader uses for files opened, for the number in a file name
-like `AgeIIDE_Replay_527787923.aoe2record`; any other file is not asked about. `Recording::recorded_winner` is set
-by `parse` alone, so a site result changes "Outcome" but not "Winner" or the win rate, which go by the recorded
-winner.
+The winner comes first from the recording (Requirements 671 to 685). Only when the recording holds none does the
+answer of ageofempires.com decide. A `Query` in `src/fetch/results/match_result.rs` is the path of a recording, its
+match ID and one player's profile ID; `Query::ask` posts them to `GetMatchDetail`, which answers with a `playerList`
+of `userId` and `winLoss`, "Win" or "Loss", and gives a `Verdict`. `Recording::answer` takes the verdict: it sets
+`dropped`, and, when `has_winner` is false, gives each player listed the result as the outcome and makes the players
+who won the `recorded_winner`, so that "Winner", "Outcome" and the win rate follow.
+
+The window never waits for that answer. A recording that is to be asked about has `Recording::awaited` set, by
+`Held::await_site`: files opened, in `loader.rs`; recordings fetched, in `keep` of `fetching.rs`; and every
+recording held when "Check for drops" is clicked, by `Collection::check_drops`. A recording loaded at startup is
+not asked about until then. A recording with no match ID or no profile ID is never awaited. On every frame
+`Window::ask_site` hands `Collection::due`, the queries of the awaited recordings, to the `Asker` of
+`site_asker.rs`, which sends each path once to its thread, and gives the answers that came back to
+`Collection::answered`. While a recording is awaited, `Column::awaits` makes `list.rs` draw a spinner under
+"Drop/Disconnect", and under "Outcome" when the recording holds no winner; `detail.rs` does the same for "Winner".
+The values themselves stay as they were, so a sort, a report and an export take an awaited value as "N/A".
+`load_decided` does the same in one go, without a thread, for the tests.
 
 The same answer tells whether the match is a disconnect (Requirements 566 to 571), kept in `Recording::dropped`:
 
@@ -327,6 +349,23 @@ answers every later request with `Failure::Cancelled` without sending it. Either
 fetched; the time of a `RetryAt` is in the message. Any other answer that fails stays an error of its match, and the
 fetch goes on.
 
+### What happens at startup
+
+`Window::new`, which only the program calls, makes the `Startup` of `src/gui/starting/startup.rs` pending, and
+`startup::show` then runs on each frame until it is done. `accounts` in `src/load.rs` lists the folders of
+`Games\Age of Empires 2 DE` in the user's home folder that hold a `savegame` folder; each is named by a Steam ID.
+With more than one, and no `Options::account` saved, a window asks which account to use, with a button for each. The
+buttons show the Steam IDs until `account_name` in `src/fetch/steam.rs` has the player names from aoe2companion,
+`https://data.aoe2companion.com/api/profiles?steam_id=` and the Steam ID; the window cannot be closed without a
+choice. The choice is kept in `Options::account`, and `savegame_of` gives that account's savegame folder from then
+on, for "Open", "Local" and "Save fetched recordings in"; with no account chosen it gives the savegame folder with
+the newest file, as before.
+
+Then, unless "Open local recs on app startup" of the "Global" tab is unticked (`Options::startup`), `loader::startup`
+loads the 100 recordings of the savegame folder that were played last. `played_last` in `src/load.rs` reads only
+the header of each file for its date played, so a folder of thousands of recordings is sorted without reading them
+whole. With no savegame folder nothing is loaded and nothing is said.
+
 ### How a report is made
 
 "Report player", beside the player card, reports the selected player. `make_report` in
@@ -364,8 +403,19 @@ are `replay_files_1.zip`, `replay_files_2.zip` and so on. It first removes every
 Each recording is read from `Held::path`. `write` returns a `Written`, whose `warning` warns of more zip files than
 `MOST_ATTACHED`, 5, the most attachments the support form takes.
 
-`make_in_steps` in `src/report/steps.rs` is what "Make report" runs, in three `Step`s, reporting each when done:
-`Finding`, `choose` in `violations.rs`; `Aggregating`, `write_zips` in `writing.rs`; and `Generating`, the subject
+"Skip compression when possible", a checkbox of the report window kept in `Options::skip_compression`, changes how
+the recordings are put in the folder. `Packing::of` in `writing.rs` gives `Loose` when it is ticked and at most
+`MOST_LOOSE`, 5, matches are included, else `Zipped`. `pack` first removes what an earlier report put in the folder:
+the zip files and every recording. With `Loose`, `loose` copies each recording under its own name; one larger than
+`MOST_BYTES` goes into a zip file of its own, compressed by `deflated_zip` and named as the recording with `.zip`
+after it, and when that zip file is still too large its name is kept in `Written::oversized`, for which `warning`
+adds a line. A report with no `replay_files` zip file has no zip names for its text, so `found` in `text.rs` writes
+"You can find their replay files as attachments.", and `Step::name_for` gives the progress line "Aggregating files
+of replays".
+
+`make_in_steps` in `src/report/steps.rs` is what "Make report" runs, in three `Step`s, reporting each when done,
+with the `Packing`: `Finding`, `choose` in `violations.rs`; `Aggregating`, `pack` in `writing.rs`; and `Generating`,
+the subject
 and body, and `report.txt`. With fewer than `least_included` matches included it stops at `Finding` with "not
 enough data". `make_report` and `Report::write` do the same without steps and without that least, for the tests of
 the text.
@@ -387,8 +437,9 @@ there.
 
 ### The raw text of a recording
 
-"Export raw text" in the "File" menu saves the selected recording as text. `Collection::raw_export` in
-`src/raw/listing.rs` gives the name to propose, and its `save` reads the file again; `raw_text` writes a part
+"Export raw text", the last item of the menu of a recording, saves that row's recording as text. `list.rs`
+reports the click as `Choice::ExportRaw`; `Collection::raw_export` in `src/raw/listing.rs` gives the name to
+propose for the row, and its `save` reads the file again; `raw_text` writes a part
 "Header", with the rows of the detail pane's match data and one line a player, and a part "Body", with one line for
 each operation
 that `operations` of `src/parse/body.rs` gives, in the order of the file:
@@ -431,10 +482,18 @@ the Options window, `tests/gui/table_look.rs` the icons, the pictures, the heade
 arrow keys, the clicks with Shift or Ctrl and the search bar, and `tests/gui/global_tab.rs` the "Global" tab, with
 the dates it tests written as seconds since 1970; `tests/synthetic/old_patches.rs` tests recordings of older save
 versions, for which `Game` has the field `save`; `tests/report/custom_report.rs`
-tests the "Custom" report; `tests/raw/raw_text.rs` tests the raw text and `tests/raw/raw_menu.rs` its item of the
-"File" menu, `tests/filter/filter_by_length.rs` the game length filter and its window, and
+tests the "Custom" report and `tests/report/uncompressed.rs` reports made without compression, two of whose tests
+write a file of 50 MB; `tests/raw/raw_text.rs` tests the raw text and `tests/raw/raw_menu.rs` its item of the menu
+of a recording, `tests/filter/filter_by_length.rs` the game length filter and its window, and
 `tests/outcome/site_outcome.rs` the site result and "Drop/Disconnect", `tests/menu/recording_menu.rs` the menu
-of a recording, and `tests/report/chat_report.rs` the "Chat messages" report. The server serves match lists, a win
+of a recording, `tests/report/chat_report.rs` the "Chat messages" report, `tests/outcome/team_winner.rs` the
+winner of a team game, `tests/columns/match_id_column.rs` "Match ID", `tests/folders/local_only.rs` the choices of
+"Open" and of where fetched recordings are saved, and `tests/duplicates/one_row.rs` duplicates. The driver of
+`tests/gui/driver.rs` allows duplicates, as most tests drop made-up recordings of one date played; `Driver::with`
+takes other options. `tests/asking/asked_after.rs` tests what is shown while ageofempires.com has not answered and
+"Check for drops", `tests/startup/startup_load.rs` the recordings loaded at startup and the header "Startup", and
+`tests/accounts/account_choice.rs` the question of which account to use. These give the window a made-up server
+with `Window::asking`, and a made-up home folder with `Window::starting_in`. The server serves match lists, a win
 streak and zipped made-up recordings, and answers 429 as often as `too_many_left` and `list_too_many` say; no test
 uses the network. A test that drops a file on the window names it otherwise than `AgeIIDE_Replay_<number>`, as the
 window asks ageofempires.com about a file with such a name.
@@ -449,6 +508,9 @@ Each test's name starts with its number in three digits, such as `test_042_...`.
 the order of their names, so three digits keep `test_100` after `test_099`. Test files run in the order of their
 names too; a file in a folder of `tests/`, such as `tests/fetch/`, is named in `Cargo.toml` so that it runs in its
 place.
+
+`Cargo.toml` builds `miniz_oxide` optimised in test builds too (`profile.dev.package`), so that the tests which
+compress 50 MB stay quick.
 
 To lay out the code the way it is now, run `cargo fmt -- --config max_width=120,use_small_heuristics=Max`.
 

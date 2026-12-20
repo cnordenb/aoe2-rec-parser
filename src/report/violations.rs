@@ -1,7 +1,7 @@
 use std::fmt;
 use std::path::PathBuf;
 
-use super::chat_log::quoted;
+use super::chat_log::{chat_log, quoted};
 use super::steps::failed;
 use super::text::report_text;
 use super::writing::{zip_count, zip_names};
@@ -66,15 +66,32 @@ impl Violation {
 }
 
 #[derive(Debug)]
-pub struct NoViolations(Violation);
+pub enum NoViolations {
+    Matches,
+    TickedMatches,
+    TickedChat,
+    Chat,
+}
+
+impl NoViolations {
+    fn of(violation: Violation, held: &[Held], player: &Selected) -> Self {
+        match violation {
+            Violation::Custom => Self::TickedMatches,
+            Violation::ChatMessages if chat_log(held, player).is_empty() => Self::Chat,
+            Violation::ChatMessages => Self::TickedChat,
+            _ => Self::Matches,
+        }
+    }
+}
 
 impl fmt::Display for NoViolations {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self.0 {
-            Violation::Custom => write!(f, "no ticked matches with the selected player"),
-            Violation::ChatMessages => write!(f, "no chat messages ticked"),
-            _ => write!(f, "no violating matches found"),
-        }
+        f.write_str(match self {
+            Self::Matches => "no violating matches found",
+            Self::TickedMatches => "no ticked matches with the selected player",
+            Self::TickedChat => "no chat messages ticked",
+            Self::Chat => "no chat messages available for selected player",
+        })
     }
 }
 
@@ -113,12 +130,12 @@ pub(super) fn choose<'a>(
     violation: Violation,
     streak: Option<&'a Streak>,
 ) -> Result<Chosen<'a>, NoViolations> {
-    let profile = player.profile_id.ok_or(NoViolations(violation))?;
+    let profile = player.profile_id.ok_or_else(|| NoViolations::of(violation, held, player))?;
     let streak = streak.filter(|_| violation == Violation::DisconnectAbuse);
     let kept = |held: &&Held| violating(held, profile, violation) && within(held, streak);
     let mut included: Vec<&Held> = held.iter().filter(kept).collect();
     if included.is_empty() {
-        return Err(NoViolations(violation));
+        return Err(NoViolations::of(violation, held, player));
     }
     included.sort_by_key(|held| held.recording.played_at);
     Ok(Chosen { profile, streak, included })

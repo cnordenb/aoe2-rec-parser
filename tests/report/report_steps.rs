@@ -35,7 +35,8 @@ fn made_from(dir: &str, count: usize) -> (PathBuf, Result<(), String>) {
         Violation::DisconnectAbuse,
         None,
         &reports,
-        &mut |_| {},
+        false,
+        &mut |_, _| {},
     );
     (reports, made.map(|_| ()))
 }
@@ -49,7 +50,7 @@ fn seen_in(dir: &str, file: &str) -> Vec<(Step, bool)> {
     let (reports, mut seen) = (folder(dir).join(this_run()), Vec::new());
     let made = reports.join("Alice 1001").join(file);
     let player = (&alice, &SteamId::Missing);
-    make_in_steps(&held, player, Violation::DisconnectAbuse, None, &reports, &mut |step| {
+    make_in_steps(&held, player, Violation::DisconnectAbuse, None, &reports, false, &mut |step, _| {
         seen.push((step, made.exists()))
     })
     .unwrap();

@@ -43,26 +43,20 @@ fn selected(name: &str) -> (Collection, Vec<u8>) {
     fs::write(&path, &bytes).unwrap();
     let mut list = Collection::default();
     list.accept(vec![load_held(&path)], Mode::Replace);
-    list.selected = Some(0);
     (list, bytes)
 }
 
 #[test]
-fn test_442_no_raw_text_is_exported_while_no_recording_is_selected() {
-    assert!(Collection::default().raw_export().is_none());
-}
-
-#[test]
-fn test_443_the_raw_text_exported_is_that_of_the_selected_recording() {
+fn test_443_the_raw_text_exported_is_that_of_the_rows_recording() {
     let (list, bytes) = selected("text");
     let saved = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("raw").join("text").join("saved.txt");
-    list.raw_export().unwrap().save(&saved).unwrap();
+    list.raw_export(0).unwrap().save(&saved).unwrap();
     assert_eq!(fs::read_to_string(&saved).ok(), raw_text(&bytes).ok());
 }
 
 #[test]
 fn test_444_the_raw_text_is_named_as_the_recording_with_the_ending_txt() {
-    assert_eq!(selected("name").0.raw_export().unwrap().name, "game.txt");
+    assert_eq!(selected("name").0.raw_export(0).unwrap().name, "game.txt");
 }
 
 #[test]

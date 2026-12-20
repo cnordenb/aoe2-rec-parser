@@ -26,6 +26,9 @@ winit = { version = "0.30.13", default-features = false }
 [profile.release]
 strip = true
 
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+
 [[test]]
 name = "help"
 path = "tests/help/help_menu.rs"
@@ -118,6 +121,38 @@ path = "tests/menu/recording_menu.rs"
 [[test]]
 name = "written_chat_report"
 path = "tests/report/chat_report.rs"
+
+[[test]]
+name = "won_team_game"
+path = "tests/outcome/team_winner.rs"
+
+[[test]]
+name = "wrote_match_id"
+path = "tests/columns/match_id_column.rs"
+
+[[test]]
+name = "wrote_no_downloads"
+path = "tests/folders/local_only.rs"
+
+[[test]]
+name = "wrote_one_row"
+path = "tests/duplicates/one_row.rs"
+
+[[test]]
+name = "wrote_uncompressed"
+path = "tests/report/uncompressed.rs"
+
+[[test]]
+name = "wrote_when_asked"
+path = "tests/asking/asked_after.rs"
+
+[[test]]
+name = "wrote_when_started"
+path = "tests/startup/startup_load.rs"
+
+[[test]]
+name = "wrote_which_account"
+path = "tests/accounts/account_choice.rs"
 
 [build-dependencies]
 image = { version = "0.25", default-features = false, features = ["png"] }
