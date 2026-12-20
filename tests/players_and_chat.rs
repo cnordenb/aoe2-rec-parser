@@ -1,7 +1,7 @@
 mod synthetic;
 
 use aoe2_rec_parser::{Failure, Recording, Selected, SteamId, parse, player_card, shown, steam_id};
-use synthetic::{Game, Slot, command, ratings, recording, resign, said, said_to, sync, taunt};
+use synthetic::{Game, Slot, cheat, command, ratings, recording, resign, said, said_to, sync, taunt};
 
 fn three_players() -> Game {
     let slots = vec![Slot::human(1, 2, "Alice"), Slot::computer(2, 2), Slot::human(3, 3, "Bob")];
@@ -178,4 +178,41 @@ fn test_075_a_winning_team_of_more_than_one_is_shown_by_its_number() {
 #[test]
 fn test_076_no_recorded_winner_is_shown_as_n_a() {
     assert_eq!(winner(&one_game(&[sync(1000)])), "N/A");
+}
+
+const I_R_WINNER: u8 = 114;
+const BLACK_DEATH: u8 = 105;
+
+fn outcome_with(cheats: u8, number: u8, player: usize) -> String {
+    let game = Game { cheats, ..Game::default() };
+    shown(read(game, &[sync(1000), cheat(1, number)]).players[player].outcome)
+}
+
+fn outcome_after(number: u8, player: usize) -> String {
+    outcome_with(1, number, player)
+}
+
+#[test]
+fn test_435_a_player_who_typed_i_r_winner_won() {
+    assert_eq!(outcome_after(I_R_WINNER, 0), "Won");
+}
+
+#[test]
+fn test_436_the_opponent_of_a_player_who_typed_i_r_winner_lost() {
+    assert_eq!(outcome_after(I_R_WINNER, 1), "Lost");
+}
+
+#[test]
+fn test_437_a_player_who_typed_black_death_won() {
+    assert_eq!(outcome_after(BLACK_DEATH, 0), "Won");
+}
+
+#[test]
+fn test_438_the_opponent_of_a_player_who_typed_black_death_lost() {
+    assert_eq!(outcome_after(BLACK_DEATH, 1), "Lost");
+}
+
+#[test]
+fn test_439_a_cheat_code_decides_no_outcome_in_a_match_without_cheats() {
+    assert_eq!(outcome_with(0, I_R_WINNER, 0), "N/A");
 }

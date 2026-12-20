@@ -75,7 +75,8 @@ fn length(time: Time) -> String {
 }
 
 fn held() -> Vec<Held> {
-    vec![Held { file: String::from("a"), path: PathBuf::new(), recording: played(AFTERNOON), ticked: true }]
+    let recording = played(AFTERNOON);
+    vec![Held { file: String::from("a"), path: PathBuf::new(), recording, ticked: true, quoted: Vec::new() }]
 }
 
 fn local_offset(seconds: u32) -> i64 {

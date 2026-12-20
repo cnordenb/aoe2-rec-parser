@@ -1,7 +1,8 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use crate::{Report, Violation, Written};
+use crate::gui::reporting::chat_list::{self, Quoted};
+use crate::{Held, Report, Selected, Violation, Written};
 use eframe::egui::{
     self, Align, Context, Layout, Pos2, ScrollArea, TextEdit, TextureHandle, Ui, Vec2, ViewportBuilder, ViewportId,
 };
@@ -29,12 +30,13 @@ pub struct ReportWindow {
     making: Option<Making>,
     opened: Option<(Pos2, Vec2)>,
     external: Option<TextureHandle>,
+    pub quoted: Quoted,
 }
 
 impl Default for ReportWindow {
     fn default() -> Self {
         let choice = Violation::EloDeflation;
-        Self { open: false, choice, made: None, making: None, opened: None, external: None }
+        Self { open: false, choice, made: None, making: None, opened: None, external: None, quoted: Quoted::default() }
     }
 }
 
@@ -82,11 +84,21 @@ fn make_button(ui: &mut Ui, ready: bool, idle: bool, link: Option<&TextureHandle
     .inner
 }
 
-fn contents(ui: &mut Ui, window: &mut ReportWindow, ready: bool) -> Option<Violation> {
-    let ReportWindow { choice, made, making, external, .. } = window;
+pub struct About<'a> {
+    pub held: &'a [Held],
+    pub player: &'a Selected,
+    pub ready: bool,
+}
+
+fn contents(ui: &mut Ui, window: &mut ReportWindow, about: &About) -> Option<Violation> {
+    let ReportWindow { choice, made, making, external, quoted, .. } = window;
+    let ready = about.ready;
     Violation::ALL.iter().for_each(|&violation| {
         ui.radio_value(choice, violation, violation.name()).on_hover_text(violation.tooltip());
     });
+    if *choice == Violation::ChatMessages {
+        chat_list::show(ui, about.held, about.player, quoted);
+    }
     let external = &*external.get_or_insert_with(|| icons::external(ui.ctx()));
     let clicked = make_button(ui, ready, making.is_none(), made.as_ref().map(|_| external)).then_some(*choice);
     made.iter_mut().for_each(|made| fields(ui, made));
@@ -102,9 +114,10 @@ fn centred(ctx: &Context) -> (Pos2, Vec2) {
     (Pos2::new(at.x, at.y.max(0.0)), size)
 }
 
-pub fn show(ctx: &Context, window: &mut ReportWindow, ready: bool) -> Option<Violation> {
+pub fn show(ctx: &Context, window: &mut ReportWindow, about: &About) -> Option<Violation> {
     if !window.open {
         (window.made, window.opened) = (None, None);
+        window.quoted.clear();
         return None;
     }
     let (at, size) = *window.opened.get_or_insert_with(|| centred(ctx));
@@ -115,7 +128,7 @@ pub fn show(ctx: &Context, window: &mut ReportWindow, ready: bool) -> Option<Vio
         .with_inner_size(size);
     ctx.show_viewport_immediate(ViewportId::from_hash_of("report player"), builder, |ui, _| {
         window.open &= !ui.input(|input| input.viewport().close_requested());
-        egui::CentralPanel::default().show(ui, |ui| contents(ui, window, ready)).inner
+        egui::CentralPanel::default().show(ui, |ui| contents(ui, window, about)).inner
     })
 }
 

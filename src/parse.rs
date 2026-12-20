@@ -6,6 +6,7 @@ mod players;
 mod postgame;
 mod reader;
 
+pub use body::{Operation, cheat_code};
 use crate::format::GameLength;
 use crate::{ParseError, Recording};
 
@@ -20,10 +21,26 @@ pub fn parse(file: &[u8]) -> Result<Recording, ParseError> {
         settings: header.settings,
         players: players::present(header.slots),
         chat: Vec::new(),
+        recorded_winner: Vec::new(),
+        dropped: None,
     };
     players::count(&mut recording.players, &body.commands, &ratings);
     let teams: Vec<Vec<u8>> = recording.teams().iter().map(|team| team.iter().map(|p| p.number).collect()).collect();
-    players::decide(&mut recording.players, &body.resigned, &teams);
+    let victor = body.victor.filter(|_| recording.settings.cheats);
+    players::decide(&mut recording.players, &body.resigned, victor, &teams);
+    recording.recorded_winner = players::winners_of(&recording.players);
     recording.chat = chat::messages(&body.chat, &recording.players);
     Ok(recording)
+}
+
+pub struct Raw<'a> {
+    pub recording: Recording,
+    pub start: &'a [u8],
+    pub operations: Vec<Operation<'a>>,
+}
+
+pub fn raw(file: &[u8]) -> Result<Raw<'_>, ParseError> {
+    let end = header::read(file)?.end;
+    let (start, operations) = body::operations(&file[end..])?;
+    Ok(Raw { recording: parse(file)?, start, operations })
 }

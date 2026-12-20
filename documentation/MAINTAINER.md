@@ -8,6 +8,7 @@
    - [The columns of the recording list](#the-columns-of-the-recording-list)
    - [How recordings are fetched](#how-recordings-are-fetched)
    - [How a report is made](#how-a-report-is-made)
+   - [The raw text of a recording](#the-raw-text-of-a-recording)
    - [Tests](#tests)
    - [Rules for changing the code](#rules-for-changing-the-code)
 
@@ -42,11 +43,11 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | File | What it does |
 | --- | --- |
 | `src/lib.rs` | The data of a recording: `Recording`, `Settings`, `Player`, `ChatMessage`, and how each is shown, the rows of the detail pane's match details with "Winner" among them; and `Selected`, the selected player, with `player_card`, the rows of the player card. |
-| `src/parse.rs` | `parse`, which turns the bytes of a recording into a `Recording`, using the files in `src/parse/`. |
+| `src/parse.rs` | `parse`, which turns the bytes of a recording into a `Recording`, using the files in `src/parse/`, and `raw`, which gives the body's operations one by one for the raw text. |
 | `src/parse/header.rs` | Unpacks the header and reads the save version, the date played, the settings and the player slots. `Save` says what a save version holds. |
 | `src/parse/older.rs` | For a recording older than save version 61.5, walks on through the header to the map, where its size is. |
-| `src/parse/players.rs` | Reads one player slot, and decides each player's outcome from who resigned. |
-| `src/parse/body.rs` | Reads the body, operation by operation: the game length, each player's commands, resignations and chat. |
+| `src/parse/players.rs` | Reads one player slot, and decides each player's outcome from the first winning cheat code, or else from who resigned. |
+| `src/parse/body.rs` | Reads the body, operation by operation: the game length, each player's commands, resignations, the first winning cheat code and chat. |
 | `src/parse/chat.rs` | Turns a chat line's JSON into a `ChatMessage`: its sender, its audience and its text or taunt. |
 | `src/parse/postgame.rs` | Reads the players' ratings from the postgame block, which is read from its end backwards. |
 | `src/parse/reader.rs` | `Reader`, which takes bytes from the front of a slice and fails if it ends too early. |
@@ -60,11 +61,18 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `src/table/global.rs` | `Global`, the choices of the "Global" tab, which gives the cells of the recording list and the detail pane, and `Labels`, "Brief" or "Verbose". |
 | `src/table/browsing.rs` | What the search bar, the arrow keys and a click with Shift or Ctrl do to the recordings held. |
 | `src/averages.rs` | `averages`, the numbers of the averages panel, and `pickable`, the players the user may pick. |
-| `src/export.rs` | The two CSV exports. |
+| `src/export.rs` | The two CSV exports, and `player_values`, a player's values as the player table shows them. |
+| `src/raw/` | The raw text of a recording: `listing.rs` writes it, and gives the file name that "Export raw text" proposes; `kinds.rs` names the kinds of action. |
+| `src/table/length_filter.rs` | `LengthFilter`, the game length filter: its two game lengths, how they are typed and shown, and where each stands on the slider. |
+| `src/fetch/results/match_result.rs` | Asks ageofempires.com for the site result of a match, gives it to the players as their outcome and tells from the answer whether the match is a disconnect; reads the match ID from a file's name. |
+| `src/fetch/results/match_pages.rs` | The address of a match's page on ageofempires.com, aoe2insights.com and aoe2companion.com, and the command that shows a file in its folder. |
+| `src/gui/menus/row_menu.rs` | The menu shown by right-clicking a row of the recording list. |
+| `src/gui/reporting/chat_list.rs` | The chat messages of the report window, with a checkbox for each message of the reported player, and which of them are ticked. |
+| `src/gui/filters/length_window.rs` | The "Filter" window: the two text fields and the slider with two knobs between them. |
 | `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch and the match fetch delay, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
-| `src/report/` | Reporting a player: which matches are included, `violations.rs`, the body, `text.rs`, the folder with `report.txt` and the zip files, `writing.rs`, and the three steps of making it, `steps.rs`; see [How a report is made](#how-a-report-is-made). |
+| `src/report/` | Reporting a player: which matches are included, `violations.rs`, the chat messages to tick and to quote, `chat_log.rs`, the body, `text.rs`, the folder with `report.txt` and the zip files, `writing.rs`, and the three steps of making it, `steps.rs`; see [How a report is made](#how-a-report-is-made). |
 | `src/gui/main.rs` | The program, and the only file of `src/gui/` outside the library. Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
-| `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the footer bar, and where each part is drawn. |
+| `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the search bar with the button "Filter", the footer bar, and where each part is drawn. |
 | `src/gui/loader.rs` | Runs a job, parsing files or fetching, on a thread of its own, so that the window keeps answering, and reports progress. |
 | `src/gui/list.rs`, `detail.rs`, `panel.rs` | The recording list, the detail pane and the averages panel. |
 | `src/gui/dialogs/` | The Options window, `options.rs`, the "Fetch by profile ID" window, `profile.rs`, the choice of where to open from, `open.rs`, the "Help" menu and its "Support" and "About" windows, `help.rs`, the program's icon, the external icon and the icons of the recording list's cells, `icons.rs`, the "Report player" window, `report.rs`, which also opens the report's folder and the support form, and its progress window, `progress.rs`. |
@@ -74,7 +82,7 @@ shows comes from the library's `Collection`. As the window is part of the librar
 
 | File or folder | What it holds |
 | --- | --- |
-| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, and the development log in `DEVLOG/`. |
+| `documentation/` | This guide, `RULES.md`, `REQUIREMENTS.md`, `TESTS.md`, `DECISIONS.md`, `TERMINOLOGY.md`, `draft_REQUIREMENTS.md` while requirements are drafted (removed once they are adopted), and the development log in `DEVLOG/`. |
 | `README.md` | Introduces the project. |
 | `LICENSE` | The terms under which anyone may use the project. |
 | `AGENTS.md` | What an AI agent must know before it changes anything here: what to read first, what it must never do, and when a change is done. |
@@ -87,7 +95,7 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `.gitattributes`, `.gitignore` | How Git treats line endings, and which files it leaves out. |
 | `Cargo.toml`, `Cargo.lock` | The package, its dependencies, and the exact versions of them that are used. |
 | `src/` | The code: the library, and in `src/gui/` the window. See [How the code works](#how-the-code-works). |
-| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports, `tests/gui/` those of the window and `tests/help/` those of the "Help" menu. |
+| `tests/` | The tests. `tests/synthetic/` builds made-up recordings for them; `tests/fetch/` holds the tests of fetching, `tests/report/` those of reports, `tests/gui/` those of the window, `tests/help/` those of the "Help" menu, `tests/raw/` those of "Export raw text", `tests/filter/` those of the game length filter, `tests/outcome/` those of the site result and of "Drop/Disconnect", and `tests/menu/` those of the menu of a recording. |
 | `assets/` | Files that are not code. `assets/icons/` holds `aoe2-rec-parser.ico`, the program's icon, and `external.ico`, shown after each link that opens a web page. `assets/ui/` holds the game's icons, `assets/maps/` its pictures of maps and `assets/civs/` those of civilisations; see [The columns of the recording list](#the-columns-of-the-recording-list). |
 | `build/resources.rs` | Run by Cargo before building, as `Cargo.toml`'s `build` says: puts the program's icon into `aoe2-rec-parser.exe` with `winresource`, and shrinks the pictures of `assets/maps/` and `assets/civs/` with `image` into Cargo's build folder, with a table of them that `src/table/pictures.rs` reads. |
 | `temp/` | Real recordings for trying the program; Git leaves this folder out. |
@@ -97,15 +105,15 @@ shows comes from the library's `Collection`. As the window is part of the librar
 ```mermaid
 flowchart TD
     main[gui/main.rs] --> window[gui/window.rs]
-    window --> parts[gui: list, detail, panel, dialogs, steam_ids]
+    window --> parts[gui: list, detail, panel, dialogs, menus, reporting, steam_ids]
     window --> loader[gui/loader.rs]
     loader --> fetch[fetch/: fetching, streak, count, sources, zip, http, steam]
     parts --> fetch
     fetch --> load[load.rs]
     loader --> load
-    parts --> report[report/: violations, writing]
+    parts --> report[report/: violations, chat_log, writing]
     report --> lib
-    parts --> lib[lib.rs, averages.rs, export.rs, table/columns.rs]
+    parts --> lib[lib.rs, averages.rs, export.rs, raw/, table/]
     load --> parse[parse.rs]
     parse --> files[parse/: header, older, players, body, chat, postgame]
     files --> names[names.rs]
@@ -143,7 +151,10 @@ little-endian.
 3. **The body:** after the header, 32 bytes of settings, then operations to the end of the file. Each starts with
    its kind:
    - `1`, an action: its length, that many bytes, and 4 more. The first byte is the kind of action, the second the
-     player who gave it; every action counts as one command for APM. Kind `11` is a resignation.
+     player who gave it; every action counts as one command for APM. Kind `11` is a resignation. Kind `103` with
+     command `6` is a cheat code, its number in the eleventh byte: `105` is "black death" and `114` "i r winner",
+     the winning cheat codes, which `WINNING_CHEAT_CODES` in `body.rs` lists. `parse` in `src/parse.rs` heeds
+     them only in a match with cheats enabled.
    - `2`, a sync: the in-game milliseconds since the last sync. When the next number is 0, 360 bytes of checksums
      follow. The game length is the sum of all syncs.
    - `3`, a view lock: 12 bytes.
@@ -195,6 +206,14 @@ the selection for an arrow key, and `tick_by` ticks by a value for `TickBy`, whi
 `card` of `window.rs`: with an automatic one it lost the keyboard when the detail pane disappeared, as the window
 is then laid out anew.
 
+`Collection::length` is the game length filter, a `LengthFilter` of `src/table/length_filter.rs`. `Collection::shows`
+asks it first, so a recording outside its two game lengths is hidden wherever the search bar would hide one. A game
+length is compared in whole seconds, as it is shown. The slider is drawn by `slider` in
+`src/gui/filters/length_window.rs`: a press moves the nearer knob to the pointer. Its scale is uneven,
+`seconds_at` raising the place on the slider to the fourth power, so that half of the slider is 6 hours and 15
+minutes and short games have room. A text that is no game length leaves the value as it was, and a minimum set
+above the maximum takes the maximum along.
+
 To add a column: add it to `Column`, `Column::ALL` and `HEADINGS` at its place, give it a value in `of_recording`
 or `cell`, and an order in `order` when its text does not sort rightly. For example, "Game version" is
 `shown(recording.build)`, "N/A" for a recording older than save version 25.22, which holds no build.
@@ -232,7 +251,34 @@ match in it that the player lost (`won` false) is fetched too, and gives a warni
 latest 9 matches when tried; a streak with more wins than it lists stops with "Could not read the current win streak".
 
 Every fetch returns a `Batch`: the recordings, the warnings, and whether the limit of 500 applies, which
-`Collection::take` honours. The tests' made-up server, `tests/fetch/server.rs`, answers all four addresses.
+`Collection::take` honours. The tests' made-up server, `tests/fetch/server.rs`, answers all five addresses.
+
+The outcome comes first from ageofempires.com (Requirements 521 to 524). `decide_by_site` in
+`src/fetch/results/match_result.rs` posts a match ID and one player's profile ID to `GetMatchDetail`, which answers
+with a `playerList` of `userId` and `winLoss`, "Win" or "Loss". Each player listed with a result gets it as the
+outcome; with no result, or no answer, the outcome that `parse` decided stays. `keep` in `fetching.rs` asks for the
+match it fetched, and `load_decided`, which the window's loader uses for files opened, for the number in a file name
+like `AgeIIDE_Replay_527787923.aoe2record`; any other file is not asked about. `Recording::recorded_winner` is set
+by `parse` alone, so a site result changes "Outcome" but not "Winner" or the win rate, which go by the recorded
+winner.
+
+The same answer tells whether the match is a disconnect (Requirements 566 to 571), kept in `Recording::dropped`:
+
+| Answer of `GetMatchDetail` | `dropped` | "Drop/Disconnect" |
+| --- | --- | --- |
+| HTTP 204 with no content | `Some(true)` | "Yes" |
+| HTTP 200 with a result, "Win" or "Loss" | `Some(false)` | "No" |
+| HTTP 200 with the text `null`, any other answer, or none | `None` | "N/A" |
+
+`status_failure` in `http.rs` turns HTTP 204 into `Failure::NoContent`, so that `dropped` in `match_result.rs` can
+tell it from an empty answer of another status. A recording that is not asked about keeps `None`. The "Disconnect
+abuse" report takes only ranked matches whose `dropped` is `Some(true)`.
+
+Right-clicking a row of the recording list shows the menu of `src/gui/menus/row_menu.rs`. `Site::page` in
+`src/fetch/results/match_pages.rs` gives the address of the match's page on each of the three sites, from the match
+ID in the file's name; with no match ID it gives none, and the item is disabled. To change an address, change
+`DETAILS`, `INSIGHTS` or `COMPANION` there. `reveal` builds the command `explorer /select,` with the file's path,
+which opens the folder with the file selected.
 
 A fetch also tells what it is doing as it goes, through the function it is given as `Tell`. A `Told` in
 `fetching.rs` is one of three things: `Progress`, the text beside the spinner; `Before(index)`, said before the first
@@ -286,13 +332,28 @@ fetch goes on.
 "Report player", beside the player card, reports the selected player. `make_report` in
 `src/report/violations.rs` picks, among the recordings held, those in which the player played that break the
 `Violation` chosen: `EloDeflation`, a ranked match under 00:10:00 that the player lost; `DisconnectAbuse`, a ranked
-match with no recorded winner, within the player's win streak if one is known; or `Custom`, a ticked recording.
-`Violation` also holds each choice's tooltip, its subject (empty for `Custom`) and the least number of matches a
-report needs (`least_included`: 5, or 1 for `Custom`). Its text is written by `report_text` in
+match whose "Drop/Disconnect" is "Yes", within the player's win streak if one is known; `ChatMessages`, a recording
+with a quoted chat message; or `Custom`, a ticked recording.
+`Violation` also holds each choice's tooltip, its subject (empty for `Custom`, "Inappropriate chat messages" for
+`ChatMessages`) and the least number of matches a report needs (`least_included`: 5, or 1 for `Custom` and
+`ChatMessages`). Its text is written by `report_text` in
 `src/report/text.rs`, and the folder's name, such as `Hera 8908806`, by `folder_name`. A field not known is left out
 of the text, never shown as "N/A". A `Report` holds a `subject` and a `body`. The win streak is the `Streak` that "Current win streak" read: `fetch_streak` puts
 it in its `Batch`, and `Collection::take` keeps it in `streaks`, by profile ID, until the program closes. A report
 asks no server.
+
+While "Chat messages" is chosen, the report window lists chat messages with `show` of
+`src/gui/reporting/chat_list.rs`. `chat_log` in `src/report/chat_log.rs` gives them: one `ChatGroup` for each
+recording held in which the reported player sent a chat message, oldest first, with every chat message of the match
+as a `ChatLine`. A line that is `own`, sent by the reported player, gets a checkbox; any other is drawn in grey. The
+ticks are kept in `Quoted`, by the recording's path and the message's place in `Recording::chat`, and are cleared
+when the report window closes. When "Make report" is clicked, `Quoted::applied` writes them into `Held::quoted` of
+the recordings handed to the report, and `chat_messages` in `text.rs` quotes them under the line of their match:
+
+```
+Match: 42, Date: 2025-10-31, Time: 09:22:09 UTC, Replay: AgeIIDE_Replay_42.aoe2record
+00:00:02 [All] "noob"
+```
 `Report::write` in `src/report/writing.rs` then writes the folder in `reports` beside the program, with `report.txt`
 and the recordings in zip files of at most `MOST_BYTES`, 50 000 000 bytes, the most the support form takes, oldest
 first, stored without compression. `parts_of` fills each zip file while the next recording fits, from the sizes of
@@ -324,6 +385,24 @@ It has Windows' `explorer` open the folder, and `rundll32 url.dll,FileProtocolHa
 the default browser; `explorer` given that address opens the Documents folder. To change the form, change `SUPPORT`
 there.
 
+### The raw text of a recording
+
+"Export raw text" in the "File" menu saves the selected recording as text. `Collection::raw_export` in
+`src/raw/listing.rs` gives the name to propose, and its `save` reads the file again; `raw_text` writes a part
+"Header", with the rows of the detail pane's match data and one line a player, and a part "Body", with one line for
+each operation
+that `operations` of `src/parse/body.rs` gives, in the order of the file:
+
+```
+00:00:02.084  action          Alice  cheat code "i r winner"  67 01 10 00 06 00 00 00 01 00 72 00
+00:00:02.184  sync            +100 ms
+```
+
+A line is the game time, the kind of the operation, and its detail. An action gives its player, its kind and its
+bytes; `kind_name` in `src/raw/kinds.rs` names the kinds that are known, after aoc-mgz, and writes "kind 37" for
+any other. To name a kind, add it to `KINDS`. To name a cheat code, add it to `WINNING_CHEAT_CODES` in `body.rs`
+only if it also wins the game, as that table decides outcomes too.
+
 ### Tests
 
 Run the tests with `cargo test`. GitHub runs them on every push and pull request; a green tick in the
@@ -352,8 +431,13 @@ the Options window, `tests/gui/table_look.rs` the icons, the pictures, the heade
 arrow keys, the clicks with Shift or Ctrl and the search bar, and `tests/gui/global_tab.rs` the "Global" tab, with
 the dates it tests written as seconds since 1970; `tests/synthetic/old_patches.rs` tests recordings of older save
 versions, for which `Game` has the field `save`; `tests/report/custom_report.rs`
-tests the "Custom" report. The server serves match lists, a win streak and zipped made-up recordings, and answers 429
-as often as `too_many_left` and `list_too_many` say; no test uses the network.
+tests the "Custom" report; `tests/raw/raw_text.rs` tests the raw text and `tests/raw/raw_menu.rs` its item of the
+"File" menu, `tests/filter/filter_by_length.rs` the game length filter and its window, and
+`tests/outcome/site_outcome.rs` the site result and "Drop/Disconnect", `tests/menu/recording_menu.rs` the menu
+of a recording, and `tests/report/chat_report.rs` the "Chat messages" report. The server serves match lists, a win
+streak and zipped made-up recordings, and answers 429 as often as `too_many_left` and `list_too_many` say; no test
+uses the network. A test that drops a file on the window names it otherwise than `AgeIIDE_Replay_<number>`, as the
+window asks ageofempires.com about a file with such a name.
 
 `tests/gui/window_drawn.rs` tests the window itself. `tests/gui/driver.rs` draws `Window::draw` with egui and no
 screen, at 1280 by 720: it drops files on the window, clicks a text that is shown, presses keys, and reads back the

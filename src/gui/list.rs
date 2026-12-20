@@ -1,6 +1,7 @@
 use crate::gui::dialogs::icons::Look;
+use crate::gui::menus::row_menu;
 use crate::{Arrangement, Cell, Collection, Column, Held, Labels, Selected, TickBy};
-use eframe::egui::{self, Align, CursorIcon, Layout, Rect, Response, Sense, Ui, UiBuilder, Vec2};
+use eframe::egui::{self, Align, CursorIcon, Layout, Rect, Response, Sense, TextureHandle, Ui, UiBuilder, Vec2};
 
 pub enum Choice {
     Sort(Column),
@@ -18,6 +19,7 @@ pub struct Table<'a> {
     pub look: Look<'a>,
     pub arrangement: &'a Arrangement,
     pub reveal: bool,
+    pub external: &'a TextureHandle,
 }
 
 fn sized<R>(ui: &mut Ui, width: Option<f32>, add: impl FnOnce(&mut Ui) -> R) -> R {
@@ -92,14 +94,14 @@ fn tick(ui: &mut Ui, index: usize, ticked: bool) -> Option<Choice> {
     response.clicked().then_some(Choice::Toggle(index))
 }
 
-fn cell(ui: &mut Ui, look: &mut Look, cell: Cell, selected: bool) -> bool {
+fn cell(ui: &mut Ui, look: &mut Look, cell: Cell, selected: bool) -> Response {
     let (image, text) = look.parts(ui, cell);
-    let Some(image) = image else { return ui.selectable_label(selected, text).clicked() };
+    let Some(image) = image else { return ui.selectable_label(selected, text) };
     if text.is_empty() {
-        return ui.add(egui::Button::selectable(selected, image)).clicked();
+        return ui.add(egui::Button::selectable(selected, image));
     }
     let gap = (ui.spacing().item_spacing.x + ui.spacing().button_padding.x) / 2.0;
-    ui.add(egui::Button::selectable(selected, (image, text)).gap(gap)).clicked()
+    ui.add(egui::Button::selectable(selected, (image, text)).gap(gap))
 }
 
 fn row(ui: &mut Ui, table: &mut Table, held: &Held, player: Option<&Selected>, selected: bool) -> Option<Column> {
@@ -107,9 +109,9 @@ fn row(ui: &mut Ui, table: &mut Table, held: &Held, player: Option<&Selected>, s
     for column in table.columns {
         let value = table.look.global.cell(*column, &held.recording, player);
         let look = &mut table.look;
-        if sized(ui, table.arrangement.width(*column), |ui| cell(ui, look, value, selected)) {
-            clicked = Some(*column);
-        }
+        let drawn = sized(ui, table.arrangement.width(*column), |ui| cell(ui, look, value, selected));
+        drawn.context_menu(|ui| row_menu::show(ui, held, table.external));
+        clicked = drawn.clicked().then_some(*column).or(clicked);
     }
     clicked
 }

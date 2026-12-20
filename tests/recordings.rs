@@ -150,9 +150,9 @@ fn test_096_the_recording_list_has_its_columns() {
 }
 
 #[test]
-fn test_097_drop_disconnect_is_true_without_a_recorded_winner() {
+fn test_097_drop_disconnect_is_n_a_for_a_recording_that_names_no_match() {
     let game = parse(&recording(&Game::default(), &[sync(1000)])).unwrap();
-    assert_eq!(Column::DropDisconnect.value(&game, None), "Yes");
+    assert_eq!(Column::DropDisconnect.value(&game, None), "N/A");
 }
 
 #[test]

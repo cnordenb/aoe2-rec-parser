@@ -119,10 +119,16 @@ impl Driver {
         self.frames(3);
     }
 
+    pub fn right_click(&mut self, label: &str) {
+        self.press_at(self.place_of(label).center(), PointerButton::Secondary);
+    }
+
     pub fn click_at(&mut self, pos: Pos2) {
-        let press = |pressed| {
-            Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }
-        };
+        self.press_at(pos, PointerButton::Primary);
+    }
+
+    fn press_at(&mut self, pos: Pos2, button: PointerButton) {
+        let press = |pressed| Event::PointerButton { pos, button, pressed, modifiers: Modifiers::NONE };
         self.frame_with(vec![Event::PointerMoved(pos), press(true)], Vec::new());
         self.frame_with(vec![press(false)], Vec::new());
         self.frames(5);

@@ -271,6 +271,10 @@ pub fn resign(player: u8) -> Vec<u8> {
     action_of(&[11, player, 1, 0, 0])
 }
 
+pub fn cheat(player: u8, number: u8) -> Vec<u8> {
+    action_of(&[103, player, 16, 0, 6, 0, 0, 0, player, 0, number, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+}
+
 pub fn chat(text: &str) -> Vec<u8> {
     let mut op = words(&[4, u32::MAX, text.len() as u32]);
     op.extend(text.as_bytes());

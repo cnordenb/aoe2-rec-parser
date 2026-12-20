@@ -1,7 +1,8 @@
 use std::path::PathBuf;
 
 use crate::{
-    Collection, Column, Icon, MAX_HELD, Recording, Selected, SteamId, player_card, players_csv, recordings_csv,
+    Collection, Column, Icon, MAX_HELD, RawExport, Recording, Selected, SteamId, player_card, players_csv,
+    recordings_csv,
 };
 use eframe::egui::{self, Context, Key, KeyboardShortcut, Modifiers, ThemePreference, Ui};
 
@@ -11,7 +12,8 @@ use crate::gui::dialogs::open::{self, OpenFrom};
 use crate::gui::dialogs::options::{self, Options, Tab};
 use crate::gui::dialogs::profile::{self, Profile, Wanted};
 use crate::gui::dialogs::progress::Asked;
-use crate::gui::dialogs::report::{self, ReportWindow};
+use crate::gui::dialogs::report::{self, About, ReportWindow};
+use crate::gui::filters::length_window::{self, FilterWindow};
 use crate::gui::list::{self, Choice};
 use crate::gui::loader::{self, Loader};
 use crate::gui::steam_ids::SteamIds;
@@ -39,6 +41,7 @@ pub struct Window {
     notice: Option<String>,
     help: Help,
     external: Option<egui::TextureHandle>,
+    filter: FilterWindow,
 }
 
 impl Window {
@@ -62,7 +65,19 @@ fn report_button(ui: &mut Ui, look: &mut Look, enabled: bool) -> bool {
     button.on_hover_text("Report the selected player to the game's support.").clicked()
 }
 
-fn card(ui: &mut Ui, held: &mut Collection, steam: &mut SteamIds, look: &mut Look) -> bool {
+fn search_row(ui: &mut Ui, search: &mut String, filter: &mut bool) {
+    let bar = egui::TextEdit::singleline(search).id(egui::Id::unique("search bar"));
+    ui.add(bar.hint_text("Search").desired_width(SEARCH_WIDTH));
+    *filter |= ui.button("Filter").on_hover_text("Show recordings by their game length.").clicked();
+}
+
+fn card(
+    ui: &mut Ui,
+    held: &mut Collection,
+    steam: &mut SteamIds,
+    look: &mut Look,
+    filter: &mut bool,
+) -> bool {
     let profile = held.player.as_ref().and_then(|player| player.profile_id);
     let steam = steam.of(profile, ui.ctx());
     ui.vertical(|ui| {
@@ -70,8 +85,7 @@ fn card(ui: &mut Ui, held: &mut Collection, steam: &mut SteamIds, look: &mut Loo
             ui.heading("Player");
             detail::pairs(ui, "player card", &player_card(held.player.as_ref(), &steam), look.global.labels);
         });
-        let bar = egui::TextEdit::singleline(&mut held.search).id(egui::Id::unique("search bar"));
-        ui.add(bar.hint_text("Search").desired_width(SEARCH_WIDTH));
+        ui.horizontal(|ui| search_row(ui, &mut held.search, filter));
     });
     report_button(ui, look, profile.is_some())
 }
@@ -81,46 +95,68 @@ fn export(name: &str, text: String) -> Option<String> {
     std::fs::write(&path, text).err().map(|error| format!("Could not save {}: {error}", path.display()))
 }
 
+fn save_raw(export: RawExport) -> Option<String> {
+    let path = rfd::FileDialog::new().add_filter("Text", &["txt"]).set_file_name(&export.name).save_file()?;
+    export.save(&path).err()
+}
+
 type Action = fn(&mut Window, &Ui);
 
 struct Item {
     label: &'static str,
     tooltip: Option<&'static str>,
+    enabled: fn(&Window) -> bool,
     action: Action,
 }
 
 impl Item {
-    fn clicked(&self, ui: &mut Ui) -> bool {
-        let button = ui.button(self.label);
+    fn clicked(&self, ui: &mut Ui, enabled: bool) -> bool {
+        let button = ui.add_enabled(enabled, egui::Button::new(self.label));
         self.tooltip.map_or(button.clone(), |tooltip| button.on_hover_text(tooltip)).clicked()
     }
 }
 
-const FILE_ITEMS: [Item; 6] = [
-    Item { label: "Open", tooltip: None, action: |window, _| window.open_from.open = true },
+const FILE_ITEMS: [Item; 7] = [
+    Item {
+        label: "Open",
+        tooltip: None,
+        enabled: |_| true,
+        action: |window, _| window.open_from.open = true,
+    },
     Item {
         label: "Fetch by profile ID",
         tooltip: Some("Fetch a player's recorded games by their profile ID."),
+        enabled: |_| true,
         action: |window, _| window.profile.open = true,
     },
     Item {
         label: "Export recordings",
         tooltip: Some("Save the recording list as a CSV file."),
+        enabled: |_| true,
         action: |window, _| window.notice = export("recordings.csv", recordings_csv(&window.held.recordings)),
     },
     Item {
         label: "Export players",
         tooltip: Some("Save the players of the recordings as a CSV file."),
+        enabled: |_| true,
         action: |window, _| window.notice = export("players.csv", players_csv(&window.held.recordings)),
+    },
+    Item {
+        label: "Export raw text",
+        tooltip: Some("Save the selected recording as readable text."),
+        enabled: |window| window.held.selected.is_some(),
+        action: |window, _| window.notice = window.held.raw_export().and_then(save_raw),
     },
     Item {
         label: "Clear",
         tooltip: Some("Remove every recording from the list."),
+        enabled: |_| true,
         action: |window, _| window.held.clear(),
     },
     Item {
         label: "Exit",
         tooltip: Some("Close the application."),
+        enabled: |_| true,
         action: |_, ui| ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
     },
 ];
@@ -178,7 +214,8 @@ impl Window {
     }
 
     fn file_menu(&mut self, ui: &mut Ui) {
-        let clicked: Vec<Action> = FILE_ITEMS.iter().filter(|item| item.clicked(ui)).map(|item| item.action).collect();
+        let clicked = FILE_ITEMS.iter().filter(|item| item.clicked(ui, (item.enabled)(self)));
+        let clicked: Vec<Action> = clicked.map(|item| item.action).collect();
         clicked.into_iter().for_each(|action| action(self, ui));
     }
 
@@ -255,9 +292,10 @@ impl Window {
     fn report_player(&mut self, ctx: &Context) {
         let Some(player) = self.held.player.clone() else { return };
         let steam = self.steam.of(player.profile_id, ctx);
-        if let Some(violation) = report::show(ctx, &mut self.report, steam != SteamId::Looking) {
+        let about = About { held: &self.held.recordings, player: &player, ready: steam != SteamId::Looking };
+        if let Some(violation) = report::show(ctx, &mut self.report, &about) {
             let streak = player.profile_id.and_then(|profile| self.held.streaks.get(&profile)).copied();
-            let held = self.held.recordings.clone();
+            let held = self.report.quoted.applied(self.held.recordings.clone());
             report::make(&mut self.report, Asked { held, player, steam, violation, streak }, ctx);
         }
     }
@@ -290,13 +328,14 @@ impl Window {
             let held = &self.held.recordings;
             let recordings: Vec<&Recording> = shown.iter().map(|index| &held[*index].recording).collect();
             ui.vertical(|ui| panel::show(ui, &recordings, &mut self.picked, global.labels));
-            self.report.open |= card(ui, &mut self.held, &mut self.steam, &mut look);
+            self.report.open |= card(ui, &mut self.held, &mut self.steam, &mut look, &mut self.filter.open);
         });
         ui.separator();
         let arrangement = &self.options.arrangement;
         let columns = arrangement.arranged(Column::shown(self.held.player.is_some(), &self.options.hidden));
         let reveal = std::mem::take(&mut self.reveal);
-        let mut table = list::Table { columns: &columns, look, arrangement, reveal };
+        let external = &*self.external.get_or_insert_with(|| icons::external(ui.ctx()));
+        let mut table = list::Table { columns: &columns, look, arrangement, reveal, external };
         if let Some(choice) = list::show(ui, &self.held, &mut table) {
             self.choose(choice);
         }
@@ -322,6 +361,7 @@ impl Window {
             help::show(&ctx, &mut self.help, external);
         }
         self.report_player(&ctx);
+        length_window::show(&ctx, &mut self.filter, &mut self.held.length);
         let chosen = open::show(&ctx, &mut self.open_from);
         self.open(&ctx, chosen);
         let idle = self.loader.is_none();

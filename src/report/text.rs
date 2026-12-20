@@ -1,4 +1,6 @@
+use super::chat_log::{quoted, quotes};
 use super::violations::Violation;
+use crate::fetch::results::match_result::match_id;
 use crate::{Held, Selected, SteamId, Streak};
 
 const STATS: &str = "https://www.ageofempires.com/stats/?profileId=";
@@ -6,7 +8,6 @@ const CONDUCT: &str = concat!(
     " This blatant disconnect abuse constitutes engaging in behaviour to purposefully undermine matches and goes ",
     "against the spirit of the game. This is counter to World's Edge's code of conduct."
 );
-const RECORDED: (&str, &str) = ("AgeIIDE_Replay_", ".aoe2record");
 
 fn reporting(player: &Selected, profile: u32, steam: &SteamId) -> String {
     let name = player.name.as_deref().map_or_else(String::new, |name| format!(" {name}"));
@@ -36,10 +37,6 @@ fn following(count: usize, within: bool, zips: &[String]) -> String {
     format!("The following {count} matches are disconnects{span}. You can find their replay files in {zips}.")
 }
 
-fn match_id(file: &str) -> Option<u64> {
-    file.strip_prefix(RECORDED.0)?.strip_suffix(RECORDED.1)?.parse().ok()
-}
-
 fn match_line(held: &Held) -> String {
     let played = held.recording.played_at.to_string();
     let (date, time) = played.split_once(' ').unwrap_or((&played, ""));
@@ -50,6 +47,13 @@ fn match_line(held: &Held) -> String {
 fn disconnect_abuse(streak: Option<&Streak>, profile: u32, count: usize, zips: &[String]) -> String {
     let claimed = streak.map_or_else(String::new, |streak| claims(streak, profile, count));
     format!("{claimed}{CONDUCT}\n\n{}\n\n", following(count, streak.is_some(), zips))
+}
+
+fn chat_messages(included: &[&Held], zips: &[String]) -> String {
+    let count: usize = included.iter().map(|held| quoted(held).len()).sum();
+    let sent = format!("\n\nThe following {count} chat messages were sent by the reported player.");
+    let lines = included.iter().map(|held| format!("{}\n{}", match_line(held), quotes(held)));
+    format!("{sent} You can find their replay files in {}.\n\n{}", listed(zips), lines.collect::<String>())
 }
 
 fn attached(zips: &[String]) -> String {
@@ -70,6 +74,7 @@ pub(super) fn report_text(
             return text + "\n";
         }
         Violation::DisconnectAbuse => text += &disconnect_abuse(streak, profile, included.len(), zips),
+        Violation::ChatMessages => return text + &chat_messages(included, zips),
         Violation::Custom => text += &attached(zips),
     }
     included.iter().for_each(|held| text += &format!("{}\n", match_line(held)));

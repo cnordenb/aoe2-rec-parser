@@ -7,7 +7,7 @@ use aoe2_rec_parser::gui::dialogs::options::Options;
 use aoe2_rec_parser::{Cell, Column, Display, Global, Icon, Recording, Selected, parse};
 use driver::Driver;
 use eframe::egui::Rect;
-use synthetic::{Game, Slot, recording, resign, said, sync};
+use synthetic::{Game, Slot, recording, said, sync};
 
 const GREAT_WALL: u32 = 197;
 const UNKNOWN: u32 = 999;
@@ -58,13 +58,14 @@ fn checkbox(driver: &Driver, heading: &str) -> Rect {
 
 #[test]
 fn test_301_a_no_of_drop_disconnect_has_the_icon_of_a_good_connection() {
-    let won = read(&Game::default(), &[sync(1000), resign(2)]);
-    assert_eq!(icon(Column::DropDisconnect.cell(&won, None)), "connect_good.png");
+    let played = Recording { dropped: Some(false), ..plain() };
+    assert_eq!(icon(Column::DropDisconnect.cell(&played, None)), "connect_good.png");
 }
 
 #[test]
 fn test_302_a_yes_of_drop_disconnect_has_the_icon_of_a_very_slow_connection() {
-    assert_eq!(icon(of(Column::DropDisconnect, &Game::default())), "connect_very_slow.png");
+    let dropped = Recording { dropped: Some(true), ..plain() };
+    assert_eq!(icon(Column::DropDisconnect.cell(&dropped, None)), "connect_very_slow.png");
 }
 
 #[test]

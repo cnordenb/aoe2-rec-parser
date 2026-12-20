@@ -21,7 +21,9 @@ operation - one step of the body, starting with its kind, e.g. an action, a sync
 sync - an operation that moves the game's clock on; the game length is the sum of all syncs, in in-game time
 command - an action that a player gave, one operation each
 resignation - a command by which a player gives up the game
-recorded winner - the one team none of whose players resigned, in a recording with at least one resignation
+winning cheat code - "black death" or "i r winner": in a match with cheats enabled, the player who typed it wins
+recorded winner - the team of the first winning cheat code, else the one team with no resignation when another has one
+site result - "Win" or "Loss", as ageofempires.com gives it for one player of a match; it is no recorded winner
 postgame block - the operation that ends some recordings and holds the players' ratings
 taunt - a numbered chat message that the game turns into a fixed text, e.g. taunt 14, "14 (Start the game)"
 held - of a recording: loaded by the application and not removed or cleared since; at most 500, save a win streak
@@ -36,7 +38,7 @@ team format - the size of each team in a game joined by "v", AI players counted,
 "Open diplomacy" - the team format of a game whose teams are not locked
 "Free for all" - the team format of a game of more than two teams of one player each, its teams locked
 game type - the kind of game set in a recording, e.g. "RM" (Random Map), "DM" (Death Match), "EW" (Empire Wars)
-Drop/Disconnect - the recording list's column that is true for a recording that has no recorded winner
+Drop/Disconnect - the recording list's column: "Yes" when ageofempires.com answers for the match with no content
 APM - a player's commands in a recording divided by the game's length in real-time minutes
 pooled APM - the mean APM of every player, AI players left out, over every recording held
 chosen player - a player the averages panel shows averages for: one in every recording held, or one the user picked
@@ -64,9 +66,9 @@ player card - the box above the recording list, right of the averages panel, sho
 Winner - the row of the detail pane naming the recorded winner: the name for a team of one, else "Team n"
 report - a folder in "reports" beside the program with report.txt and zip files of replays, about the selected player
 Elo deflation - the choice of a report that takes ranked matches under 00:10:00 that the reported player lost
-Disconnect abuse - the choice of a report that takes ranked matches with no recorded winner
+Disconnect abuse - the choice of a report that takes ranked matches whose Drop/Disconnect is "Yes"
 Custom - the choice of a report that takes the ticked recordings in which the reported player played
-report subject - the first part of a report's text: Elo deflation or Disconnect abuse as chosen, empty for Custom
+report subject - the first part of a report's text: the choice's name or its own subject, empty for Custom
 report body - the rest of a report's text, from the line naming the reported player
 report window - the window of its own in which a report is chosen and made, and its report subject and body shown
 report step - a part of making a report: finding its matches, writing its zip files, or writing its subject and body
@@ -83,3 +85,10 @@ search bar - the text field below the player card; the recording list shows only
 time zone - the offset from UTC in which a date played is shown, e.g. "UTC +2", with a name where it has one
 standard time - the time that a time zone keeps in winter, e.g. "EET" for "UTC +2"
 summer time - the part of the year in which a time zone is one hour ahead of its standard time, e.g. "EEST"
+raw text - a text file of one recording: the fields read from its header, then every operation of the body on a line
+game length filter - the least and the greatest game length of the "Filter" window; other recordings are not shown
+menu of a recording - the menu shown by right-clicking a row of the recording list, e.g. "Open containing folder"
+Chat messages - the choice of a report that takes matches with a ticked chat message of the reported player
+quote - a ticked chat message as a report's text gives it: its time, whom it was sent to and its text
+y - proposal accepted
+*y - proposal accepted on all posed questions

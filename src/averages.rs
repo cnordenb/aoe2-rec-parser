@@ -55,7 +55,8 @@ fn chosen(recordings: &[&Recording], profile_id: u32, name: String) -> Chosen {
         .filter_map(|recording| Some((*recording, humans(recording).find(|(p, _)| *p == profile_id)?.1)))
         .collect();
     let apms: Vec<f64> = games.iter().filter_map(|(recording, player)| recording.apm(player)).collect();
-    let decided: Vec<bool> = games.iter().filter_map(|(_, player)| player.outcome).map(|o| o == Outcome::Won).collect();
+    let recorded = games.iter().filter(|(recording, _)| recording.has_winner());
+    let decided: Vec<bool> = recorded.filter_map(|(_, player)| player.outcome).map(|o| o == Outcome::Won).collect();
     let rates: Vec<f64> = decided.iter().map(|won| f64::from(u8::from(*won))).collect();
     let wins = decided.iter().filter(|won| **won).count();
     Chosen { profile_id, name, mean_apm: mean(&apms), win_rate: mean(&rates), wins, decided: decided.len() }

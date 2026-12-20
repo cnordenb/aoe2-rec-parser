@@ -43,6 +43,9 @@ impl Collection {
     }
 
     pub fn shows(&self, held: &Held) -> bool {
+        if !self.length.keeps(held.recording.length) {
+            return false;
+        }
         if !self.searching() {
             return true;
         }

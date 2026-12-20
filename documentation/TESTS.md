@@ -125,7 +125,7 @@ Functional completeness & correctness tests:
 - [Test 94](#test-94): the window has its title
 - [Test 95](#test-95): Clear removes every recording
 - [Test 96](#test-96): the recording list has its columns
-- [Test 97](#test-97): Drop/Disconnect without a recorded winner
+- [Test 97](#test-97): Drop/Disconnect of a recording that names no match
 - [Test 98](#test-98): a column heading sorts the list
 - [Test 99](#test-99): the same heading again reverses the sort
 - [Test 100](#test-100): Remove takes one recording away
@@ -201,7 +201,7 @@ Functional completeness & correctness tests:
 - [Test 170](#test-170): Elo deflation takes ranked matches only
 - [Test 171](#test-171): Elo deflation takes matches under 10 minutes
 - [Test 172](#test-172): Elo deflation takes the player's losses only
-- [Test 173](#test-173): Disconnect abuse takes matches with no winner
+- [Test 173](#test-173): Disconnect abuse takes matches that are disconnects
 - [Test 174](#test-174): no violating match says so
 - [Test 175](#test-175): the folder is named after name and profile ID
 - [Test 176](#test-176): a player with no name gives the profile ID
@@ -463,11 +463,95 @@ Functional completeness & correctness tests:
 - [Test 432](#test-432): no time choice changes a game length
 - [Test 433](#test-433): no time choice changes a chat message's time
 - [Test 434](#test-434): the search bar keeps the keyboard when the detail pane goes
+- [Test 435](#test-435): a player who typed "i r winner" won
+- [Test 436](#test-436): the opponent of a player who typed "i r winner" lost
+- [Test 437](#test-437): a player who typed "black death" won
+- [Test 438](#test-438): the opponent of a player who typed "black death" lost
+- [Test 439](#test-439): a cheat code decides no outcome in a match without cheats
+- [Test 440](#test-440): the "File" menu has the item "Export raw text"
+- [Test 441](#test-441): "Export raw text" stands directly after "Export players"
+- [Test 442](#test-442): no raw text is exported while no recording is selected
+- [Test 443](#test-443): the raw text exported is that of the selected recording
+- [Test 444](#test-444): the raw text is named as the recording with the ending ".txt"
+- [Test 445](#test-445): the raw text starts with the part "Header"
+- [Test 446](#test-446): the part "Header" gives each row of the match data
+- [Test 447](#test-447): the part "Header" gives each player on a line
+- [Test 448](#test-448): the part "Header" says that the rest is left out
+- [Test 449](#test-449): the part "Body" follows the part "Header"
+- [Test 450](#test-450): the part "Body" gives every operation on a line
+- [Test 451](#test-451): a line starts with the game time of its operation
+- [Test 452](#test-452): a line names the kind of its operation
+- [Test 453](#test-453): the line of an action names its player
+- [Test 454](#test-454): the line of an action names a known kind
+- [Test 455](#test-455): the line of an action gives the number of an unknown kind
+- [Test 456](#test-456): the line of an action gives its bytes
+- [Test 457](#test-457): the line of a cheat code gives its text
+- [Test 458](#test-458): the line of a sync gives its milliseconds
+- [Test 459](#test-459): the line of a chat gives its text
+- [Test 460](#test-460): the line of a view lock gives its bytes
+- [Test 461](#test-461): the line of the postgame block gives its bytes
+- [Test 462](#test-462): the button "Filter" stands directly right of the search bar
+- [Test 463](#test-463): the button "Filter" opens a window titled "Filter"
+- [Test 464](#test-464): the "Filter" window has the header "Game length"
+- [Test 465](#test-465): the left knob sets the minimum game length
+- [Test 466](#test-466): the right knob sets the maximum game length
+- [Test 467](#test-467): the left end of the slider is no game length
+- [Test 468](#test-468): the right end of the slider is 100 hours
+- [Test 469](#test-469): the minimum game length is shown left of the slider
+- [Test 470](#test-470): the maximum game length is shown right of the slider
+- [Test 471](#test-471): a game length typed left of the slider becomes the minimum
+- [Test 472](#test-472): a game length typed right of the slider becomes the maximum
+- [Test 473](#test-473): a game length is shown as hours, minutes and seconds
+- [Test 474](#test-474): the minimum game length is none at the start
+- [Test 475](#test-475): the maximum game length is 100 hours at the start
+- [Test 476](#test-476): a recording shorter than the minimum is not shown
+- [Test 477](#test-477): a recording longer than the maximum is not shown
+- [Test 478](#test-478): a recording that the filter hides stays held
+- [Test 479](#test-479): a result of ageofempires.com is the player's outcome
+- [Test 480](#test-480): resignations decide when ageofempires.com gives no result
+- [Test 481](#test-481): the result asked for a recording fetched is that of the match fetched
+- [Test 482](#test-482): the result asked for a file named as a replay is that of its number
+- [Test 483](#test-483): a result of ageofempires.com is no recorded winner
+- [Test 484](#test-484): a win rate leaves out a result of ageofempires.com alone
+- [Test 485](#test-485): HTTP 204 is told apart as no content
+- [Test 486](#test-486): Drop/Disconnect is "Yes" for no content
+- [Test 487](#test-487): Drop/Disconnect is "No" for a result
+- [Test 488](#test-488): Drop/Disconnect is "N/A" for null
+- [Test 489](#test-489): Drop/Disconnect is "N/A" with no answer
+- [Test 490](#test-490): right-clicking a row shows a menu
+- [Test 491](#test-491): the menu has "View match in ageofempires.com"
+- [Test 492](#test-492): the menu has "View match in aoe2insights.com"
+- [Test 493](#test-493): the menu has "View match in aoe2companion.com"
+- [Test 494](#test-494): the items of the menu stand in their order
+- [Test 495](#test-495): "Open containing folder" selects the file
+- [Test 496](#test-496): the page of a match on ageofempires.com
+- [Test 497](#test-497): the page of a match on aoe2insights.com
+- [Test 498](#test-498): the page of a match on aoe2companion.com
+- [Test 499](#test-499): no page without a match ID
+- [Test 500](#test-500): the report window offers its four choices
+- [Test 501](#test-501): the chat log marks the selected player's messages
+- [Test 502](#test-502): the chat log has one group a match
+- [Test 503](#test-503): a group is headed by its date played
+- [Test 504](#test-504): the groups are oldest first
+- [Test 505](#test-505): a chat message shows time, sender, audience, text
+- [Test 506](#test-506): the other players' messages stand in their places
+- [Test 507](#test-507): a match without the player's messages is left out
+- [Test 508](#test-508): Chat messages takes matches with a ticked message
+- [Test 509](#test-509): Chat messages with nothing ticked says so
+- [Test 510](#test-510): Chat messages tells how many are quoted
+- [Test 511](#test-511): Chat messages lists each match
+- [Test 512](#test-512): a ticked message is quoted under its match
+- [Test 513](#test-513): a quote names the player it was sent to
+- [Test 514](#test-514): Chat messages is made from fewer than 5 matches
+- [Test 515](#test-515): Chat messages has its tooltip
+- [Test 516](#test-516): Chat messages writes its subject in report.txt
+- [Test 517](#test-517): Chat messages has its subject
+- [Test 518](#test-518): clicking a chat message of the player ticks it
 
 Maintainability tests:
 
-- [Test 435](#test-435): no function is longer than 60 lines
-- [Test 436](#test-436): the code has no comments
+- [Test 519](#test-519): no function is longer than 60 lines
+- [Test 520](#test-520): the code has no comments
 
 ## Test 1
 
@@ -604,7 +688,7 @@ One win and one game without a recorded winner give a win rate of 1.0.
 ## Test 13
 
 ### File residence:
-`tests/exporting.rs`, lines 15-18
+`tests/exporting.rs`, lines 16-19
 
 ### Purpose:
 Verify that "Export recordings" writes one row for each recording held (Req. 89).
@@ -615,7 +699,7 @@ Two recordings give 3 lines: the headings and 2 rows.
 ## Test 14
 
 ### File residence:
-`tests/exporting.rs`, lines 20-23
+`tests/exporting.rs`, lines 21-24
 
 ### Purpose:
 Verify that "Export players" writes one row for each player in each recording held (Req. 90).
@@ -626,18 +710,18 @@ Two recordings of 2 players each give 5 lines: the headings and 4 rows.
 ## Test 15
 
 ### File residence:
-`tests/exporting.rs`, lines 25-29
+`tests/exporting.rs`, lines 26-30
 
 ### Purpose:
 Verify that an exported CSV file separates values with commas (Req. 92).
 
 ### Assertion expectation:
-The row is `"a,b",1970-01-01 00:00:00 UTC,185872,Arabia,00:00:01,1v1,RM,Unranked,Yes,No`, the name quoted.
+The row is `"a,b",1970-01-01 00:00:00 UTC,185872,Arabia,00:00:01,1v1,RM,Unranked,N/A,No`, the name quoted.
 
 ## Test 16
 
 ### File residence:
-`tests/exporting.rs`, lines 31-34
+`tests/exporting.rs`, lines 32-35
 
 ### Purpose:
 Verify that an exported CSV file is UTF-8 with a byte order mark (Req. 93).
@@ -1531,10 +1615,10 @@ The eleven headings from Date played to APM in their order, then Civilisation; a
 `tests/recordings.rs`, lines 152-156
 
 ### Purpose:
-Verify that "Drop/Disconnect" is true for a recording that has no recorded winner (Req. 32).
+Verify that "Drop/Disconnect" is "N/A" for a recording that names no match (Req. 569).
 
 ### Assertion expectation:
-A game in which nobody resigned shows `Yes`.
+A recording that was only parsed shows `N/A`.
 
 ## Test 98
 
@@ -2320,7 +2404,7 @@ The first progress a win streak fetch shows is `Reading the win streak...`.
 ## Test 169
 
 ### File residence:
-`tests/report/report_player.rs`, lines 70-75
+`tests/report/report_player.rs`, lines 75-80
 
 ### Purpose:
 Verify that a report includes only recordings held in which the selected player played (Req. 169).
@@ -2331,7 +2415,7 @@ Of two recordings with no recorded winner, only the one with Alice, 1001, is inc
 ## Test 170
 
 ### File residence:
-`tests/report/report_player.rs`, lines 77-81
+`tests/report/report_player.rs`, lines 82-86
 
 ### Purpose:
 Verify that a report for "Elo deflation" includes only ranked matches (Req. 170).
@@ -2342,7 +2426,7 @@ Of two short losses, only the ranked one is included.
 ## Test 171
 
 ### File residence:
-`tests/report/report_player.rs`, lines 83-87
+`tests/report/report_player.rs`, lines 88-92
 
 ### Purpose:
 Verify that a report for "Elo deflation" includes only matches under 00:10:00 (Req. 171).
@@ -2353,7 +2437,7 @@ Of ranked losses of 15 and 1 minutes, only the 1-minute one is included.
 ## Test 172
 
 ### File residence:
-`tests/report/report_player.rs`, lines 89-93
+`tests/report/report_player.rs`, lines 94-98
 
 ### Purpose:
 Verify that a report for "Elo deflation" includes only matches the selected player lost (Req. 172).
@@ -2364,18 +2448,18 @@ Of a short ranked win and a short ranked loss, only the loss is included.
 ## Test 173
 
 ### File residence:
-`tests/report/report_player.rs`, lines 95-99
+`tests/report/report_player.rs`, lines 100-104
 
 ### Purpose:
-Verify that a report for "Disconnect abuse" includes only matches with no recorded winner (Req. 173).
+Verify that a report for "Disconnect abuse" includes only matches whose "Drop/Disconnect" is "Yes" (Req. 571).
 
 ### Assertion expectation:
-Of a match with no resignation and one with, only the first is included.
+Of a match marked as dropped and one marked as not, only the first is included.
 
 ## Test 174
 
 ### File residence:
-`tests/report/report_player.rs`, lines 101-106
+`tests/report/report_player.rs`, lines 106-111
 
 ### Purpose:
 Verify that with no match included the message is "no violating matches found" and no report is made (Req. 174, 175).
@@ -2386,7 +2470,7 @@ Verify that with no match included the message is "no violating matches found" a
 ## Test 175
 
 ### File residence:
-`tests/report/report_player.rs`, lines 108-111
+`tests/report/report_player.rs`, lines 113-116
 
 ### Purpose:
 Verify that the report's folder is named after the selected player's name and profile ID (Req. 176).
@@ -2397,7 +2481,7 @@ The folder is `Alice 1001`.
 ## Test 176
 
 ### File residence:
-`tests/report/report_player.rs`, lines 113-118
+`tests/report/report_player.rs`, lines 118-123
 
 ### Purpose:
 Verify that with no known name the report's folder is named after the profile ID alone (Req. 177).
@@ -2408,7 +2492,7 @@ The folder is `1001`.
 ## Test 177
 
 ### File residence:
-`tests/report/report_player.rs`, lines 120-125
+`tests/report/report_player.rs`, lines 125-130
 
 ### Purpose:
 Verify that characters Windows forbids in a folder's name become "_" (Req. 178).
@@ -2419,7 +2503,7 @@ The name `a?b:c` gives the folder `a_b_c 1001`.
 ## Test 178
 
 ### File residence:
-`tests/report/report_player.rs`, lines 127-132
+`tests/report/report_player.rs`, lines 132-137
 
 ### Purpose:
 Verify that the report's folder holds `report.txt` (Req. 179).
@@ -2430,7 +2514,7 @@ Verify that the report's folder holds `report.txt` (Req. 179).
 ## Test 179
 
 ### File residence:
-`tests/report/report_player.rs`, lines 134-138
+`tests/report/report_player.rs`, lines 139-143
 
 ### Purpose:
 Verify that the first line of `report.txt` is "Subject: " and the choice (Req. 180).
@@ -2441,7 +2525,7 @@ The first line is `Subject: Elo deflation`.
 ## Test 180
 
 ### File residence:
-`tests/report/report_player.rs`, lines 140-145
+`tests/report/report_player.rs`, lines 145-150
 
 ### Purpose:
 Verify that the body of `report.txt` starts by naming the player, profile ID and Steam ID (Req. 181).
@@ -2452,7 +2536,7 @@ The third line is `Reporting player Alice (profile ID 1001, Steam ID 76561198016
 ## Test 181
 
 ### File residence:
-`tests/report/report_player.rs`, lines 147-151
+`tests/report/report_player.rs`, lines 152-156
 
 ### Purpose:
 Verify that after the player's line `report.txt` has one line for each match included (Req. 182).
@@ -2463,7 +2547,7 @@ With two matches included, two lines follow the player's line.
 ## Test 182
 
 ### File residence:
-`tests/report/report_player.rs`, lines 153-158
+`tests/report/report_player.rs`, lines 158-163
 
 ### Purpose:
 Verify that each match's line is the date and time it was played, in UTC (Req. 183).
@@ -2474,7 +2558,7 @@ A match played at 1761902529 gives `2025-10-31 09:22:09 UTC`.
 ## Test 183
 
 ### File residence:
-`tests/report/report_player.rs`, lines 160-167
+`tests/report/report_player.rs`, lines 165-172
 
 ### Purpose:
 Verify that the matches' lines are in the order played, the oldest first (Req. 184).
@@ -2485,7 +2569,7 @@ Of matches played in 2001 and 2033, given newest first, the 2001 match's line co
 ## Test 184
 
 ### File residence:
-`tests/report/report_player.rs`, lines 169-176
+`tests/report/report_player.rs`, lines 174-181
 
 ### Purpose:
 Verify that `replay_files.zip` holds the recording of each match included when there is one zip file (Req. 185, 223).
@@ -2496,7 +2580,7 @@ The zip holds `a.aoe2record` and `b.aoe2record`, each with its file's bytes.
 ## Test 185
 
 ### File residence:
-`tests/report/report_player.rs`, lines 178-185
+`tests/report/report_player.rs`, lines 183-190
 
 ### Purpose:
 Verify that a report made again in the same folder replaces its files (Req. 186).
@@ -2507,7 +2591,7 @@ After an Elo deflation report and then a Disconnect abuse one, `report.txt` star
 ## Test 186
 
 ### File residence:
-`tests/report/report_player.rs`, lines 201-206
+`tests/report/report_player.rs`, lines 206-211
 
 ### Purpose:
 Verify that a Steam ID not known is left out of the player's line, not shown as "N/A" (Req. 189, 203).
@@ -2518,7 +2602,7 @@ With no Steam ID, the line is `Reporting player Alice (profile ID 1001).`
 ## Test 187
 
 ### File residence:
-`tests/report/report_player.rs`, lines 208-215
+`tests/report/report_player.rs`, lines 213-220
 
 ### Purpose:
 Verify that a name not known is left out of the player's line (Req. 190, 203).
@@ -2529,7 +2613,7 @@ With no name, the line is `Reporting player (profile ID 1001, Steam ID 765611980
 ## Test 188
 
 ### File residence:
-`tests/report/report_player.rs`, lines 217-226
+`tests/report/report_player.rs`, lines 222-231
 
 ### Purpose:
 Verify that the player's line tells of a known win streak, w the streak and n the matches (Req. 191 to 193).
@@ -2540,7 +2624,7 @@ With a streak of 8 and 2 matches, the line holds the streak's text ending `8/2.`
 ## Test 189
 
 ### File residence:
-`tests/report/report_player.rs`, lines 228-231
+`tests/report/report_player.rs`, lines 233-236
 
 ### Purpose:
 Verify that with no win streak known, the player's line tells of no win streak (Req. 191).
@@ -2551,7 +2635,7 @@ The line holds no `win streak`.
 ## Test 190
 
 ### File residence:
-`tests/report/report_player.rs`, lines 233-240
+`tests/report/report_player.rs`, lines 238-245
 
 ### Purpose:
 Verify that the player's line of a disconnect abuse report ends with the code of conduct's text (Req. 194).
@@ -2562,7 +2646,7 @@ The line ends `This is counter to World's Edge's code of conduct.`
 ## Test 191
 
 ### File residence:
-`tests/report/report_player.rs`, lines 242-249
+`tests/report/report_player.rs`, lines 247-254
 
 ### Purpose:
 Verify that with a win streak known, the matches are told as disconnects within it (Req. 195).
@@ -2573,7 +2657,7 @@ The fifth line is `The following 2 matches are disconnects within the span of th
 ## Test 192
 
 ### File residence:
-`tests/report/report_player.rs`, lines 251-255
+`tests/report/report_player.rs`, lines 256-260
 
 ### Purpose:
 Verify that with no win streak known, the text of the disconnects leaves out the streak (Req. 196).
@@ -2584,7 +2668,7 @@ The fifth line is `The following 2 matches are disconnects. You can find their r
 ## Test 193
 
 ### File residence:
-`tests/report/report_player.rs`, lines 257-262
+`tests/report/report_player.rs`, lines 262-267
 
 ### Purpose:
 Verify that with a win streak known, disconnect abuse takes only matches within it (Req. 197).
@@ -2595,7 +2679,7 @@ Of disconnects at 500 and 2000, with a streak from 1000 to 3000, one is included
 ## Test 194
 
 ### File residence:
-`tests/report/report_player.rs`, lines 264-271
+`tests/report/report_player.rs`, lines 269-276
 
 ### Purpose:
 Verify that a disconnect's line has its match ID, date, time and file name (Req. 200, 201).
@@ -2606,7 +2690,7 @@ Verify that a disconnect's line has its match ID, date, time and file name (Req.
 ## Test 195
 
 ### File residence:
-`tests/report/report_player.rs`, lines 273-279
+`tests/report/report_player.rs`, lines 278-284
 
 ### Purpose:
 Verify that a match ID not in the file name is left out of the line (Req. 202, 203).
@@ -2617,7 +2701,7 @@ The line is `Date: 2025-10-31, Time: 09:22:09 UTC, Replay: a.aoe2record`.
 ## Test 196
 
 ### File residence:
-`tests/report/report_player.rs`, lines 310-313
+`tests/report/report_player.rs`, lines 315-318
 
 ### Purpose:
 Verify that a report's subject holds the choice made (Req. 207).
@@ -2628,7 +2712,7 @@ With "Elo deflation" chosen, the subject is `Elo deflation`.
 ## Test 197
 
 ### File residence:
-`tests/report/report_player.rs`, lines 315-319
+`tests/report/report_player.rs`, lines 320-324
 
 ### Purpose:
 Verify that a report's body holds the text of Requirements 181 to 203, from the player's line (Req. 208).
@@ -2639,7 +2723,7 @@ The body starts `Reporting player Alice (profile ID 1001, Steam ID 7656119801667
 ## Test 198
 
 ### File residence:
-`tests/report/report_player.rs`, lines 321-324
+`tests/report/report_player.rs`, lines 326-329
 
 ### Purpose:
 Verify that the zip files together hold the recording of each match included (Req. 215).
@@ -2650,7 +2734,7 @@ Of 3 recordings of 17 000 000 bytes, `replay_files_1.zip` and `replay_files_2.zi
 ## Test 199
 
 ### File residence:
-`tests/report/report_player.rs`, lines 326-330
+`tests/report/report_player.rs`, lines 331-335
 
 ### Purpose:
 Verify that no zip file is larger than 50 000 000 bytes (Req. 229).
@@ -2661,7 +2745,7 @@ Of 3 recordings of 17 000 000 bytes, each zip file holds at most 50 000 000 byte
 ## Test 200
 
 ### File residence:
-`tests/report/report_player.rs`, lines 332-335
+`tests/report/report_player.rs`, lines 337-340
 
 ### Purpose:
 Verify that a new zip file starts only when the next recording would not fit (Req. 230).
@@ -2672,7 +2756,7 @@ Of 3 recordings of 17 000 000 bytes, `replay_files_1.zip` holds 2.
 ## Test 201
 
 ### File residence:
-`tests/report/report_player.rs`, lines 337-341
+`tests/report/report_player.rs`, lines 342-346
 
 ### Purpose:
 Verify that the recordings go into the zip files oldest first, numbered in that order (Req. 217, 218).
@@ -2683,7 +2767,7 @@ Of 3 recordings of 17 000 000 bytes, `replay_files_2.zip` holds only the newest,
 ## Test 202
 
 ### File residence:
-`tests/report/report_player.rs`, lines 343-349
+`tests/report/report_player.rs`, lines 348-354
 
 ### Purpose:
 Verify that a report made again removes the zip files it no longer makes (Req. 219).
@@ -2694,7 +2778,7 @@ After a report of 2 zip files and one of 1 in the same folder, `replay_files_1.z
 ## Test 203
 
 ### File residence:
-`tests/report/report_player.rs`, lines 351-355
+`tests/report/report_player.rs`, lines 356-360
 
 ### Purpose:
 Verify that a report of more than 5 zip files is warned of (Req. 220).
@@ -2705,7 +2789,7 @@ With 6 zip files written: `The support form takes at most 5 attachments; this re
 ## Test 204
 
 ### File residence:
-`tests/report/report_player.rs`, lines 357-362
+`tests/report/report_player.rs`, lines 362-367
 
 ### Purpose:
 Verify that a disconnect abuse report names each of several zip files (Req. 224).
@@ -2716,7 +2800,7 @@ With 2 zip files, body line 3 ends `You can find their replay files in replay_fi
 ## Test 205
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 57-60
+`tests/report/report_steps.rs`, lines 59-62
 
 ### Purpose:
 Verify the progress window's line of finding the matches (Req. 237).
@@ -2727,7 +2811,7 @@ Verify the progress window's line of finding the matches (Req. 237).
 ## Test 206
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 62-65
+`tests/report/report_steps.rs`, lines 64-67
 
 ### Purpose:
 Verify the progress window's line of writing the zip files (Req. 238).
@@ -2738,7 +2822,7 @@ Verify the progress window's line of writing the zip files (Req. 238).
 ## Test 207
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 67-70
+`tests/report/report_steps.rs`, lines 69-72
 
 ### Purpose:
 Verify the progress window's line of writing the subject and body (Req. 239).
@@ -2749,7 +2833,7 @@ Verify the progress window's line of writing the subject and body (Req. 239).
 ## Test 208
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 72-75
+`tests/report/report_steps.rs`, lines 74-77
 
 ### Purpose:
 Verify that the progress window's lines are in the order of Requirements 237 to 239 (Req. 240).
@@ -2760,7 +2844,7 @@ Verify that the progress window's lines are in the order of Requirements 237 to 
 ## Test 209
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 77-80
+`tests/report/report_steps.rs`, lines 79-82
 
 ### Purpose:
 Verify that finding the matches is the first step reported done (Req. 241).
@@ -2771,7 +2855,7 @@ Of a report of one disconnect, the first step `make_in_steps` reports done is `S
 ## Test 210
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 82-86
+`tests/report/report_steps.rs`, lines 84-88
 
 ### Purpose:
 Verify that the zip step is reported done once the zip files are written (Req. 242).
@@ -2782,7 +2866,7 @@ When `make_in_steps` reports `Step::Aggregating` done, `replay_files.zip` is in 
 ## Test 211
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 88-92
+`tests/report/report_steps.rs`, lines 90-94
 
 ### Purpose:
 Verify that the draft step is reported done once the subject and body are made (Req. 243).
@@ -2793,7 +2877,7 @@ When `make_in_steps` reports `Step::Generating` done, `report.txt` is in a folde
 ## Test 212
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 94-97
+`tests/report/report_steps.rs`, lines 96-99
 
 ### Purpose:
 Verify that fewer than 5 violating matches are not enough data (Req. 258).
@@ -2804,7 +2888,7 @@ Verify that fewer than 5 violating matches are not enough data (Req. 258).
 ## Test 213
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 99-102
+`tests/report/report_steps.rs`, lines 101-104
 
 ### Purpose:
 Verify that fewer than 5 violating matches make no report (Req. 259).
@@ -2815,7 +2899,7 @@ After `make_in_steps` with 4 disconnects, the reports folder does not exist.
 ## Test 214
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 43-48
+`tests/report/custom_report.rs`, lines 43-50
 
 ### Purpose:
 Verify that a report for "Disconnect abuse" includes only ranked matches (Req. 312).
@@ -2826,7 +2910,7 @@ Of one unranked and one ranked disconnect, the report includes 1 recording.
 ## Test 215
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 50-55
+`tests/report/custom_report.rs`, lines 52-57
 
 ### Purpose:
 Verify that a report for "Custom" includes only the ticked recordings (Req. 313).
@@ -2837,7 +2921,7 @@ Of one ticked and one unticked recording of the player, the report includes 1 re
 ## Test 216
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 57-61
+`tests/report/custom_report.rs`, lines 59-63
 
 ### Purpose:
 Verify that "Custom" says the matches are attached in the zip files (Req. 314).
@@ -2848,7 +2932,7 @@ The third line of the body is "The following concerned matches are attached in r
 ## Test 217
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 63-67
+`tests/report/custom_report.rs`, lines 65-69
 
 ### Purpose:
 Verify that "Custom" lists each match as "Disconnect abuse" does (Req. 315).
@@ -2859,7 +2943,7 @@ The fifth line of the body is "Match: 42, Date: 2025-10-31, Time: 09:22:09 UTC, 
 ## Test 218
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 69-75
+`tests/report/custom_report.rs`, lines 71-77
 
 ### Purpose:
 Verify that a report for "Custom" is made from fewer than 5 matches (Req. 316).
@@ -2870,7 +2954,7 @@ Verify that a report for "Custom" is made from fewer than 5 matches (Req. 316).
 ## Test 219
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 77-81
+`tests/report/custom_report.rs`, lines 79-83
 
 ### Purpose:
 Verify that "Custom" with no ticked match of the player says so (Req. 317).
@@ -2881,7 +2965,7 @@ The error is "no ticked matches with the selected player".
 ## Test 220
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 83-88
+`tests/report/custom_report.rs`, lines 85-90
 
 ### Purpose:
 Verify that "Custom" writes "Subject: " with nothing after it in report.txt (Req. 318).
@@ -2892,7 +2976,7 @@ The first line of `report.txt` is "Subject: ".
 ## Test 221
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 90-93
+`tests/report/custom_report.rs`, lines 92-95
 
 ### Purpose:
 Verify that the subject of a report for "Custom" is empty (Req. 319).
@@ -2903,7 +2987,7 @@ Verify that the subject of a report for "Custom" is empty (Req. 319).
 ## Test 222
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 95-99
+`tests/report/custom_report.rs`, lines 97-101
 
 ### Purpose:
 Verify the tooltip of "Elo deflation" (Req. 320).
@@ -2914,7 +2998,7 @@ Verify the tooltip of "Elo deflation" (Req. 320).
 ## Test 223
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 101-105
+`tests/report/custom_report.rs`, lines 103-107
 
 ### Purpose:
 Verify the tooltip of "Disconnect abuse" (Req. 321).
@@ -2925,7 +3009,7 @@ Verify the tooltip of "Disconnect abuse" (Req. 321).
 ## Test 224
 
 ### File residence:
-`tests/report/custom_report.rs`, lines 107-110
+`tests/report/custom_report.rs`, lines 109-112
 
 ### Purpose:
 Verify the tooltip of "Custom" (Req. 322).
@@ -3453,7 +3537,7 @@ Its date played, map size and players are `2025-06-16 15:26:18 UTC Large 8`. Ign
 ## Test 272
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 56-59
+`tests/gui/table_columns.rs`, lines 57-60
 
 ### Purpose:
 Verify that "Has chats" is "Yes" for a recording with a chat message (Req. 348).
@@ -3464,7 +3548,7 @@ A made-up recording with the chat `gg` at one second gives `Yes`.
 ## Test 273
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 61-64
+`tests/gui/table_columns.rs`, lines 62-65
 
 ### Purpose:
 Verify that "Has chats" is "No" for a recording without a chat message (Req. 349).
@@ -3475,7 +3559,7 @@ A made-up recording with no chat gives `No`.
 ## Test 274
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 66-69
+`tests/gui/table_columns.rs`, lines 67-70
 
 ### Purpose:
 Verify that a "Yes" of "Has chats" stands after the icon `chat_on_normal.png` (Req. 350).
@@ -3486,7 +3570,7 @@ The cell of a recording with chat names the icon file `chat_on_normal.png`.
 ## Test 275
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 71-74
+`tests/gui/table_columns.rs`, lines 72-75
 
 ### Purpose:
 Verify that a "No" of "Has chats" stands after the icon `chat_off_normal.png` (Req. 351).
@@ -3497,7 +3581,7 @@ The cell of a recording without chat names the icon file `chat_off_normal.png`.
 ## Test 276
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 76-80
+`tests/gui/table_columns.rs`, lines 77-81
 
 ### Purpose:
 Verify that "Export recordings" gives each recording's "Has chats" (Req. 352).
@@ -3508,7 +3592,7 @@ The CSV file of one recording with chat ends with `,Yes`.
 ## Test 277
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 82-85
+`tests/gui/table_columns.rs`, lines 83-86
 
 ### Purpose:
 Verify that the recording list has "Outcome" while a player is selected (Req. 353).
@@ -3519,7 +3603,7 @@ The columns shown with a selected player and none hidden hold `Outcome`.
 ## Test 278
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 87-90
+`tests/gui/table_columns.rs`, lines 88-91
 
 ### Purpose:
 Verify that the recording list has "APM" while a player is selected (Req. 354).
@@ -3530,7 +3614,7 @@ The columns shown with a selected player and none hidden hold `Apm`.
 ## Test 279
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 92-95
+`tests/gui/table_columns.rs`, lines 93-96
 
 ### Purpose:
 Verify that the recording list has no "Outcome" while no player is selected (Req. 355).
@@ -3541,7 +3625,7 @@ The columns shown without a selected player do not hold `Outcome`.
 ## Test 280
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 97-100
+`tests/gui/table_columns.rs`, lines 98-101
 
 ### Purpose:
 Verify that the recording list has no "APM" while no player is selected (Req. 356).
@@ -3552,7 +3636,7 @@ The columns shown without a selected player do not hold `Apm`.
 ## Test 281
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 102-105
+`tests/gui/table_columns.rs`, lines 103-106
 
 ### Purpose:
 Verify that "Outcome" is "Victory" for a recording the selected player won (Req. 359).
@@ -3563,7 +3647,7 @@ With Bob resigned and Alice selected, the cell's text is `Victory`.
 ## Test 282
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 107-110
+`tests/gui/table_columns.rs`, lines 108-111
 
 ### Purpose:
 Verify that "Outcome" is "Defeat" for a recording the selected player lost (Req. 360).
@@ -3574,7 +3658,7 @@ With Bob resigned and Bob selected, the cell's text is `Defeat`.
 ## Test 283
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 112-115
+`tests/gui/table_columns.rs`, lines 113-116
 
 ### Purpose:
 Verify that "Outcome" is "N/A" when the selected player neither won nor lost (Req. 361).
@@ -3585,7 +3669,7 @@ With no resignation and Alice selected, the cell's text is `N/A`.
 ## Test 284
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 117-120
+`tests/gui/table_columns.rs`, lines 118-121
 
 ### Purpose:
 Verify that a "Victory" stands after the icon `winner.png` (Req. 362).
@@ -3596,7 +3680,7 @@ With Bob resigned and Alice selected, the cell names the icon file `winner.png`.
 ## Test 285
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 122-125
+`tests/gui/table_columns.rs`, lines 123-126
 
 ### Purpose:
 Verify that a "Defeat" stands after the icon `defeated.png` (Req. 363).
@@ -3607,7 +3691,7 @@ With Bob resigned and Bob selected, the cell names the icon file `defeated.png`.
 ## Test 286
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 127-130
+`tests/gui/table_columns.rs`, lines 128-131
 
 ### Purpose:
 Verify that an "N/A" of "Outcome" stands after the icon `not_available.png` (Req. 364).
@@ -3618,7 +3702,7 @@ With no resignation and Alice selected, the cell names the icon file `not_availa
 ## Test 287
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 132-136
+`tests/gui/table_columns.rs`, lines 133-137
 
 ### Purpose:
 Verify that "APM" shows the selected player's APM in that recording (Req. 365).
@@ -3629,7 +3713,7 @@ With 3 commands of Alice in 60 in-game seconds at speed 1.7 and Alice selected, 
 ## Test 288
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 138-141
+`tests/gui/table_columns.rs`, lines 139-142
 
 ### Purpose:
 Verify that "APM" is empty for a recording the selected player did not play in (Req. 366).
@@ -3640,7 +3724,7 @@ With a player selected who is not in the recording, the cell's text is empty.
 ## Test 289
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 143-146
+`tests/gui/table_columns.rs`, lines 144-147
 
 ### Purpose:
 Verify that "Game version" shows the build that saved the recording (Req. 370).
@@ -3651,7 +3735,7 @@ A made-up recording with the build 185872 gives `185872`.
 ## Test 290
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 148-153
+`tests/gui/table_columns.rs`, lines 149-154
 
 ### Purpose:
 Verify that the Options window has a tab "Downloads" (Req. 372).
@@ -3662,7 +3746,7 @@ With "Options" clicked, `Downloads` is drawn twice: the tab and the choice of wh
 ## Test 291
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 155-160
+`tests/gui/table_columns.rs`, lines 156-161
 
 ### Purpose:
 Verify that the Options window has a tab "Table" (Req. 373).
@@ -3673,7 +3757,7 @@ With "Options" clicked, `Table` is drawn.
 ## Test 292
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 162-167
+`tests/gui/table_columns.rs`, lines 163-168
 
 ### Purpose:
 Verify that "Downloads" is the tab shown when the Options window is opened (Req. 374).
@@ -3684,7 +3768,7 @@ With "Table" clicked and then "Options" again, `New recordings:` is drawn.
 ## Test 293
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 169-172
+`tests/gui/table_columns.rs`, lines 170-173
 
 ### Purpose:
 Verify that the settings the Options window had stand in the "Downloads" tab (Req. 375).
@@ -3695,7 +3779,7 @@ With "Table" clicked, `New recordings:` is not drawn.
 ## Test 294
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 174-179
+`tests/gui/table_columns.rs`, lines 175-180
 
 ### Purpose:
 Verify that "Table" has a checkbox for each column, labelled with its heading (Req. 376, 377).
@@ -3706,7 +3790,7 @@ With "Table" clicked and no player selected, every heading is drawn, "Outcome" a
 ## Test 295
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 181-187
+`tests/gui/table_columns.rs`, lines 182-188
 
 ### Purpose:
 Verify that a column is shown only while its checkbox is ticked (Req. 378).
@@ -3717,7 +3801,7 @@ With the checkbox "Map" clicked, `Map` is drawn once, as the checkbox, not as a 
 ## Test 296
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 189-192
+`tests/gui/table_columns.rs`, lines 190-193
 
 ### Purpose:
 Verify that every checkbox of "Table" is ticked when no setting has been saved (Req. 379).
@@ -3728,7 +3812,7 @@ Verify that every checkbox of "Table" is ticked when no setting has been saved (
 ## Test 297
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 194-201
+`tests/gui/table_columns.rs`, lines 195-202
 
 ### Purpose:
 Verify that sorting by "APM" orders by number, not by text, keeping `Column::order` under CRAP 10 (Req. 33).
@@ -3778,23 +3862,23 @@ Three players without a team, teams not locked, give `Open diplomacy`.
 Verify that a "No" of "Drop/Disconnect" stands after the icon `connect_good.png` (Req. 383).
 
 ### Assertion expectation:
-The cell of a recording with a recorded winner names `connect_good.png`.
+The cell of a recording marked as not dropped names `connect_good.png`.
 
 ## Test 302
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 65-68
+`tests/gui/table_look.rs`, lines 65-69
 
 ### Purpose:
 Verify that a "Yes" of "Drop/Disconnect" stands after the icon `connect_very_slow.png` (Req. 384).
 
 ### Assertion expectation:
-The cell of a recording without a recorded winner names `connect_very_slow.png`.
+The cell of a recording marked as dropped names `connect_very_slow.png`.
 
 ## Test 303
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 70-73
+`tests/gui/table_look.rs`, lines 71-74
 
 ### Purpose:
 Verify that a "Ranked" of "Ranked" stands after the icon `game_ranked.png` (Req. 385).
@@ -3805,7 +3889,7 @@ The cell of a ranked recording names `game_ranked.png`.
 ## Test 304
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 75-78
+`tests/gui/table_look.rs`, lines 76-79
 
 ### Purpose:
 Verify that an "Unranked" of "Ranked" stands after the icon `game_unranked.png` (Req. 386).
@@ -3816,7 +3900,7 @@ The cell of an unranked recording names `game_unranked.png`.
 ## Test 305
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 80-83
+`tests/gui/table_look.rs`, lines 81-84
 
 ### Purpose:
 Verify that a map of the recording list stands after the picture of that map (Req. 387).
@@ -3827,7 +3911,7 @@ The "Map" cell of a recording on Arabia names `rm_arabia.png`.
 ## Test 306
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 85-89
+`tests/gui/table_look.rs`, lines 86-90
 
 ### Purpose:
 Verify that the map of the detail pane stands after the picture of that map (Req. 388).
@@ -3838,7 +3922,7 @@ The "Map" row of `match_cells` of a recording on Arabia names `rm_arabia.png`.
 ## Test 307
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 91-94
+`tests/gui/table_look.rs`, lines 92-95
 
 ### Purpose:
 Verify that a civilisation of the player table stands after the picture of that civilisation (Req. 389).
@@ -3849,7 +3933,7 @@ Verify that a civilisation of the player table stands after the picture of that 
 ## Test 308
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 96-100
+`tests/gui/table_look.rs`, lines 97-101
 
 ### Purpose:
 Verify that a map without a picture is shown by its name alone (Req. 390).
@@ -3860,7 +3944,7 @@ The "Map" cell of a recording on Great Wall has the text `Great Wall` and no ico
 ## Test 309
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 102-106
+`tests/gui/table_look.rs`, lines 103-107
 
 ### Purpose:
 Verify that a civilisation without a picture is shown by its name alone (Req. 391).
@@ -3871,7 +3955,7 @@ Verify that a civilisation without a picture is shown by its name alone (Req. 39
 ## Test 310
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 108-111
+`tests/gui/table_look.rs`, lines 109-112
 
 ### Purpose:
 Verify that the "Downloads" tab has the header "Respecting API rate limits" (Req. 392).
@@ -3882,7 +3966,7 @@ The Options window, on "Downloads", shows `Respecting API rate limits`.
 ## Test 311
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 113-117
+`tests/gui/table_look.rs`, lines 114-118
 
 ### Purpose:
 Verify that the checkbox of Requirement 263 stands under the header of the rate limits (Req. 393).
@@ -3893,7 +3977,7 @@ The top of the checkbox's label is below the bottom of the header.
 ## Test 312
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 119-123
+`tests/gui/table_look.rs`, lines 120-124
 
 ### Purpose:
 Verify that the checkbox of Requirement 323 stands under the header of the rate limits (Req. 394).
@@ -3904,7 +3988,7 @@ The top of "Wait between each match fetch" is below the bottom of the header.
 ## Test 313
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 125-128
+`tests/gui/table_look.rs`, lines 126-129
 
 ### Purpose:
 Verify that the "Table" tab has the header "Columns" (Req. 395).
@@ -3915,7 +3999,7 @@ The Options window, on "Table", shows `Columns`.
 ## Test 314
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 130-135
+`tests/gui/table_look.rs`, lines 131-136
 
 ### Purpose:
 Verify that the checkboxes of the columns stand under the header "Columns" (Req. 396).
@@ -3926,7 +4010,7 @@ The highest label of the twelve checkboxes is below the bottom of the header.
 ## Test 315
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 137-144
+`tests/gui/table_look.rs`, lines 138-145
 
 ### Purpose:
 Verify that the checkboxes of the columns stand in two columns (Req. 397).
@@ -3937,7 +4021,7 @@ The labels of the twelve checkboxes start at 2 places from the left, counted 10 
 ## Test 316
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 146-149
+`tests/gui/table_look.rs`, lines 147-150
 
 ### Purpose:
 Verify that the "Table" tab has the header "Display" (Req. 398).
@@ -3948,7 +4032,7 @@ The Options window, on "Table", shows `Display`.
 ## Test 317
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 151-157
+`tests/gui/table_look.rs`, lines 152-158
 
 ### Purpose:
 Verify that the drop-down menu of "Display" has its three choices (Req. 399).
@@ -3959,7 +4043,7 @@ With the menu clicked, "Icons & labels", "Icons" and "Labels" are all shown; a f
 ## Test 318
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 159-162
+`tests/gui/table_look.rs`, lines 160-163
 
 ### Purpose:
 Verify that the choice of display is "Icons & labels" when no setting has been saved (Req. 400).
@@ -3970,7 +4054,7 @@ The display of `Options::default()` is labelled `Icons & labels`.
 ## Test 319
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 164-167
+`tests/gui/table_look.rs`, lines 165-168
 
 ### Purpose:
 Verify that "Icons & labels" shows a value that has an icon as its icon and its label (Req. 401).
@@ -3981,7 +4065,7 @@ Verify that "Icons & labels" shows a value that has an icon as its icon and its 
 ## Test 320
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 169-172
+`tests/gui/table_look.rs`, lines 170-173
 
 ### Purpose:
 Verify that "Icons" shows a value that has an icon as its icon alone (Req. 402).
@@ -3992,7 +4076,7 @@ Verify that "Icons" shows a value that has an icon as its icon alone (Req. 402).
 ## Test 321
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 174-177
+`tests/gui/table_look.rs`, lines 175-178
 
 ### Purpose:
 Verify that "Labels" shows a value that has an icon as its label alone (Req. 403).
@@ -4003,7 +4087,7 @@ Verify that "Labels" shows a value that has an icon as its label alone (Req. 403
 ## Test 322
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 179-182
+`tests/gui/table_look.rs`, lines 180-183
 
 ### Purpose:
 Verify that a value without an icon is shown as its label whatever the choice of display (Req. 404).
@@ -4014,7 +4098,7 @@ Verify that a value without an icon is shown as its label whatever the choice of
 ## Test 323
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 184-187
+`tests/gui/table_look.rs`, lines 185-188
 
 ### Purpose:
 Verify that the recording list has the column "Civilisation" while a player is selected (Req. 405).
@@ -4025,7 +4109,7 @@ Verify that the recording list has the column "Civilisation" while a player is s
 ## Test 324
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 189-192
+`tests/gui/table_look.rs`, lines 190-193
 
 ### Purpose:
 Verify that the recording list has no column "Civilisation" while no player is selected (Req. 406).
@@ -4036,7 +4120,7 @@ Verify that the recording list has no column "Civilisation" while no player is s
 ## Test 325
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 194-197
+`tests/gui/table_look.rs`, lines 195-198
 
 ### Purpose:
 Verify that "Civilisation" stands directly after "APM" (Req. 407).
@@ -4047,7 +4131,7 @@ In `Column::shown(true, &[])`, `Column::Civilisation` is the column after `Colum
 ## Test 326
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 199-202
+`tests/gui/table_look.rs`, lines 200-203
 
 ### Purpose:
 Verify that "Civilisation" shows the civilisation the selected player played (Req. 408).
@@ -4058,7 +4142,7 @@ For Alice, who played the Britons, the cell has the text `Britons`.
 ## Test 327
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 204-207
+`tests/gui/table_look.rs`, lines 205-208
 
 ### Purpose:
 Verify that "Civilisation" is empty for a recording the selected player did not play in (Req. 409).
@@ -4069,7 +4153,7 @@ For a player not in the recording, the cell has an empty text and no icon.
 ## Test 328
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 209-212
+`tests/gui/table_look.rs`, lines 210-213
 
 ### Purpose:
 Verify that a civilisation of "Civilisation" stands after the picture of that civilisation (Req. 410).
@@ -4223,7 +4307,7 @@ With one recording won and one without a winner, `decided` is 1.
 ## Test 342
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 215-218
+`tests/gui/table_columns.rs`, lines 216-219
 
 ### Purpose:
 Verify that sorting by "Outcome" puts "Victory" before "Defeat" (Req. 424).
@@ -4234,7 +4318,7 @@ With a defeat held before a victory, the recording first after the sort is the v
 ## Test 343
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 220-223
+`tests/gui/table_columns.rs`, lines 221-224
 
 ### Purpose:
 Verify that sorting by "Outcome" puts "Defeat" before "N/A" (Req. 425).
@@ -4245,7 +4329,7 @@ With a recording without a winner held before a defeat, the first after the sort
 ## Test 344
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 225-229
+`tests/gui/table_columns.rs`, lines 226-230
 
 ### Purpose:
 Verify that the APM of the player table is "N/A" for a recording shorter than 00:00:10 (Req. 426).
@@ -4256,7 +4340,7 @@ Verify that the APM of the player table is "N/A" for a recording shorter than 00
 ## Test 345
 
 ### File residence:
-`tests/gui/table_columns.rs`, lines 231-234
+`tests/gui/table_columns.rs`, lines 232-235
 
 ### Purpose:
 Verify that the "APM" of the recording list is "N/A" for a recording shorter than 00:00:10 (Req. 427).
@@ -4267,7 +4351,7 @@ The "APM" cell of a recording of 9,999 milliseconds has the text `N/A`.
 ## Test 346
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 214-217
+`tests/gui/table_look.rs`, lines 215-218
 
 ### Purpose:
 Verify that the "Report player" button shows the icon `report_player_normal.png` (Req. 428).
@@ -4278,7 +4362,7 @@ Verify that the "Report player" button shows the icon `report_player_normal.png`
 ## Test 347
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 219-222
+`tests/gui/table_look.rs`, lines 220-223
 
 ### Purpose:
 Verify that the "Report player" button shows `report_player_hover.png` while the pointer is over it (Req. 429).
@@ -4289,7 +4373,7 @@ Verify that the "Report player" button shows `report_player_hover.png` while the
 ## Test 348
 
 ### File residence:
-`tests/gui/table_look.rs`, lines 224-227
+`tests/gui/table_look.rs`, lines 225-228
 
 ### Purpose:
 Verify that the "Report player" button shows `report_player_active.png` while it is pressed (Req. 430).
@@ -4619,7 +4703,7 @@ With one recording held and matching, `footer()` is `1/1 match`.
 ## Test 378
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 94-99
+`tests/gui/global_tab.rs`, lines 95-100
 
 ### Purpose:
 Verify that the Options window has a tab "Global" (Req. 460).
@@ -4630,7 +4714,7 @@ With "Options" clicked, `Global` is shown.
 ## Test 379
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 101-104
+`tests/gui/global_tab.rs`, lines 102-105
 
 ### Purpose:
 Verify that the "Global" tab has a header "Time" (Req. 461).
@@ -4641,7 +4725,7 @@ With the tab clicked, `Time` is shown.
 ## Test 380
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 106-110
+`tests/gui/global_tab.rs`, lines 107-111
 
 ### Purpose:
 Verify that the radio buttons "24 hours" and "12 hours" stand under "Time" (Req. 462).
@@ -4652,7 +4736,7 @@ With the tab clicked, both `24 hours` and `12 hours` are shown.
 ## Test 381
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 112-115
+`tests/gui/global_tab.rs`, lines 113-116
 
 ### Purpose:
 Verify that "24 hours" is chosen when no setting has been saved (Req. 463).
@@ -4663,7 +4747,7 @@ Verify that "24 hours" is chosen when no setting has been saved (Req. 463).
 ## Test 382
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 117-120
+`tests/gui/global_tab.rs`, lines 118-121
 
 ### Purpose:
 Verify that a time of day is shown from 00:00:00 to 23:59:59 with "24 hours" (Req. 464).
@@ -4674,7 +4758,7 @@ The date played of 2026-12-12 15:07:09 UTC is shown with ` 15:07:09 `.
 ## Test 383
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 122-125
+`tests/gui/global_tab.rs`, lines 123-126
 
 ### Purpose:
 Verify that a time of day is shown with AM or PM with "12 hours" (Req. 465).
@@ -4685,7 +4769,7 @@ The date played of 2026-12-12 15:07:09 UTC is shown with ` 03:07:09 PM `.
 ## Test 384
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 127-130
+`tests/gui/global_tab.rs`, lines 128-131
 
 ### Purpose:
 Verify that a drop-down menu "Time zone" stands under "Time" (Req. 466).
@@ -4696,7 +4780,7 @@ With the tab clicked, `Time zone` is shown.
 ## Test 385
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 132-135
+`tests/gui/global_tab.rs`, lines 133-136
 
 ### Purpose:
 Verify that the first choice of "Time zone" is "UTC" (Req. 467).
@@ -4707,7 +4791,7 @@ The label of `Zone::choices()[0]` is `UTC`.
 ## Test 386
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 137-140
+`tests/gui/global_tab.rs`, lines 138-141
 
 ### Purpose:
 Verify that the second choice of "Time zone" is "Local" (Req. 468).
@@ -4718,7 +4802,7 @@ The label of `Zone::choices()[1]` is `Local`.
 ## Test 387
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 142-146
+`tests/gui/global_tab.rs`, lines 143-147
 
 ### Purpose:
 Verify that the whole hours from "UTC -12" to "UTC +12" follow "Local" in that order (Req. 469).
@@ -4729,7 +4813,7 @@ The choices after the second are the offsets -12 to 12 without 0, in that order.
 ## Test 388
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 148-151
+`tests/gui/global_tab.rs`, lines 149-152
 
 ### Purpose:
 Verify that a choice with a commonly known name is followed by that name in brackets (Req. 470).
@@ -4740,7 +4824,7 @@ The label of `Zone::Offset(2)` is `UTC +2 (EET)`.
 ## Test 389
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 153-156
+`tests/gui/global_tab.rs`, lines 154-157
 
 ### Purpose:
 Verify that "UTC" is chosen when no setting has been saved (Req. 471).
@@ -4751,7 +4835,7 @@ Verify that "UTC" is chosen when no setting has been saved (Req. 471).
 ## Test 390
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 158-161
+`tests/gui/global_tab.rs`, lines 159-162
 
 ### Purpose:
 Verify that a date played is shown in the time zone chosen (Req. 472).
@@ -4762,7 +4846,7 @@ In UTC +3, the date played of 12:00:00 UTC is shown with ` 15:00:00 `.
 ## Test 391
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 163-166
+`tests/gui/global_tab.rs`, lines 164-167
 
 ### Purpose:
 Verify that the time zone of "Local" is that of the user's computer (Req. 473).
@@ -4773,7 +4857,7 @@ A date played in January shows the time of day that `chrono::Local` gives for it
 ## Test 392
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 168-171
+`tests/gui/global_tab.rs`, lines 169-172
 
 ### Purpose:
 Verify that a drop-down menu "Date" stands under "Time" (Req. 474).
@@ -4784,7 +4868,7 @@ With the tab clicked, `Date` is shown.
 ## Test 393
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 173-176
+`tests/gui/global_tab.rs`, lines 174-177
 
 ### Purpose:
 Verify that the first choice of "Date" is "YYYY-MM-DD" (Req. 475).
@@ -4795,7 +4879,7 @@ The label of `DateForm::ALL[0]` is `YYYY-MM-DD`.
 ## Test 394
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 178-182
+`tests/gui/global_tab.rs`, lines 179-183
 
 ### Purpose:
 Verify that the other choices of "Date" are "DD/MM/YYYY", "MM/DD/YYYY" and "DD.MM.YYYY" (Req. 476).
@@ -4806,7 +4890,7 @@ The labels after the first are `DD/MM/YYYY`, `MM/DD/YYYY`, `DD.MM.YYYY`.
 ## Test 395
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 184-187
+`tests/gui/global_tab.rs`, lines 185-188
 
 ### Purpose:
 Verify that "YYYY-MM-DD" is chosen when no setting has been saved (Req. 477).
@@ -4817,7 +4901,7 @@ Verify that "YYYY-MM-DD" is chosen when no setting has been saved (Req. 477).
 ## Test 396
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 189-193
+`tests/gui/global_tab.rs`, lines 190-194
 
 ### Purpose:
 Verify that a date played is shown in the form chosen in "Date" (Req. 478).
@@ -4828,7 +4912,7 @@ Verify that a date played is shown in the form chosen in "Date" (Req. 478).
 ## Test 397
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 195-198
+`tests/gui/global_tab.rs`, lines 196-199
 
 ### Purpose:
 Verify that the "Global" tab has a header "UI" (Req. 479).
@@ -4839,7 +4923,7 @@ With the tab clicked, `UI` is shown.
 ## Test 398
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 200-205
+`tests/gui/global_tab.rs`, lines 201-206
 
 ### Purpose:
 Verify that the radio buttons "Brief" and "Verbose" stand after the text "Labels" (Req. 480).
@@ -4850,7 +4934,7 @@ The left of both `Brief` and `Verbose` is right of the right of `Labels`.
 ## Test 399
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 207-210
+`tests/gui/global_tab.rs`, lines 208-211
 
 ### Purpose:
 Verify that "Brief" is chosen when no setting has been saved (Req. 481).
@@ -4861,7 +4945,7 @@ Verify that "Brief" is chosen when no setting has been saved (Req. 481).
 ## Test 400
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 212-215
+`tests/gui/global_tab.rs`, lines 213-216
 
 ### Purpose:
 Verify that a game type is written out with "Verbose" (Req. 482).
@@ -4872,7 +4956,7 @@ The "Game type" cell of a game of RM has the text `Random Map`.
 ## Test 401
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 217-220
+`tests/gui/global_tab.rs`, lines 218-221
 
 ### Purpose:
 Verify that "APM" is written "Actions per minute" with "Verbose" (Req. 483).
@@ -4883,7 +4967,7 @@ Verify that "APM" is written "Actions per minute" with "Verbose" (Req. 483).
 ## Test 402
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 222-225
+`tests/gui/global_tab.rs`, lines 223-226
 
 ### Purpose:
 Verify that the sizes of a team format are joined by " vs " with "Verbose" (Req. 484).
@@ -4894,7 +4978,7 @@ The "Team format" cell of a game of two players has the text `1 vs 1`.
 ## Test 403
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 227-232
+`tests/gui/global_tab.rs`, lines 228-233
 
 ### Purpose:
 Verify that "Global" stands directly before "Downloads" (Req. 485).
@@ -4905,7 +4989,7 @@ The right of the tab `Global` is left of the left of the tab `Downloads`.
 ## Test 404
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 234-237
+`tests/gui/global_tab.rs`, lines 235-238
 
 ### Purpose:
 Verify that the choices under "Time" hold for a date played in the recording list (Req. 486).
@@ -4916,7 +5000,7 @@ With "12 hours", the "Date played" cell of a recording played at 15:07:09 UTC ho
 ## Test 405
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 239-243
+`tests/gui/global_tab.rs`, lines 240-244
 
 ### Purpose:
 Verify that the choices under "Time" hold for a date played in the detail pane (Req. 487).
@@ -4927,7 +5011,7 @@ With "12 hours", the "Date played" row of `match_cells` holds `PM`.
 ## Test 406
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 245-248
+`tests/gui/global_tab.rs`, lines 246-249
 
 ### Purpose:
 Verify that a CSV file gives a date played as "YYYY-MM-DD", in 24 hours and in UTC (Req. 488).
@@ -4938,7 +5022,7 @@ The CSV text of a recording played then holds `2026-12-12 15:07:09 UTC`.
 ## Test 407
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 250-258
+`tests/gui/global_tab.rs`, lines 251-259
 
 ### Purpose:
 Verify that a report's text gives a date played as "YYYY-MM-DD", in 24 hours and in UTC (Req. 489).
@@ -4949,7 +5033,7 @@ The text of a "Custom" report holds `Date: 2026-12-12, Time: 15:07:09 UTC`.
 ## Test 408
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 260-263
+`tests/gui/global_tab.rs`, lines 261-264
 
 ### Purpose:
 Verify that a date played is followed by the commonly known name of its time zone (Req. 490).
@@ -4960,7 +5044,7 @@ In UTC +2 in December, the date played ends with ` EET`.
 ## Test 409
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 265-268
+`tests/gui/global_tab.rs`, lines 266-269
 
 ### Purpose:
 Verify that a date played in a time zone without a commonly known name is followed by its offset (Req. 491).
@@ -4971,7 +5055,7 @@ In UTC +11, the date played ends with ` UTC +11`.
 ## Test 410
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 270-276
+`tests/gui/global_tab.rs`, lines 271-277
 
 ### Purpose:
 Verify that the time zones have the commonly known names of the requirement (Req. 492).
@@ -4982,7 +5066,7 @@ The eighteen offsets named give HST to NZST in their order; a failure shows both
 ## Test 411
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 278-281
+`tests/gui/global_tab.rs`, lines 279-282
 
 ### Purpose:
 Verify that the choices of "Time zone" do not include "UTC +0" (Req. 493).
@@ -4993,7 +5077,7 @@ Verify that the choices of "Time zone" do not include "UTC +0" (Req. 493).
 ## Test 412
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 283-286
+`tests/gui/global_tab.rs`, lines 284-287
 
 ### Purpose:
 Verify that a checkbox "Account for daylight savings" stands under "Time" (Req. 494).
@@ -5004,7 +5088,7 @@ With the tab clicked, `Account for daylight savings` is shown.
 ## Test 413
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 288-291
+`tests/gui/global_tab.rs`, lines 289-292
 
 ### Purpose:
 Verify that "Account for daylight savings" is ticked when no setting has been saved (Req. 495).
@@ -5015,7 +5099,7 @@ Verify that "Account for daylight savings" is ticked when no setting has been sa
 ## Test 414
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 293-296
+`tests/gui/global_tab.rs`, lines 294-297
 
 ### Purpose:
 Verify that a date played in the summer time of the time zone is shown in it while the checkbox is ticked (Req. 496).
@@ -5026,7 +5110,7 @@ In UTC +2, the date played of 1 July 12:00:00 UTC is shown with ` 15:00:00 `.
 ## Test 415
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 298-301
+`tests/gui/global_tab.rs`, lines 299-302
 
 ### Purpose:
 Verify that a date played is shown in the standard time of the time zone while the checkbox is unticked (Req. 497).
@@ -5037,7 +5121,7 @@ In UTC +2, unticked, the date played of 1 July 12:00:00 UTC is shown with ` 14:0
 ## Test 416
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 303-306
+`tests/gui/global_tab.rs`, lines 304-307
 
 ### Purpose:
 Verify that "N/A" is written "Not available" with "Verbose" (Req. 498).
@@ -5048,7 +5132,7 @@ Verify that "N/A" is written "Not available" with "Verbose" (Req. 498).
 ## Test 417
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 308-311
+`tests/gui/global_tab.rs`, lines 309-312
 
 ### Purpose:
 Verify that the choice of labels does not change a CSV file (Req. 499).
@@ -5059,7 +5143,7 @@ The CSV text of a game of RM holds `,RM,`.
 ## Test 418
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 313-316
+`tests/gui/global_tab.rs`, lines 314-317
 
 ### Purpose:
 Verify that the summer time of CET and EET runs between the last Sundays of March and October at 01:00 UTC (Req. 501).
@@ -5070,7 +5154,7 @@ In UTC +2 in 2026, the second before and the second of each turn give EET, EEST,
 ## Test 419
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 318-321
+`tests/gui/global_tab.rs`, lines 319-322
 
 ### Purpose:
 Verify that the summer time of North America runs from the second Sunday of March to the first of November (Req. 502).
@@ -5081,7 +5165,7 @@ In UTC -5 in 2026, the second before and the second of each turn give EST, EDT, 
 ## Test 420
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 323-326
+`tests/gui/global_tab.rs`, lines 324-327
 
 ### Purpose:
 Verify that the summer time of AEST runs from the first Sunday of October to the first Sunday of April (Req. 503).
@@ -5092,7 +5176,7 @@ In UTC +10 in 2026, the second before and the second of each turn give AEDT, AES
 ## Test 421
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 328-331
+`tests/gui/global_tab.rs`, lines 329-332
 
 ### Purpose:
 Verify that the summer time of NZST runs from the last Sunday of September to the first Sunday of April (Req. 504).
@@ -5103,7 +5187,7 @@ In UTC +12 in 2026, the second before and the second of each turn give NZDT, NZS
 ## Test 422
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 333-337
+`tests/gui/global_tab.rs`, lines 334-338
 
 ### Purpose:
 Verify that a choice of "Time zone" that the requirements do not name has no summer time (Req. 505).
@@ -5114,7 +5198,7 @@ Of the whole hours, only -9 to -4, 1, 2, 10 and 12 have summer time; a failure s
 ## Test 423
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 339-343
+`tests/gui/global_tab.rs`, lines 340-344
 
 ### Purpose:
 Verify that a date played shown in summer time is followed by the summer name of its time zone (Req. 506).
@@ -5125,7 +5209,7 @@ The ten time zones with summer time give AKDT to NZDT in their order; a failure 
 ## Test 424
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 345-348
+`tests/gui/global_tab.rs`, lines 346-349
 
 ### Purpose:
 Verify that "Local", while ticked, shows a date played in the computer's time, summer time included (Req. 507).
@@ -5136,7 +5220,7 @@ A date played on 1 July shows the time of day that `chrono::Local` gives for it.
 ## Test 425
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 350-354
+`tests/gui/global_tab.rs`, lines 351-355
 
 ### Purpose:
 Verify that a date played is shown in the standard time of the computer with "Local" while unticked (Req. 508).
@@ -5147,7 +5231,7 @@ A date played on 1 July shows the time of day of the lesser offset of January an
 ## Test 426
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 356-361
+`tests/gui/global_tab.rs`, lines 357-362
 
 ### Purpose:
 Verify that a date played is followed by the name of its offset with "Local" (Req. 509).
@@ -5158,7 +5242,7 @@ Unticked, "Local" shows a date played as the whole hour of the computer's standa
 ## Test 427
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 363-366
+`tests/gui/global_tab.rs`, lines 364-367
 
 ### Purpose:
 Verify that the checkbox of daylight savings is disabled while the time zone chosen has no summer time (Req. 510).
@@ -5169,7 +5253,7 @@ Verify that the checkbox of daylight savings is disabled while the time zone cho
 ## Test 428
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 368-371
+`tests/gui/global_tab.rs`, lines 369-372
 
 ### Purpose:
 Verify that a checkbox "Show seconds" stands under "Time" (Req. 511).
@@ -5180,7 +5264,7 @@ With the tab clicked, `Show seconds` is shown.
 ## Test 429
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 373-376
+`tests/gui/global_tab.rs`, lines 374-377
 
 ### Purpose:
 Verify that "Show seconds" is ticked when no setting has been saved (Req. 512).
@@ -5191,7 +5275,7 @@ Verify that "Show seconds" is ticked when no setting has been saved (Req. 512).
 ## Test 430
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 378-381
+`tests/gui/global_tab.rs`, lines 379-382
 
 ### Purpose:
 Verify that the time of day of a date played is shown without its seconds while "Show seconds" is unticked (Req. 513).
@@ -5202,7 +5286,7 @@ The date played of 12:28:56 UTC ends with ` 12:28 UTC`.
 ## Test 431
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 383-386
+`tests/gui/global_tab.rs`, lines 384-387
 
 ### Purpose:
 Verify that "Show seconds" does not change how a game length is shown (Req. 514).
@@ -5213,7 +5297,7 @@ Unticked, the "Length" cell of a recording of one second has the text `00:00:01`
 ## Test 432
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 388-391
+`tests/gui/global_tab.rs`, lines 389-392
 
 ### Purpose:
 Verify that no choice under "Time" changes how a game length is shown (Req. 515).
@@ -5224,7 +5308,7 @@ With every choice of time changed, the "Length" cell has the text `00:00:01`.
 ## Test 433
 
 ### File residence:
-`tests/gui/global_tab.rs`, lines 393-396
+`tests/gui/global_tab.rs`, lines 394-397
 
 ### Purpose:
 Verify that no choice under "Time" changes how the time of a chat message is shown (Req. 516).
@@ -5246,6 +5330,930 @@ With a recording selected, "arena" then "zzz" typed leave no recording shown: `A
 ## Test 435
 
 ### File residence:
+`tests/players_and_chat.rs`, lines 195-198
+
+### Purpose:
+Verify that a player who typed the cheat code "i r winner" won (Draft Req. 517).
+
+### Assertion expectation:
+In a match with cheats, after player 1 typed cheat 114, the outcome of player 1 is shown as `Won`.
+
+## Test 436
+
+### File residence:
+`tests/players_and_chat.rs`, lines 200-203
+
+### Purpose:
+Verify that the opponent of a player who typed "i r winner" lost (Draft Req. 518).
+
+### Assertion expectation:
+In a match with cheats, after player 1 typed cheat 114, the outcome of player 2 is shown as `Lost`.
+
+## Test 437
+
+### File residence:
+`tests/players_and_chat.rs`, lines 205-208
+
+### Purpose:
+Verify that a player who typed the cheat code "black death" won (Draft Req. 519).
+
+### Assertion expectation:
+In a match with cheats, after player 1 typed cheat 105, the outcome of player 1 is shown as `Won`.
+
+## Test 438
+
+### File residence:
+`tests/players_and_chat.rs`, lines 210-213
+
+### Purpose:
+Verify that the opponent of a player who typed "black death" lost (Draft Req. 520).
+
+### Assertion expectation:
+In a match with cheats, after player 1 typed cheat 105, the outcome of player 2 is shown as `Lost`.
+
+## Test 439
+
+### File residence:
+`tests/players_and_chat.rs`, lines 215-218
+
+### Purpose:
+Verify that a cheat code decides no outcome in a match without cheats enabled (Draft Req. 547).
+
+### Assertion expectation:
+In a match without cheats, after player 1 typed cheat 114, the outcome of player 1 is shown as `N/A`.
+
+## Test 440
+
+### File residence:
+`tests/raw/raw_menu.rs`, lines 12-15
+
+### Purpose:
+Verify that the "File" menu has the item "Export raw text" (Req. 525).
+
+### Assertion expectation:
+With the "File" menu open, `Export raw text` is shown.
+
+## Test 441
+
+### File residence:
+`tests/raw/raw_menu.rs`, lines 21-29
+
+### Purpose:
+Verify that "Export raw text" stands directly after "Export players" (Req. 526).
+
+### Assertion expectation:
+The first item below `Export players` in the "File" menu is `Export raw text`.
+
+## Test 442
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 50-53
+
+### Purpose:
+Verify that "Export raw text" has nothing to export while no recording is selected (Req. 527).
+
+### Assertion expectation:
+`raw_export` of a collection with no selected recording is `None`, which disables the item.
+
+## Test 443
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 55-61
+
+### Purpose:
+Verify that "Export raw text" gives the text of the selected recording (Req. 528).
+
+### Assertion expectation:
+The file that `raw_export` saves holds `raw_text` of the selected recording's file.
+
+## Test 444
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 63-66
+
+### Purpose:
+Verify that the text file is proposed under the recording's file name with ".txt" (Req. 529).
+
+### Assertion expectation:
+For the selected `game.aoe2record`, the name of `raw_export` is `game.txt`.
+
+## Test 445
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 68-71
+
+### Purpose:
+Verify that the text file starts with a part headed "Header" (Req. 530).
+
+### Assertion expectation:
+The first line of the raw text is `Header`.
+
+## Test 446
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 73-80
+
+### Purpose:
+Verify that the part "Header" gives each row of the detail pane's match data (Req. 531).
+
+### Assertion expectation:
+Each row of `match_rows` is a line of the raw text, as `label: value`; none is missing.
+
+## Test 447
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 82-85
+
+### Purpose:
+Verify that the part "Header" gives each player of the player table on a line (Req. 532).
+
+### Assertion expectation:
+The raw text of a recording of 2 players has 2 lines starting `Player: `.
+
+## Test 448
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 87-90
+
+### Purpose:
+Verify that the part "Header" says that the rest of the header is left out (Req. 533).
+
+### Assertion expectation:
+A line of the raw text is `The rest of the header is left out.`
+
+## Test 449
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 92-97
+
+### Purpose:
+Verify that the part "Body" stands after the part "Header" (Req. 534).
+
+### Assertion expectation:
+The line `Body` comes after the line `The rest of the header is left out.`
+
+## Test 450
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 99-102
+
+### Purpose:
+Verify that the part "Body" gives every operation of the body, one a line (Req. 535).
+
+### Assertion expectation:
+A body of 5 operations gives 5 lines that start with a game time.
+
+## Test 451
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 104-107
+
+### Purpose:
+Verify that the line of an operation starts with its game time to the millisecond (Req. 536).
+
+### Assertion expectation:
+A command after a sync of 1500 ms is on a line starting `00:00:01.500`.
+
+## Test 452
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 109-113
+
+### Purpose:
+Verify that the line of an operation names the operation's kind (Req. 537).
+
+### Assertion expectation:
+The lines name `action`, `sync`, `view lock`, `chat` and `postgame block`, in that order.
+
+## Test 453
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 115-118
+
+### Purpose:
+Verify that the line of an action gives the name of the player who gave it (Req. 538).
+
+### Assertion expectation:
+The line of a command of player 1 holds `Alice`.
+
+## Test 454
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 120-123
+
+### Purpose:
+Verify that the line of an action gives the name of a kind that is known (Req. 539).
+
+### Assertion expectation:
+The line of a resignation holds `resign`.
+
+## Test 455
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 125-128
+
+### Purpose:
+Verify that the line of an action gives the number of a kind that is not known (Req. 540).
+
+### Assertion expectation:
+The line of an action of kind 9 holds `kind 9`.
+
+## Test 456
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 130-133
+
+### Purpose:
+Verify that the line of an action gives its bytes as hexadecimal numbers (Req. 541).
+
+### Assertion expectation:
+The line of the resignation of player 2 ends with `0b 02 01 00 00`.
+
+## Test 457
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 135-138
+
+### Purpose:
+Verify that the line of a cheat code gives the cheat code's text (Req. 542).
+
+### Assertion expectation:
+The line of cheat 114 holds `cheat code "i r winner"`.
+
+## Test 458
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 140-143
+
+### Purpose:
+Verify that the line of a sync gives the milliseconds it moves the clock on (Req. 543).
+
+### Assertion expectation:
+The line of a sync of 28 ms ends with `+28 ms`.
+
+## Test 459
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 145-148
+
+### Purpose:
+Verify that the line of a chat gives the text of the chat (Req. 544).
+
+### Assertion expectation:
+The line of the chat message "gg" holds `"message":"gg"`.
+
+## Test 460
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 150-153
+
+### Purpose:
+Verify that the line of a view lock gives its bytes as hexadecimal numbers (Req. 545).
+
+### Assertion expectation:
+The line of a view lock of twelve bytes `01` ends with `01` twelve times.
+
+## Test 461
+
+### File residence:
+`tests/raw/raw_text.rs`, lines 155-158
+
+### Purpose:
+Verify that the line of the postgame block gives its bytes as hexadecimal numbers (Req. 546).
+
+### Assertion expectation:
+The line of the postgame block ends with `ce a4 59 b1 05 db 7b 43`.
+
+## Test 462
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 63-68
+
+### Purpose:
+Verify that the button "Filter" stands directly to the right of the search bar (Req. 548).
+
+### Assertion expectation:
+`Filter` starts right of the end of `Search`, with its middle within the search bar's height.
+
+## Test 463
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 70-73
+
+### Purpose:
+Verify that the button "Filter" opens a window titled "Filter" (Req. 549).
+
+### Assertion expectation:
+After a click on `Filter`, the text `Filter` is shown twice: the button and the title.
+
+## Test 464
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 75-78
+
+### Purpose:
+Verify that the "Filter" window has a header "Game length" (Req. 550).
+
+### Assertion expectation:
+After a click on `Filter`, `Game length` is shown.
+
+## Test 465
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 80-83
+
+### Purpose:
+Verify that the left knob of the slider sets the minimum game length (Req. 552).
+
+### Assertion expectation:
+A drag from a quarter of the slider towards its middle changes the left field from `00:00:00`.
+
+## Test 466
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 85-88
+
+### Purpose:
+Verify that the right knob of the slider sets the maximum game length (Req. 553).
+
+### Assertion expectation:
+A drag from three quarters of the slider towards its middle changes the right field from `100:00:00`.
+
+## Test 467
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 90-93
+
+### Purpose:
+Verify that the left end of the slider stands for the game length 00:00:00 (Req. 554).
+
+### Assertion expectation:
+`LengthFilter::seconds_at(0.0)` is 0.
+
+## Test 468
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 95-98
+
+### Purpose:
+Verify that the right end of the slider stands for the game length 100:00:00 (Req. 555).
+
+### Assertion expectation:
+`LengthFilter::seconds_at(1.0)` is 360000.
+
+## Test 469
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 100-103
+
+### Purpose:
+Verify that a text field left of the slider shows the minimum game length (Req. 556).
+
+### Assertion expectation:
+After a drag of the left knob, two game lengths are still shown, the minimum first from the left.
+
+## Test 470
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 105-109
+
+### Purpose:
+Verify that a text field right of the slider shows the maximum game length (Req. 557).
+
+### Assertion expectation:
+The game length furthest to the right in the "Filter" window is `100:00:00`.
+
+## Test 471
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 111-114
+
+### Purpose:
+Verify that a game length typed in the left text field becomes the minimum (Req. 558).
+
+### Assertion expectation:
+With `00:10:00` typed over the left field, the left field shows `00:10:00`.
+
+## Test 472
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 116-119
+
+### Purpose:
+Verify that a game length typed in the right text field becomes the maximum (Req. 559).
+
+### Assertion expectation:
+With `02:00:00` typed over the right field, the right field shows `02:00:00`.
+
+## Test 473
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 121-124
+
+### Purpose:
+Verify that the text fields show a game length as hours, minutes and seconds (Req. 560).
+
+### Assertion expectation:
+A minimum of 3723 seconds is shown as `01:02:03`.
+
+## Test 474
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 126-129
+
+### Purpose:
+Verify that the minimum game length is 00:00:00 when the application starts (Req. 561).
+
+### Assertion expectation:
+The minimum of a new collection is shown as `00:00:00`.
+
+## Test 475
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 131-134
+
+### Purpose:
+Verify that the maximum game length is 100:00:00 when the application starts (Req. 562).
+
+### Assertion expectation:
+The maximum of a new collection is shown as `100:00:00`.
+
+## Test 476
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 136-139
+
+### Purpose:
+Verify that a recording shorter than the minimum game length is not shown (Req. 563).
+
+### Assertion expectation:
+Of games of 1, 10 and 100 minutes, a minimum of 10 minutes shows the second and third.
+
+## Test 477
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 141-144
+
+### Purpose:
+Verify that a recording longer than the maximum game length is not shown (Req. 564).
+
+### Assertion expectation:
+Of games of 1, 10 and 100 minutes, a maximum of 10 minutes shows the first and second.
+
+## Test 478
+
+### File residence:
+`tests/filter/filter_by_length.rs`, lines 146-149
+
+### Purpose:
+Verify that a recording hidden by the game length filter stays held (Req. 565).
+
+### Assertion expectation:
+With two of three recordings hidden, 3 recordings are held.
+
+## Test 479
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 47-50
+
+### Purpose:
+Verify that a result given by ageofempires.com is the player's outcome (Req. 521).
+
+### Assertion expectation:
+With "Win" answered for Alice and no resignation in the recording, her outcome is `Won`.
+
+## Test 480
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 52-55
+
+### Purpose:
+Verify that resignations decide when ageofempires.com gives no result (Req. 522).
+
+### Assertion expectation:
+With no result answered and a resignation of Alice, her outcome is `Lost`.
+
+## Test 481
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 57-65
+
+### Purpose:
+Verify that the match of a recording fetched is the match that was fetched (Req. 523).
+
+### Assertion expectation:
+Fetching match 42 asks `GetMatchDetail` once with `"matchId":42`.
+
+## Test 482
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 67-71
+
+### Purpose:
+Verify that a file named "AgeIIDE_Replay_" and a number is asked for by that number (Req. 524).
+
+### Assertion expectation:
+Opening `AgeIIDE_Replay_7.aoe2record` asks with `"matchId":7`.
+
+## Test 483
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 73-76
+
+### Purpose:
+Verify that a result of ageofempires.com alone gives a recording no recorded winner (Req. 32).
+
+### Assertion expectation:
+With "Win" answered for Alice and no resignation, `has_winner` of the recording is false.
+
+## Test 484
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 78-83
+
+### Purpose:
+Verify that a win rate leaves out a recording with no recorded winner but a site result (Req. 88).
+
+### Assertion expectation:
+Of a win by the site alone and a recorded loss, the win rate of Alice is 0.0.
+
+## Test 485
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 85-88
+
+### Purpose:
+Verify that an answer with HTTP status 204 is told apart from every other answer (Req. 566).
+
+### Assertion expectation:
+`status_failure` of status 204 is `Failure::NoContent`.
+
+## Test 486
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 90-93
+
+### Purpose:
+Verify that "Drop/Disconnect" is "Yes" for a match answered with HTTP 204 and no content (Req. 566).
+
+### Assertion expectation:
+With `Failure::NoContent` answered for match 7, the column's value is `Yes`.
+
+## Test 487
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 95-98
+
+### Purpose:
+Verify that "Drop/Disconnect" is "No" for a match answered with a result (Req. 567).
+
+### Assertion expectation:
+With "Win" and "Loss" answered for match 7, the column's value is `No`.
+
+## Test 488
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 100-103
+
+### Purpose:
+Verify that "Drop/Disconnect" is "N/A" for a match answered with the text "null" (Req. 568).
+
+### Assertion expectation:
+With `null` answered for match 7, the column's value is `N/A`.
+
+## Test 489
+
+### File residence:
+`tests/outcome/site_outcome.rs`, lines 105-108
+
+### Purpose:
+Verify that "Drop/Disconnect" is "N/A" for a match that ageofempires.com gives no answer for (Req. 570).
+
+### Assertion expectation:
+With a failure "no network" for match 7, the column's value is `N/A`.
+
+## Test 490
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 40-43
+
+### Purpose:
+Verify that right-clicking a row shows a menu with "Open containing folder" (Req. 572, 573).
+
+### Assertion expectation:
+After a right click on "Arabia", "Open containing folder" is shown.
+
+## Test 491
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 45-48
+
+### Purpose:
+Verify that the menu has the item "View match in ageofempires.com" (Req. 574).
+
+### Assertion expectation:
+After a right click on "Arabia", "View match in ageofempires.com" is shown.
+
+## Test 492
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 50-53
+
+### Purpose:
+Verify that the menu has the item "View match in aoe2insights.com" (Req. 575).
+
+### Assertion expectation:
+After a right click on "Arabia", "View match in aoe2insights.com" is shown.
+
+## Test 493
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 55-58
+
+### Purpose:
+Verify that the menu has the item "View match in aoe2companion.com" (Req. 576).
+
+### Assertion expectation:
+After a right click on "Arabia", "View match in aoe2companion.com" is shown.
+
+## Test 494
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 60-65
+
+### Purpose:
+Verify that the items of the menu stand in the order of Requirements 573 to 576 (Req. 577).
+
+### Assertion expectation:
+The tops of the four items, in that order, rise strictly.
+
+## Test 495
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 67-73
+
+### Purpose:
+Verify that "Open containing folder" opens the folder with the file selected (Req. 578, 579).
+
+### Assertion expectation:
+`reveal` of a file is `explorer`, `/select,` and the file's path.
+
+## Test 496
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 75-79
+
+### Purpose:
+Verify that "View match in ageofempires.com" opens the match's page (Req. 580).
+
+### Assertion expectation:
+For match 42 the page is `.../stats/match-details/?matchId=42&game=age2&profileId=1001`.
+
+## Test 497
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 81-85
+
+### Purpose:
+Verify that "View match in aoe2insights.com" opens the match's page (Req. 581).
+
+### Assertion expectation:
+For match 42 the page is `https://www.aoe2insights.com/match/42/`.
+
+## Test 498
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 87-91
+
+### Purpose:
+Verify that "View match in aoe2companion.com" opens the match's page (Req. 582).
+
+### Assertion expectation:
+For match 42 the page is `https://www.aoe2companion.com/matches/42`.
+
+## Test 499
+
+### File residence:
+`tests/menu/recording_menu.rs`, lines 93-97
+
+### Purpose:
+Verify that a recording with no match ID has no page to view, so that its items are disabled (Req. 583).
+
+### Assertion expectation:
+For `a.aoe2record` the page of each of the three sites is `None`.
+
+## Test 500
+
+### File residence:
+`tests/report/chat_report.rs`, lines 89-93
+
+### Purpose:
+Verify that the choices are "Elo deflation", "Disconnect abuse", "Chat messages" and "Custom" (Req. 584).
+
+### Assertion expectation:
+The names of `Violation::ALL` are those four, in that order.
+
+## Test 501
+
+### File residence:
+`tests/report/chat_report.rs`, lines 95-99
+
+### Purpose:
+Verify that only the selected player's chat messages get a checkbox (Req. 585, 591, 606).
+
+### Assertion expectation:
+Of "hi" by Bob and "gg" and "noob" by Alice, `own` is false, true, true.
+
+## Test 502
+
+### File residence:
+`tests/report/chat_report.rs`, lines 101-104
+
+### Purpose:
+Verify that the chat messages are grouped by match (Req. 586).
+
+### Assertion expectation:
+Two recordings with chat give 2 groups.
+
+## Test 503
+
+### File residence:
+`tests/report/chat_report.rs`, lines 106-110
+
+### Purpose:
+Verify that a group is headed by the date and time its match was played (Req. 587).
+
+### Assertion expectation:
+The heading is `2025-10-31 09:22:09 UTC`.
+
+## Test 504
+
+### File residence:
+`tests/report/chat_report.rs`, lines 112-117
+
+### Purpose:
+Verify that the groups are in the order the matches were played (Req. 588).
+
+### Assertion expectation:
+Of "late" and "early", held in that order, the groups are `early.aoe2record`, `late.aoe2record`.
+
+## Test 505
+
+### File residence:
+`tests/report/chat_report.rs`, lines 119-122
+
+### Purpose:
+Verify that a chat message shows its time, its audience and its text (Req. 589, 590, 602).
+
+### Assertion expectation:
+The second line of the group is `[00:00:01] Alice (All): gg`.
+
+## Test 506
+
+### File residence:
+`tests/report/chat_report.rs`, lines 124-127
+
+### Purpose:
+Verify that the other players' chat messages are shown in their places, with their sender (Req. 603, 604).
+
+### Assertion expectation:
+The first line of the group is `[00:00:01] Bob (All): hi`.
+
+## Test 507
+
+### File residence:
+`tests/report/chat_report.rs`, lines 129-133
+
+### Purpose:
+Verify that a match in which the selected player sent no chat message is not shown (Req. 585).
+
+### Assertion expectation:
+A recording in which only Bob said "hi" gives no group.
+
+## Test 508
+
+### File residence:
+`tests/report/chat_report.rs`, lines 135-139
+
+### Purpose:
+Verify that a report for "Chat messages" includes only matches with a ticked chat message (Req. 593).
+
+### Assertion expectation:
+Of two recordings, one with a quoted message, 1 is included.
+
+## Test 509
+
+### File residence:
+`tests/report/chat_report.rs`, lines 141-144
+
+### Purpose:
+Verify that "Make report" with no chat message ticked says so and makes no report (Req. 594, 595).
+
+### Assertion expectation:
+The error is `no chat messages ticked`.
+
+## Test 510
+
+### File residence:
+`tests/report/chat_report.rs`, lines 146-151
+
+### Purpose:
+Verify that the body tells how many chat messages are quoted and names the zip file (Req. 596).
+
+### Assertion expectation:
+The third line is "The following 2 chat messages were sent by the reported player. You can find ...".
+
+## Test 511
+
+### File residence:
+`tests/report/chat_report.rs`, lines 153-157
+
+### Purpose:
+Verify that the body has one line for each match, as Requirement 200 describes (Req. 597).
+
+### Assertion expectation:
+The fifth line is `Match: 42, Date: 2025-10-31, Time: 09:22:09 UTC, Replay: AgeIIDE_Replay_42.aoe2record`.
+
+## Test 512
+
+### File residence:
+`tests/report/chat_report.rs`, lines 159-162
+
+### Purpose:
+Verify that a ticked chat message is quoted under the line of its match (Req. 598, 601).
+
+### Assertion expectation:
+The seventh line is `00:00:02 [All] "noob"`.
+
+## Test 513
+
+### File residence:
+`tests/report/chat_report.rs`, lines 164-167
+
+### Purpose:
+Verify that a quote names the player that the chat message was sent to (Req. 601).
+
+### Assertion expectation:
+The sixth line is `00:00:01 [To Bob] "psst"`.
+
+## Test 514
+
+### File residence:
+`tests/report/chat_report.rs`, lines 169-175
+
+### Purpose:
+Verify that Requirements 258 and 259 do not apply to a report for "Chat messages" (Req. 599).
+
+### Assertion expectation:
+`make_in_steps` with 1 match is `Ok`.
+
+## Test 515
+
+### File residence:
+`tests/report/chat_report.rs`, lines 177-180
+
+### Purpose:
+Verify that "Chat messages" has its tooltip (Req. 600).
+
+### Assertion expectation:
+The tooltip is "Report the ticked chat messages that the reported player sent."
+
+## Test 516
+
+### File residence:
+`tests/report/chat_report.rs`, lines 182-187
+
+### Purpose:
+Verify that "report.txt" for "Chat messages" starts with its subject (Req. 607).
+
+### Assertion expectation:
+The first line of "report.txt" is `Subject: Inappropriate chat messages`.
+
+## Test 517
+
+### File residence:
+`tests/report/chat_report.rs`, lines 189-192
+
+### Purpose:
+Verify that the text field "Subject" holds "Inappropriate chat messages" (Req. 608).
+
+### Assertion expectation:
+The subject of the report is `Inappropriate chat messages`.
+
+## Test 518
+
+### File residence:
+`tests/report/chat_report.rs`, lines 194-197
+
+### Purpose:
+Verify that a chat message of the selected player has a checkbox that ticks it; keeps `group` under CRAP 10 (Req. 591).
+
+### Assertion expectation:
+After a click on `[00:00:01] Alice (All): gg` in the drawn list, the recording's `quoted` is `[1]`.
+
+## Test 519
+
+### File residence:
 `tests/rules.rs`, lines 48-54
 
 ### Purpose:
@@ -5254,7 +6262,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 436
+## Test 520
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

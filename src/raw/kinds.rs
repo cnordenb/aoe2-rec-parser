@@ -1,0 +1,51 @@
+const KINDS: [(u8, &str); 42] = [
+    (0, "order"),
+    (1, "stop"),
+    (2, "work"),
+    (3, "move"),
+    (4, "create"),
+    (5, "add attribute"),
+    (6, "give attribute"),
+    (10, "AI order"),
+    (11, "resign"),
+    (15, "spectate"),
+    (16, "add waypoint"),
+    (18, "stance"),
+    (19, "guard"),
+    (20, "follow"),
+    (21, "patrol"),
+    (23, "formation"),
+    (27, "save"),
+    (31, "group multi waypoints"),
+    (32, "chapter"),
+    (33, "attack move"),
+    (35, "retreat"),
+    (38, "autoscout"),
+    (41, "transform"),
+    (43, "ratha ability"),
+    (45, "multi gather point"),
+    (53, "AI command"),
+    (100, "make"),
+    (101, "research"),
+    (102, "build"),
+    (103, "game"),
+    (105, "wall"),
+    (106, "delete"),
+    (107, "attack ground"),
+    (108, "tribute"),
+    (110, "repair"),
+    (111, "ungarrison"),
+    (112, "multiqueue"),
+    (114, "gate"),
+    (115, "flare"),
+    (117, "special"),
+    (119, "queue"),
+    (120, "gather point"),
+];
+const LATER_KINDS: [(u8, &str); 6] =
+    [(122, "sell"), (123, "buy"), (126, "drop relic"), (127, "town bell"), (128, "back to work"), (129, "queue")];
+
+pub fn kind_name(kind: u8) -> String {
+    let known = KINDS.iter().chain(&LATER_KINDS).find(|(number, _)| *number == kind);
+    known.map_or_else(|| format!("kind {kind}"), |(_, name)| String::from(*name))
+}

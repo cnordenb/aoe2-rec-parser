@@ -1,6 +1,7 @@
 use std::fmt;
 use std::path::PathBuf;
 
+use super::chat_log::quoted;
 use super::steps::failed;
 use super::text::report_text;
 use super::writing::{zip_count, zip_names};
@@ -14,13 +15,14 @@ const FORBIDDEN: [char; 9] = ['<', '>', ':', '"', '/', '\u{5c}', '|', '?', '*'];
 pub enum Violation {
     EloDeflation,
     DisconnectAbuse,
+    ChatMessages,
     Custom,
 }
 
 impl Violation {
-    pub const ALL: [Self; 3] = [Self::EloDeflation, Self::DisconnectAbuse, Self::Custom];
+    pub const ALL: [Self; 4] = [Self::EloDeflation, Self::DisconnectAbuse, Self::ChatMessages, Self::Custom];
 
-    const NAMES: [&str; 3] = ["Elo deflation", "Disconnect abuse", "Custom"];
+    const NAMES: [&str; 4] = ["Elo deflation", "Disconnect abuse", "Chat messages", "Custom"];
 
     pub fn name(self) -> &'static str {
         Self::NAMES[self as usize]
@@ -32,16 +34,21 @@ impl Violation {
             Self::DisconnectAbuse => {
                 "Report every ranked match found with no recorded winner in which the reported player played."
             }
+            Self::ChatMessages => "Report the ticked chat messages that the reported player sent.",
             Self::Custom => "Report the ticked matches in which the reported player played.",
         }
     }
 
     fn subject(self) -> &'static str {
-        if self == Self::Custom { "" } else { self.name() }
+        match self {
+            Self::Custom => "",
+            Self::ChatMessages => "Inappropriate chat messages",
+            _ => self.name(),
+        }
     }
 
     pub(super) fn least_included(self) -> usize {
-        if self == Self::Custom { 1 } else { LEAST_INCLUDED }
+        if matches!(self, Self::Custom | Self::ChatMessages) { 1 } else { LEAST_INCLUDED }
     }
 
     fn broken_by(self, player: &Player, held: &Held) -> bool {
@@ -51,7 +58,8 @@ impl Violation {
                 let short = recording.length.millis() < TEN_MINUTES;
                 recording.settings.ranked && short && player.outcome == Some(Outcome::Lost)
             }
-            Self::DisconnectAbuse => recording.settings.ranked && !recording.has_winner(),
+            Self::DisconnectAbuse => recording.settings.ranked && recording.dropped == Some(true),
+            Self::ChatMessages => !quoted(held).is_empty(),
             Self::Custom => held.ticked,
         }
     }
@@ -64,6 +72,7 @@ impl fmt::Display for NoViolations {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self.0 {
             Violation::Custom => write!(f, "no ticked matches with the selected player"),
+            Violation::ChatMessages => write!(f, "no chat messages ticked"),
             _ => write!(f, "no violating matches found"),
         }
     }

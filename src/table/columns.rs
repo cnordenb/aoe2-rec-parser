@@ -77,10 +77,10 @@ fn has_chats(recording: &Recording) -> Cell {
 }
 
 fn dropped(recording: &Recording) -> Cell {
-    if recording.has_winner() {
-        Cell::marked(Icon::CONNECT_GOOD, "No")
-    } else {
-        Cell::marked(Icon::CONNECT_VERY_SLOW, "Yes")
+    match recording.dropped {
+        Some(false) => Cell::marked(Icon::CONNECT_GOOD, "No"),
+        Some(true) => Cell::marked(Icon::CONNECT_VERY_SLOW, "Yes"),
+        None => Cell::marked(Icon::NOT_AVAILABLE, "N/A"),
     }
 }
 

@@ -45,6 +45,7 @@ pub struct Server {
     pub too_many_left: usize,
     pub list_too_many: usize,
     pub name: Option<String>,
+    pub detail: Value,
 }
 
 impl Server {
@@ -60,6 +61,7 @@ impl Server {
             too_many_left: usize::MAX,
             list_too_many: 0,
             name: None,
+            detail: json!({ "playerList": [] }),
         }
     }
 
@@ -89,6 +91,7 @@ impl Server {
             _ if url.contains("aoe2companion") => Ok(empty),
             _ if url.contains("GetFullStats") => Ok(full.to_string().into_bytes()),
             _ if url.contains("GetMatchList") => Ok(results.to_string().into_bytes()),
+            _ if url.contains("GetMatchDetail") => Ok(self.detail.to_string().into_bytes()),
             _ => self.recording(url),
         }
     }

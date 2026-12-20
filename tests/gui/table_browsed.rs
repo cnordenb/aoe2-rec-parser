@@ -28,7 +28,7 @@ fn with_carol(game: Game) -> Game {
 
 fn held(file: &str, game: &Game, operations: &[Vec<u8>]) -> Held {
     let recording = parse(&recording(game, operations)).unwrap();
-    Held { file: String::from(file), path: PathBuf::new(), recording, ticked: false }
+    Held { file: String::from(file), path: PathBuf::new(), recording, ticked: false, quoted: Vec::new() }
 }
 
 fn list(games: &[Game]) -> Collection {

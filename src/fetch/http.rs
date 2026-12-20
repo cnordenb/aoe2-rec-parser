@@ -80,6 +80,7 @@ fn retry_at(header: &str, now: u32) -> Option<RetryAt> {
 
 pub fn status_failure(status: u16, retry_after: Option<&str>, now: u32) -> Option<Failure> {
     match status {
+        204 => Some(Failure::NoContent),
         404 => Some(Failure::NotFound),
         429 => Some(Failure::TooMany(retry_after.and_then(|header| retry_at(header, now)))),
         _ => None,

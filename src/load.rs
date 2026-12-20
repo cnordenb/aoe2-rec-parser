@@ -39,7 +39,8 @@ pub fn load(path: &Path) -> Result<Recording, LoadError> {
 }
 
 pub fn load_held(path: &Path) -> Result<Held, LoadError> {
-    load(path).map(|recording| Held { file: file_name(path), path: path.to_path_buf(), recording, ticked: false })
+    let (file, path) = (file_name(path), path.to_path_buf());
+    load(&path).map(|recording| Held { file, path, recording, ticked: false, quoted: Vec::new() })
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -48,6 +49,7 @@ pub struct Held {
     pub path: PathBuf,
     pub recording: Recording,
     pub ticked: bool,
+    pub quoted: Vec<usize>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -103,6 +105,7 @@ pub struct Collection {
     arrival: Arrival,
     pub selected: Option<usize>,
     pub search: String,
+    pub length: crate::LengthFilter,
     pub player: Option<crate::Selected>,
     pub streaks: std::collections::HashMap<u32, crate::Streak>,
 }

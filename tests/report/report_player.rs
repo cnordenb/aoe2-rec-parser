@@ -18,7 +18,12 @@ fn saved(dir: &str, name: &str, game: &Game, operations: &[Vec<u8>]) -> Held {
     let path = folder(dir).join(format!("{name}.aoe2record"));
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, recording(game, operations)).unwrap();
-    load_held(&path).unwrap()
+    answered(load_held(&path).unwrap(), true)
+}
+
+fn answered(mut held: Held, dropped: bool) -> Held {
+    held.recording.dropped = Some(dropped);
+    held
 }
 
 fn ranked() -> Game {
@@ -45,7 +50,7 @@ fn included(held: &[Held], violation: Violation) -> usize {
 }
 
 fn short_loss(dir: &str, name: &str, game: &Game) -> Held {
-    saved(dir, name, game, &[sync(SHORT), resign(1)])
+    answered(saved(dir, name, game, &[sync(SHORT), resign(1)]), false)
 }
 
 fn written(report: &Report, dir: &str) -> String {
@@ -93,7 +98,7 @@ fn test_172_elo_deflation_includes_only_matches_the_player_lost() {
 }
 
 #[test]
-fn test_173_disconnect_abuse_includes_only_matches_with_no_recorded_winner() {
+fn test_173_disconnect_abuse_includes_only_matches_whose_drop_disconnect_is_yes() {
     let held = [saved("disconnect", "a", &ranked(), &[sync(SHORT)]), short_loss("disconnect", "b", &ranked())];
     assert_eq!(included(&held, Violation::DisconnectAbuse), 1);
 }

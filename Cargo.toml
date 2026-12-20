@@ -94,6 +94,31 @@ path = "tests/synthetic/old_patches.rs"
 name = "rows_shown"
 path = "tests/gui/table_columns.rs"
 
+[[test]]
+name = "saved_raw_menu"
+path = "tests/raw/raw_menu.rs"
+
+[[test]]
+name = "saved_raw_text"
+path = "tests/raw/raw_text.rs"
+
+[[test]]
+name = "shown_by_length"
+path = "tests/filter/filter_by_length.rs"
+
+[[test]]
+name = "won_by_site"
+path = "tests/outcome/site_outcome.rs"
+
+
+[[test]]
+name = "won_row_menu"
+path = "tests/menu/recording_menu.rs"
+
+[[test]]
+name = "written_chat_report"
+path = "tests/report/chat_report.rs"
+
 [build-dependencies]
 image = { version = "0.25", default-features = false, features = ["png"] }
 winresource = "0.1.34"

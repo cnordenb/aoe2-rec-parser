@@ -42,7 +42,9 @@ fn one_ticked(dir: &str) -> Report {
 
 #[test]
 fn test_214_disconnect_abuse_includes_only_ranked_matches() {
-    let held = [saved("dc", "a", &Game::default(), &[sync(SHORT)]), saved("dc", "b", &ranked_at(0), &[sync(SHORT)])];
+    let unranked = saved("dc", "a", &Game::default(), &[sync(SHORT)]);
+    let mut held = [unranked, saved("dc", "b", &ranked_at(0), &[sync(SHORT)])];
+    held.iter_mut().for_each(|held| held.recording.dropped = Some(true));
     let report = make_report(&held, &alice(), &SteamId::Missing, Violation::DisconnectAbuse, None).unwrap();
     assert_eq!(report.recordings.len(), 1);
 }

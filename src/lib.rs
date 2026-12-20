@@ -4,6 +4,10 @@ mod fetch {
     pub mod count;
     pub mod fetching;
     pub mod http;
+    pub mod results {
+        pub mod match_pages;
+        pub mod match_result;
+    }
     pub mod sources;
     pub mod steam;
     pub mod streak;
@@ -13,6 +17,9 @@ mod format;
 mod load;
 pub mod gui {
     pub mod detail;
+    pub mod filters {
+        pub mod length_window;
+    }
     pub mod dialogs {
         pub mod help;
         pub mod icons;
@@ -24,7 +31,13 @@ pub mod gui {
     }
     pub mod list;
     pub mod loader;
+    pub mod menus {
+        pub mod row_menu;
+    }
     pub mod panel;
+    pub mod reporting {
+        pub mod chat_list;
+    }
     pub mod steam_ids;
     pub mod window;
 }
@@ -35,15 +48,21 @@ mod table {
     pub mod clock;
     pub mod columns;
     pub mod global;
+    pub mod length_filter;
     pub mod pictures;
 }
 mod report {
+    pub mod chat_log;
     pub mod steps;
     pub mod text;
     pub mod violations;
     pub mod writing;
 }
 mod parse;
+mod raw {
+    pub mod kinds;
+    pub mod listing;
+}
 
 use std::fmt;
 
@@ -53,6 +72,8 @@ pub use fetch::count::{FetchCount, FetchDelay};
 pub use fetch::fetching::{
     Arrived, Ask, Batch, Failure, FetchError, Loaded, Request, RetryAt, Streak, Tell, Told, fetch,
 };
+pub use fetch::results::match_pages::{Site, reveal};
+pub use fetch::results::match_result::load_decided;
 pub use fetch::sources::FetchKind;
 pub use fetch::http::{AutoRetry, Pacing, cancellable, getter, retrying, status_failure};
 pub use fetch::steam::{SteamId, steam_id};
@@ -67,8 +88,11 @@ pub use table::browsing::TickBy;
 pub use table::clock::{DateForm, Hours, Time, Zone};
 pub use table::columns::{Cell, Column};
 pub use table::global::{Global, Labels};
+pub use table::length_filter::LengthFilter;
 pub use table::pictures::Icon;
 pub use parse::parse;
+pub use raw::listing::{RawExport, raw_text};
+pub use report::chat_log::{ChatGroup, ChatLine, chat_log};
 pub use report::steps::{Step, make_in_steps};
 pub use report::violations::{NoViolations, Report, Violation, make_report};
 pub use report::writing::Written;
@@ -140,6 +164,8 @@ pub struct Recording {
     pub settings: Settings,
     pub players: Vec<Player>,
     pub chat: Vec<ChatMessage>,
+    pub recorded_winner: Vec<u8>,
+    pub dropped: Option<bool>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -340,12 +366,13 @@ impl Recording {
 
     fn winner(&self) -> Option<String> {
         let teams = self.teams();
-        let index = teams.iter().position(|team| team.iter().any(|player| player.outcome == Some(Outcome::Won)))?;
+        let won = |player: &&Player| self.recorded_winner.contains(&player.number);
+        let index = teams.iter().position(|team| team.iter().any(won))?;
         Some(if let [only] = teams[index][..] { only.name.clone() } else { team_name(index) })
     }
 
     pub fn has_winner(&self) -> bool {
-        self.players.iter().any(|player| player.outcome == Some(Outcome::Won))
+        !self.recorded_winner.is_empty()
     }
 
     pub fn ranked_text(&self) -> &'static str {

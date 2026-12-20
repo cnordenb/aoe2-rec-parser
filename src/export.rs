@@ -1,4 +1,4 @@
-use crate::{Column, Held, shown};
+use crate::{Column, Held, Recording, shown};
 
 const BYTE_ORDER_MARK: char = '\u{feff}';
 const PLAYER_HEADINGS: [&str; 10] =
@@ -36,16 +36,13 @@ pub fn recordings_csv(held: &[Held]) -> String {
     document(headings, rows.collect())
 }
 
-fn player_rows(held: &Held) -> Vec<Vec<String>> {
-    let game = &held.recording;
+pub fn player_values(game: &Recording) -> Vec<Vec<String>> {
     let teams = game.teams();
     let numbered =
         teams.iter().enumerate().flat_map(|(index, team)| team.iter().map(move |player| (index + 1, *player)));
     numbered
         .map(|(team, player)| {
             vec![
-                held.file.clone(),
-                game.played_at.to_string(),
                 team.to_string(),
                 player.name.clone(),
                 shown(player.colour.map(|colour| colour.name)),
@@ -57,6 +54,12 @@ fn player_rows(held: &Held) -> Vec<Vec<String>> {
             ]
         })
         .collect()
+}
+
+fn player_rows(held: &Held) -> Vec<Vec<String>> {
+    let game = &held.recording;
+    let named = [held.file.clone(), game.played_at.to_string()];
+    player_values(game).into_iter().map(|values| named.iter().cloned().chain(values).collect()).collect()
 }
 
 pub fn players_csv(held: &[Held]) -> String {

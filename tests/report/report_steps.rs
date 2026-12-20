@@ -16,7 +16,9 @@ fn disconnects(dir: &str, count: usize) -> Vec<Held> {
     let saved = |n: usize| {
         let path = folder(dir).join(format!("m{n}.aoe2record"));
         std::fs::write(&path, recording(&Game { ranked: 1, ..Game::default() }, &[sync(60_000)])).unwrap();
-        load_held(&path).unwrap()
+        let mut held = load_held(&path).unwrap();
+        held.recording.dropped = Some(true);
+        held
     };
     (0..count).map(saved).collect()
 }

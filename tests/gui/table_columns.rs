@@ -39,7 +39,8 @@ fn icon(cell: Cell) -> &'static str {
 fn held(file: &str, commands: usize) -> Held {
     let mut operations = vec![sync(60_000)];
     operations.resize(commands + 1, command(1));
-    Held { file: String::from(file), path: PathBuf::new(), recording: read(&operations), ticked: false }
+    let recording = read(&operations);
+    Held { file: String::from(file), path: PathBuf::new(), recording, ticked: false, quoted: Vec::new() }
 }
 
 fn table_tab() -> Driver {

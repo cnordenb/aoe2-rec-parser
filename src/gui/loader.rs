@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 
-use crate::{Arrived, Batch, Mode, Progress, Stage, Told, load_held};
+use crate::{Arrived, Batch, Mode, Progress, Stage, Told, getter, load_decided};
 use eframe::egui::Context;
 
 pub type Job = Box<dyn FnOnce(&mut dyn FnMut(Told), &Signals) -> Result<Batch, String> + Send>;
@@ -46,8 +46,9 @@ pub fn start(job: Job, progress: Progress, mode: Mode, ctx: Context) -> Loader {
 pub fn parsing(paths: Vec<PathBuf>) -> (Job, Progress) {
     let total = paths.len();
     let job: Job = Box::new(move |report, _| {
+        let mut ask = getter();
         let each = paths.iter().enumerate().map(|(index, path)| {
-            let held = load_held(path);
+            let held = load_decided(path, &mut ask);
             report(Told::Progress(Progress { stage: Stage::Parsing, done: index + 1, total }));
             held
         });

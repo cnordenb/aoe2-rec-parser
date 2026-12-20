@@ -240,7 +240,7 @@
 
 165. The window will have a "Report player" button to the right of the player card.
 166. "Report player" will be disabled while there is no selected player with a profile ID.
-167. "Report player" will show a window with a choice of "Elo deflation", "Disconnect abuse" and "Custom".
+167. (RESCINDED. Replaced by REQ-584.)
 168. The window will have a "Make report" button.
 169. A report will include only recordings held in which the selected player played.
 170. A report for "Elo deflation" will include only ranked matches.
@@ -255,7 +255,7 @@
 178. A character that Windows does not allow in a folder name will be replaced by "_" in the folder's name.
 179. The folder will hold a text file "report.txt".
 180. The first line of "report.txt" will be "Subject: " followed by the choice of Requirement 167, save for a report
-     for "Custom".
+     for "Custom". This requirement provides exception for requirement 607.
 181. The body of "report.txt" will start with "Reporting player name (profile ID n, Steam ID s)." with the selected
      player's name, profile ID and Steam ID.
 182. After the line of Requirement 181, "report.txt" will have one line for each match included.
@@ -312,7 +312,7 @@
 ## The subject and the body
 
 207. When the report is made, the report window will show a text field "Subject" holding the choice of Requirement
-     167.
+     167 and 608.
 208. When the report is made, the report window will show a text field "Body" holding the text of Requirements 181 to
      203.
 209. The user will be able to edit the text of "Subject".
@@ -836,3 +836,144 @@ is not one.
 514. The checkbox of Requirement 511 will not change how a game length is shown.
 515. No choice under the header "Time" will change how a game length is shown.
 516. No choice under the header "Time" will change how the time of a chat message is shown.
+
+## Winning cheat codes
+
+517. In a match with cheats enabled, a player who typed the cheat code "i r winner" will have the outcome "Won".
+518. In a match with cheats enabled, when a player typed the cheat code "i r winner", every player of another team
+     will have the outcome "Lost".
+519. In a match with cheats enabled, a player who typed the cheat code "black death" will have the outcome "Won".
+520. In a match with cheats enabled, when a player typed the cheat code "black death", every player of another
+     team will have the outcome "Lost".
+547. In a match without cheats enabled, a cheat code will not decide any player's outcome.
+
+## The outcome from ageofempires.com
+
+521. When ageofempires.com gives a result for the match of a recording, each player's outcome will be the result
+     that ageofempires.com gives for that player.
+522. When ageofempires.com gives no result for the match of a recording, each player's outcome will be decided
+     from the resignations in the recording.
+523. The match of a recording fetched will be the match that was fetched.
+524. The match of a recording opened from a file named "AgeIIDE_Replay_" and a number will be the match of that
+     number.
+
+## "Export raw text"
+
+525. The "File" menu will have the item "Export raw text".
+526. "Export raw text" will stand directly after "Export players".
+527. "Export raw text" will be disabled while no recording is selected.
+528. "Export raw text" will save a text file of the selected recording.
+529. The file dialog of "Export raw text" will propose the recording's file name with the ending ".txt".
+530. The text file will start with a part headed "Header".
+531. The part "Header" will give each row of the detail pane's match data, one a line.
+532. The part "Header" will give each player of the player table, one a line.
+533. The part "Header" will say that the rest of the header is left out.
+534. After the part "Header", the text file will have a part headed "Body".
+535. The part "Body" will give every operation of the recording's body, one a line, in the order of the file.
+536. Each line of an operation will start with the game time of the operation, as hours, minutes, seconds and
+     milliseconds.
+537. Each line of an operation will name the kind of the operation: action, sync, view lock, chat or postgame
+     block.
+538. The line of an action will give the name of the player who gave it.
+539. The line of an action will give the name of the action's kind when the kind is known.
+540. The line of an action will give the number of the action's kind when the kind is not known.
+541. The line of an action will give the action's bytes as hexadecimal numbers separated by spaces.
+542. The line of a cheat code will give the cheat code's text when its cheat number is known.
+543. The line of a sync will give the milliseconds by which it moves the game's clock on.
+544. The line of a chat will give the text of the chat.
+545. The line of a view lock will give its bytes as hexadecimal numbers separated by spaces.
+546. The line of the postgame block will give its bytes as hexadecimal numbers separated by spaces.
+
+## The game length filter
+
+548. The window will have a button "Filter" directly to the right of the search bar.
+549. The button "Filter" will open a window titled "Filter".
+550. The "Filter" window will have a header "Game length".
+551. Under the header "Game length" there will be a slider with two knobs.
+552. The left knob of the slider will set the minimum game length.
+553. The right knob of the slider will set the maximum game length.
+554. The left end of the slider will stand for the game length 00:00:00.
+555. The right end of the slider will stand for the game length 100:00:00.
+556. Directly to the left of the slider there will be a text field that shows the minimum game length.
+557. Directly to the right of the slider there will be a text field that shows the maximum game length.
+558. A game length typed in the text field of Requirement 556 will become the minimum game length.
+559. A game length typed in the text field of Requirement 557 will become the maximum game length.
+560. The text fields of Requirements 556 and 557 will show a game length as hours, minutes and seconds, as
+     "00:00:00".
+561. The minimum game length will be 00:00:00 when the application starts.
+562. The maximum game length will be 100:00:00 when the application starts.
+563. The recording list will not show a recording whose game length is shorter than the minimum game length.
+564. The recording list will not show a recording whose game length is longer than the maximum game length.
+565. A recording that the game length filter hides will stay held.
+
+## "Drop/Disconnect" by ageofempires.com
+
+566. "Drop/Disconnect" will be "Yes" for a recording whose match ageofempires.com answers with HTTP 204 and no
+     content.
+567. "Drop/Disconnect" will be "No" for a recording whose match ageofempires.com answers with HTTP 200 and a
+     result, "Win" or "Loss".
+568. "Drop/Disconnect" will be "N/A" for a recording whose match ageofempires.com answers with HTTP 200 and the
+     text "null".
+569. "Drop/Disconnect" will be "N/A" for a recording that names no match.
+570. "Drop/Disconnect" will be "N/A" for a recording whose match ageofempires.com gives no answer or another
+     answer for.
+571. A report for "Disconnect abuse" will include only matches whose "Drop/Disconnect" is "Yes".
+
+Requirements 566 to 570 would replace Requirement 32, and Requirement 571 would replace Requirement 173.
+
+## The menu of a recording
+
+572. Right-clicking a row of the recording list will show a menu for that row's recording.
+573. The menu will have the item "Open containing folder".
+574. The menu will have the item "View match in ageofempires.com".
+575. The menu will have the item "View match in aoe2insights.com".
+576. The menu will have the item "View match in aoe2companion.com".
+577. The items of the menu will stand in the order of Requirements 573 to 576.
+578. "Open containing folder" will open the folder that holds the recording's file in the Windows file manager.
+579. "Open containing folder" will select the recording's file in the Windows file manager.
+580. "View match in ageofempires.com" will open the match's page on ageofempires.com in the default web browser.
+581. "View match in aoe2insights.com" will open the match's page on aoe2insights.com in the default web browser.
+582. "View match in aoe2companion.com" will open the match's page on aoe2companion.com in the default web browser.
+583. The items of Requirements 574 to 576 will be disabled for a recording that has no match ID.
+
+## The report "Chat messages"
+
+584. "Report player" will show a window with a choice of "Elo deflation", "Disconnect abuse", "Chat messages" and
+     "Custom".
+585. While "Chat messages" is chosen, the report window will show the chat messages that the selected player sent
+     in the recordings held.
+586. The chat messages of Requirement 585 will be grouped by match.
+587. Each group of Requirement 586 will be headed by the date and time its match was played, as
+     YYYY-MM-DD hh:mm:ss UTC.
+588. The groups of Requirement 586 will be in the order the matches were played, the oldest first.
+589. Each chat message of Requirement 585 will show the in-game time it was sent, as hh:mm:ss.
+590. Each chat message of Requirement 585 will show its text.
+591. Each chat message of Requirement 585 will have a checkbox.
+592. The checkbox of a chat message will be unticked when the report window opens.
+593. A report for "Chat messages" will include only matches that have a ticked chat message.
+594. When no chat message is ticked, "Make report" for "Chat messages" will show the message "no chat messages
+     ticked".
+595. When no chat message is ticked, "Make report" for "Chat messages" will make no report.
+596. After the line of Requirement 181 and a blank line, "report.txt" for "Chat messages" will go on with "The
+     following n chat messages were sent by the reported player. You can find their replay files in
+     replay_files.zip.", with n the number of chat messages ticked.
+597. After a blank line, "report.txt" for "Chat messages" will have one line for each match included, as Requirement
+     200 describes.
+598. Under the line of its match, "report.txt" for "Chat messages" will quote each ticked chat message of that match
+     on a line of its own, as 'hh:mm:ss [k] "text"', with the in-game time it was sent, k and its text.
+599. Requirements 258 and 259 will not apply to a report for "Chat messages".
+600. "Chat messages" in the report window will have the tooltip "Report the ticked chat messages that the reported
+     player sent."
+
+601. In Requirement 598, k will be "All", "Team" or "To" and a player's name, as the detail pane shows whether the
+     chat message was sent to all, to the team or to one player.
+602. Each chat message of Requirement 585 will show whether it was sent to all, to the team or to one player.
+603. While "Chat messages" is chosen, the report window will also show, in their places among the chat messages of
+     Requirement 585, the chat messages that other players sent in the same matches.
+604. Each chat message of Requirement 603 will show its sender.
+605. The chat messages of Requirement 603 will be shown in grey.
+606. The chat messages of Requirement 603 will have no checkbox.
+607. For a report for "Chat messages", the first line of "report.txt" will be "Subject: Inappropriate chat
+     messages".
+608. For a report for "Chat messages", the text field "Subject" of Requirement 207 will hold "Inappropriate chat
+     messages".

@@ -132,6 +132,63 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The Help menu** (drafted Requirements 278 to 292). "Support" and "About" are windows titled as their items, each
   with a button that closes it; "nordenbrink.fi/contact" is a link, "hjoerleif" plain text; "About" is worded as asked.
   [2026-12-07 20:24:12](DEVLOG/DEVLOG3.md#202412-the-questions-on-the-help-menu-answered)
+- **The outcome comes first from ageofempires.com, then from resignations** (Requirements 521 to 524). Replaced: the outcome comes from the recording alone, however the recording was opened.
+  [2026-12-14 22:24:58](DEVLOG/DEVLOG6.md#222458-no-winner-found-in-recordings-that-end-without-a-resignation)
+  [2026-12-15 02:13:27](DEVLOG/DEVLOG6.md#021327-the-outcome-drafted-to-come-first-from-ageofempirescom-then-from-resignations)
+- **A winning cheat code gives the outcome** (Requirements 517 to 520 and 547). "black death", cheat number 105, and
+  "i r winner", 114: in a match with cheats enabled, the team of the player who typed it won and every other team
+  lost; in a match without, a cheat code decides nothing. The first one decides,
+  before any resignation.
+  [2026-12-15 02:12:37](DEVLOG/DEVLOG6.md#021237-an-outcome-read-from-the-cheat-codes-black-death-and-i-r-winner)
+  [2026-12-15 11:35:30](DEVLOG/DEVLOG6.md#113530-a-cheat-code-heeded-only-in-a-match-with-cheats-enabled-and-a-game-length-filter-drafted)
+- **"Drop/Disconnect" is "No" after a winning cheat code.** Requirement 32 is read with the term recorded winner,
+  which now covers the winner that a winning cheat code gives.
+  [2026-12-15 02:12:37](DEVLOG/DEVLOG6.md#021237-an-outcome-read-from-the-cheat-codes-black-death-and-i-r-winner)
+- **A win by conquest is not read.** A recording holds commands and no result; such a game shows "N/A".
+  [2026-12-15 02:01:46](DEVLOG/DEVLOG6.md#020146-no-trace-of-the-winner-found-in-a-recording-of-a-game-won-by-conquest)
+- **A recording exported as readable text** (Requirements 525 to 546). "Export raw text" in the
+  "File" menu writes the selected recording: the header as the fields the program reads, then every operation of
+  the body, an action with its game time, player, kind and bytes.
+  [2026-12-15 11:28:46](DEVLOG/DEVLOG6.md#112846-requirements-drafted-for-exporting-a-recording-as-readable-text)
+- **A filter of game length** (Requirements 548 to 565). A button "Filter" right of the search
+  bar opens a window with a slider of two knobs, from 00:00:00 to 100:00:00, and a text field at either side.
+  [2026-12-15 11:35:30](DEVLOG/DEVLOG6.md#113530-a-cheat-code-heeded-only-in-a-match-with-cheats-enabled-and-a-game-length-filter-drafted)
+- **A site result is no recorded winner.** A result of ageofempires.com changes a player's outcome only; "Winner"
+  and the win rate go by the recorded winner (Requirements 88 and 161 to 164). Replaced for "Drop/Disconnect" and
+  the "Disconnect abuse" report, which go by the answer of ageofempires.com.
+  [2026-12-15 12:49:31](DEVLOG/DEVLOG6.md#124931-export-raw-text-the-game-length-filter-and-the-outcome-from-ageofempirescom-built)
+- **Only a file named as a replay is asked about.** A file opened under another name is decided by its recording
+  alone; nothing is saved beside a recording, and no answer from ageofempires.com shows nothing.
+  [2026-12-15 12:49:31](DEVLOG/DEVLOG6.md#124931-export-raw-text-the-game-length-filter-and-the-outcome-from-ageofempirescom-built)
+- **The raw text's lines.** A row of the header is "label: value" and a player "Player: " with the values of the
+  player table; one line before the operations gives the 32 bytes at the start of the body; a sync gives its
+  checksum's bytes.
+  [2026-12-15 12:49:31](DEVLOG/DEVLOG6.md#124931-export-raw-text-the-game-length-filter-and-the-outcome-from-ageofempirescom-built)
+- **The slider's scale is uneven.** The place on the slider is raised to the fourth power, so that short games have
+  room. A game length is compared in whole seconds; a text that is no game length changes nothing; a minimum above
+  the maximum takes it along.
+  [2026-12-15 12:49:31](DEVLOG/DEVLOG6.md#124931-export-raw-text-the-game-length-filter-and-the-outcome-from-ageofempirescom-built)
+- **A disconnect is the answer HTTP 204 of ageofempires.com** (Requirements 566 to 571). HTTP 204
+  with no content is "Yes", HTTP 200 with `null` is "N/A", HTTP 200 with "Win" or "Loss" is "No". No change of
+  rating is asked for. Replaced: "Drop/Disconnect" told by the lack of a recorded winner (Requirements 32 and 173,
+  taken as replaced though not marked as rescinded). A recording that is not asked about, as one of the savegame
+  folder, is "N/A".
+  [2026-12-15 13:22:39](DEVLOG/DEVLOG6.md#132239-dropdisconnect-drafted-to-go-by-ageofempirescom)
+  [2026-12-15 13:26:49](DEVLOG/DEVLOG6.md#132649-a-disconnect-is-the-answer-http-204-of-ageofempirescom)
+  [2026-12-18 12:30:29](DEVLOG/DEVLOG6.md#123029-dropdisconnect-by-ageofempirescom-the-menu-of-a-recording-and-the-report-chat-messages-built)
+- **A report of the reported player's chat messages** (Requirements 584 to 608). The choice
+  "Chat messages" lists the reported player's messages from every recording held, each with a checkbox, and the
+  other players' messages of those matches in grey with none. Its subject is "Inappropriate chat messages", and a
+  ticked message is quoted with its kind, as "[All]", under its match's line. A match is listed only when the
+  reported player sent a chat message in it; the ticks are cleared when the report window closes.
+  [2026-12-17 16:46:00](DEVLOG/DEVLOG6.md#164600-the-report-chat-messages-redrafted-with-the-answers)
+  [2026-12-18 12:30:29](DEVLOG/DEVLOG6.md#123029-dropdisconnect-by-ageofempirescom-the-menu-of-a-recording-and-the-report-chat-messages-built)
+- **A menu of a recording** (Requirements 572 to 583). Its three "View match in" items are disabled for a
+  recording with no match ID. The pages are `ageofempires.com/stats/match-details/?matchId=`,
+  `aoe2insights.com/match/<n>/` and `aoe2companion.com/matches/<n>`; "Open containing folder" runs
+  `explorer /select,` with the file's path.
+  [2026-12-17 16:46:00](DEVLOG/DEVLOG6.md#164600-the-report-chat-messages-redrafted-with-the-answers)
+  [2026-12-18 12:30:29](DEVLOG/DEVLOG6.md#123029-dropdisconnect-by-ageofempirescom-the-menu-of-a-recording-and-the-report-chat-messages-built)
 
 ## Fetching
 
@@ -527,8 +584,14 @@ an earlier one, the earlier one is named after it, with its own link.
 - **No tool takes more than 30 GB of the drive.** A run of mutator grew `target/` to 75 GB. Build junk is moved
   to `deletion/`, and the project's folder stays at 1 GB at most.
   [2026-12-12 20:38:17](DEVLOG/DEVLOG6.md#203817-the-search-bar-keeps-the-keyboard-when-the-detail-pane-disappears-and-the-build-folder-emptied)
+- **Old results of mutator are junk.** Results in `.metrics/mutate` that name modules no longer there are moved
+  to `deletion/`, as the coverage build of crapper is.
+  [2026-12-20 13:12:12](DEVLOG/DEVLOG6.md#131212-old-mutator-results-moved-to-deletion)
 - **The search bar has a fixed `Id`.** With an automatic one it lost the keyboard when the detail pane went.
   [2026-12-12 20:38:17](DEVLOG/DEVLOG6.md#203817-the-search-bar-keeps-the-keyboard-when-the-detail-pane-disappears-and-the-build-folder-emptied)
+- **The build folder may stand outside the project.** The tests were built with `CARGO_TARGET_DIR` set to a folder
+  outside it, to keep the project's folder under 1 GB; whether this stays is asked.
+  [2026-12-15 12:49:31](DEVLOG/DEVLOG6.md#124931-export-raw-text-the-game-length-filter-and-the-outcome-from-ageofempirescom-built)
 
 ## Tests
 
@@ -570,8 +633,10 @@ an earlier one, the earlier one is named after it, with its own link.
   repository, run the tests and build the release binary.
   [2026-12-09 10:18:17](DEVLOG/DEVLOG4.md#101817-readmemd-tells-how-to-compile)
 - **Drafts of requirements in their own file.** Requirements drafted and not yet in `REQUIREMENTS.md` are kept in
-  `documentation/draft_REQUIREMENTS.md`, and taken out of it once moved.
+  `documentation/draft_REQUIREMENTS.md`, and taken out of it once moved. The file is made when it does not exist, and
+  a draft has a number that goes on from the last requirement, never a letter.
   [2026-12-09 10:32:46](DEVLOG/DEVLOG4.md#103246-the-custom-report-answered-and-the-drafts-in-draft_requirementsmd)
+  [2026-12-15 11:31:09](DEVLOG/DEVLOG6.md#113109-the-drafted-requirements-kept-in-draft_requirementsmd-and-numbered)
 - **Buttons and their tooltips.** A button is what performs an action when clicked; what only opens a menu, such as
   "File" or "Open", is not one. A disabled button shows no tooltip. Two drafted requirements cover every tooltip:
   a button has one on hover, and it is a simple sentence starting with a verb in the imperative. Replaced: each

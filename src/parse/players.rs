@@ -91,14 +91,25 @@ pub fn count(players: &mut [Player], commands: &BTreeMap<u8, u32>, ratings: &BTr
     }
 }
 
-pub fn decide(players: &mut [Player], resigned: &[u8], teams: &[Vec<u8>]) {
-    let standing: Vec<&Vec<u8>> = teams.iter().filter(|team| !team.iter().any(|n| resigned.contains(n))).collect();
-    let [winners] = standing.as_slice() else { return };
-    if resigned.is_empty() {
-        return;
+fn winners<'a>(resigned: &[u8], victor: Option<u8>, teams: &'a [Vec<u8>]) -> Option<&'a Vec<u8>> {
+    if let Some(victor) = victor {
+        return teams.iter().find(|team| team.contains(&victor));
     }
+    let standing: Vec<&Vec<u8>> = teams.iter().filter(|team| !team.iter().any(|n| resigned.contains(n))).collect();
+    match standing.as_slice() {
+        [only] if !resigned.is_empty() => Some(only),
+        _ => None,
+    }
+}
+
+pub fn decide(players: &mut [Player], resigned: &[u8], victor: Option<u8>, teams: &[Vec<u8>]) {
+    let Some(winners) = winners(resigned, victor, teams) else { return };
     for player in players {
         let won = winners.contains(&player.number);
         player.outcome = Some(if won { Outcome::Won } else { Outcome::Lost });
     }
+}
+
+pub fn winners_of(players: &[Player]) -> Vec<u8> {
+    players.iter().filter(|player| player.outcome == Some(Outcome::Won)).map(|player| player.number).collect()
 }
