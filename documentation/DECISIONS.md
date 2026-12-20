@@ -256,6 +256,13 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-20 19:02:50](DEVLOG/DEVLOG7.md#190250-the-chat-shows-advances-and-resignations-in-the-players-colours-the-raw-text-has-no-sync-or-view-lock-lines)
 - **The raw text follows Requirements 694 and 695** where Requirements 535, 537, 543 and 545 say otherwise.
   [2026-12-20 19:02:50](DEVLOG/DEVLOG7.md#190250-the-chat-shows-advances-and-resignations-in-the-players-colours-the-raw-text-has-no-sync-or-view-lock-lines)
+- **A test stays only when it notices a fault that the other tests do not;** a requirement need not have a test
+  of its own. 313 of 597 tests were removed by this.
+  [2026-12-20 22:41:35](DEVLOG/DEVLOG7.md#224135-the-tests-are-pruned-to-those-that-catch-a-fault-no-other-test-catches)
+- **A crash counts as noticing a fault, a timeout does not,** in the kill matrix.
+  [2026-12-20 22:41:35](DEVLOG/DEVLOG7.md#224135-the-tests-are-pruned-to-those-that-catch-a-fault-no-other-test-catches)
+- **A long run of altered copies of the program may start no program, dialog or outside request.**
+  [2026-12-20 22:41:35](DEVLOG/DEVLOG7.md#224135-the-tests-are-pruned-to-those-that-catch-a-fault-no-other-test-catches)
 
 ## Fetching
 
@@ -679,13 +686,13 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Three-digit test numbers.** A test's name starts with its number in three digits, `test_001_`, so that the
   order of names within a file is the order of numbers.
   [2026-12-06 12:38:15](DEVLOG/DEVLOG1.md#123815-ticked-recordings-a-choice-of-where-to-open-from-and-the-selected-player)
-- **A window's text is tested where it is drawn.** Test 29 takes in the Help windows' code from `src/gui/dialogs/`
+- **A window's text is tested where it is drawn.** Test 13 takes in the Help windows' code from `src/gui/dialogs/`
   and draws it with egui and no screen, checking that no two rows of text overlap in "Support" or "About".
   [2026-12-08 14:15:59](DEVLOG/DEVLOG3.md#141559-no-text-overlapping-in-the-help-windows)
-- **Test 33 reads two players without a team.** Three would now be "Free for all" (Requirement 380).
+- **A test, since removed, read two players without a team.** Three would now be "Free for all" (Requirement 380).
   [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
 - **A test that waits must wait for what is not yet shown.** `broken` in `window_drawn.rs` waits for "Dismiss
-  errors"; "0 matches" was shown before the load ended, so Test 243 failed once when the machine was slow.
+  errors"; "0 matches" was shown before the load ended, so Test 117 failed once when the machine was slow.
   [2026-12-12 18:00:55](DEVLOG/DEVLOG5.md#180055-requirements-380-to-415-built)
 - **No test for Requirement 500.** A report's text is made without the choice of labels, so a test of it
   could not fail.

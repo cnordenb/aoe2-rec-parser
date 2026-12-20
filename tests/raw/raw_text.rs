@@ -5,7 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use aoe2_rec_parser::{Collection, Mode, load_held, parse, raw_text};
-use synthetic::{Game, action, cheat, command, postgame, recording, resign, said, sync, view_lock};
+use synthetic::{Game, action, cheat, command, postgame, recording, resign, said, sync};
 
 const I_R_WINNER: u8 = 114;
 const TIME_LEN: usize = "00:00:00.000".len();
@@ -47,25 +47,17 @@ fn selected(name: &str) -> (Collection, Vec<u8>) {
 }
 
 #[test]
-fn test_443_the_raw_text_exported_is_that_of_the_rows_recording() {
-    let (list, bytes) = selected("text");
-    let saved = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("raw").join("text").join("saved.txt");
-    list.raw_export(0).unwrap().save(&saved).unwrap();
-    assert_eq!(fs::read_to_string(&saved).ok(), raw_text(&bytes).ok());
-}
-
-#[test]
-fn test_444_the_raw_text_is_named_as_the_recording_with_the_ending_txt() {
+fn test_214_the_raw_text_is_named_as_the_recording_with_the_ending_txt() {
     assert_eq!(selected("name").0.raw_export(0).unwrap().name, "game.txt");
 }
 
 #[test]
-fn test_445_the_raw_text_starts_with_the_part_header() {
+fn test_215_the_raw_text_starts_with_the_part_header() {
     assert_eq!(text(&[sync(1000)]).lines().next(), Some("Header"));
 }
 
 #[test]
-fn test_446_the_part_header_gives_each_row_of_the_match_data() {
+fn test_216_the_part_header_gives_each_row_of_the_match_data() {
     let bytes = file(&[sync(1000)]);
     let raw = raw_text(&bytes).unwrap();
     let rows = parse(&bytes).unwrap().match_rows();
@@ -74,79 +66,47 @@ fn test_446_the_part_header_gives_each_row_of_the_match_data() {
 }
 
 #[test]
-fn test_447_the_part_header_gives_each_player_on_a_line() {
+fn test_217_the_part_header_gives_each_player_on_a_line() {
     assert_eq!(text(&[sync(1000)]).lines().filter(|line| line.starts_with("Player: ")).count(), 2);
 }
 
 #[test]
-fn test_448_the_part_header_says_that_the_rest_is_left_out() {
+fn test_218_the_part_header_says_that_the_rest_is_left_out() {
     assert!(text(&[sync(1000)]).lines().any(|line| line == "The rest of the header is left out."));
 }
 
 #[test]
-fn test_449_the_part_body_follows_the_part_header() {
-    let raw = text(&[sync(1000)]);
-    let place = |heading: &str| raw.lines().position(|line| line == heading);
-    assert!(place("Body") > place("The rest of the header is left out."));
-}
-
-#[test]
-fn test_450_the_part_body_gives_each_action_chat_and_postgame_block_on_a_line() {
-    assert_eq!(body_lines(&[sync(1000), command(1), said(1, 1, "gg"), postgame()]).len(), 3);
-}
-
-#[test]
-fn test_451_a_line_starts_with_the_game_time_of_its_operation() {
+fn test_219_a_line_starts_with_the_game_time_of_its_operation() {
     assert!(body_lines(&[sync(1500), command(1)])[0].starts_with("00:00:01.500  "));
 }
 
 #[test]
-fn test_452_a_line_names_the_kind_of_its_operation() {
+fn test_220_a_line_names_the_kind_of_its_operation() {
     let found = kinds(&[command(1), said(1, 1, "gg"), postgame()]);
     assert_eq!(found, ["action", "chat", "postgame block"]);
 }
 
 #[test]
-fn test_453_the_line_of_an_action_names_its_player() {
+fn test_221_the_line_of_an_action_names_its_player() {
     assert!(only(command(1)).contains("  Alice  "));
 }
 
 #[test]
-fn test_454_the_line_of_an_action_names_a_known_kind() {
+fn test_222_the_line_of_an_action_names_a_known_kind() {
     assert!(only(resign(2)).contains("  resign  "));
 }
 
 #[test]
-fn test_455_the_line_of_an_action_gives_the_number_of_an_unknown_kind() {
+fn test_223_the_line_of_an_action_gives_the_number_of_an_unknown_kind() {
     assert!(only(action(5)).contains("  kind 9  "));
 }
 
 #[test]
-fn test_456_the_line_of_an_action_gives_its_bytes() {
-    assert!(only(resign(2)).ends_with("  0b 02 01 00 00"));
-}
-
-#[test]
-fn test_457_the_line_of_a_cheat_code_gives_its_text() {
+fn test_224_the_line_of_a_cheat_code_gives_its_text() {
     assert!(only(cheat(1, I_R_WINNER)).contains("  cheat code \"i r winner\"  "));
 }
 
 #[test]
-fn test_458_the_part_body_gives_no_line_for_a_sync() {
-    assert!(!text(&[sync(28), command(1)]).contains("sync"));
-}
-
-#[test]
-fn test_459_the_line_of_a_chat_gives_its_text() {
-    assert!(only(said(1, 1, "gg")).contains(r#""message":"gg""#));
-}
-
-#[test]
-fn test_460_the_part_body_gives_no_line_for_a_view_lock() {
-    assert!(!text(&[view_lock(), command(1)]).contains("view lock"));
-}
-
-#[test]
-fn test_461_the_line_of_the_postgame_block_gives_its_bytes() {
+fn test_225_the_line_of_the_postgame_block_gives_its_bytes() {
     assert!(only(postgame()).ends_with(" ce a4 59 b1 05 db 7b 43"));
 }

@@ -22,23 +22,11 @@ fn menu(dir: &str) -> Driver {
 }
 
 #[test]
-fn test_440_the_menu_of_a_recording_has_the_item_export_raw_text() {
-    assert!(menu("item").shows("Export raw text"));
-}
-
-#[test]
-fn test_441_export_raw_text_stands_last_in_the_menu_of_a_recording() {
+fn test_213_export_raw_text_stands_last_in_the_menu_of_a_recording() {
     let driver = menu("last");
     let item = driver.place_of("Export raw text");
     let column = |place: &eframe::egui::Rect| place.left() == item.left() && place.top() > item.top();
     let texts = driver.texts().into_iter();
     let below: Vec<String> = texts.filter(|(_, place)| column(place)).map(|(text, _)| text).collect();
     assert_eq!(below, Vec::<String>::new());
-}
-
-#[test]
-fn test_442_the_file_menu_has_no_item_export_raw_text() {
-    let mut driver = Driver::new();
-    driver.click("File");
-    assert!(!driver.shows("Export raw text"));
 }

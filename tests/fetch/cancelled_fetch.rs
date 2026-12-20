@@ -6,7 +6,7 @@ mod synthetic;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use aoe2_rec_parser::{Batch, FetchCount, FetchKind, Request, cancellable, fetch};
-use server::{PROFILE, Server, downloads, fetched_ids, listed};
+use server::{PROFILE, Server, downloads, listed};
 
 fn cancelled_after_match_1(server: &mut Server, folder: &str) -> Batch {
     let cancel = AtomicBool::new(false);
@@ -27,12 +27,7 @@ fn three() -> Server {
 }
 
 #[test]
-fn test_231_a_cancelled_fetch_keeps_the_recordings_fetched_before_the_cancel() {
-    assert_eq!(fetched_ids(&cancelled_after_match_1(&mut three(), "cancel_kept")), vec![1]);
-}
-
-#[test]
-fn test_232_a_cancelled_fetch_asks_for_no_more_recordings() {
+fn test_109_a_cancelled_fetch_asks_for_no_more_recordings() {
     let mut server = three();
     cancelled_after_match_1(&mut server, "cancel_stops");
     assert!(!server.asked.iter().any(|request| request.url.contains("gameId=2&")));

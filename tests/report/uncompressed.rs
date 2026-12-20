@@ -70,71 +70,46 @@ fn noise(index: usize) -> u8 {
 }
 
 #[test]
-fn test_536_skip_compression_when_possible_is_unticked_when_no_setting_was_saved() {
+fn test_259_skip_compression_when_possible_is_unticked_when_no_setting_was_saved() {
     assert!(!Options::default().skip_compression);
 }
 
 #[test]
-fn test_537_the_choice_of_skip_compression_when_possible_is_kept_between_runs() {
+fn test_260_the_choice_of_skip_compression_when_possible_is_kept_between_runs() {
     let ticked = Options { skip_compression: true, ..Options::default() };
     let saved: Options = serde_json::from_str(&serde_json::to_string(&ticked).unwrap()).unwrap();
     assert!(saved.skip_compression);
 }
 
 #[test]
-fn test_538_a_report_of_5_matches_without_compression_holds_each_recording_as_a_file() {
-    assert_eq!(ending(&skipped("files", 5), ".aoe2record").len(), 5);
-}
-
-#[test]
-fn test_539_a_recording_held_as_a_file_of_its_own_keeps_its_file_name() {
+fn test_261_a_recording_held_as_a_file_of_its_own_keeps_its_file_name() {
     assert_eq!(ending(&skipped("named", 5), ".aoe2record")[0], "m0.aoe2record");
 }
 
 #[test]
-fn test_540_a_report_of_5_matches_without_compression_holds_no_zip_file() {
-    assert_eq!(ending(&skipped("no_zip", 5), ".zip"), Vec::<String>::new());
-}
-
-#[test]
-fn test_541_a_report_of_more_than_5_matches_holds_zip_files_all_the_same() {
+fn test_262_a_report_of_more_than_5_matches_holds_zip_files_all_the_same() {
     assert_eq!(ending(&skipped("zipped", 6), ".zip"), ["replay_files.zip"]);
 }
 
 #[test]
-fn test_542_a_report_with_no_zip_file_says_the_replay_files_are_attachments() {
+fn test_263_a_report_with_no_zip_file_says_the_replay_files_are_attachments() {
     let made = make(&disconnects("text", "m", 5), Violation::DisconnectAbuse, &reports("text"), &mut Vec::new());
     let text = fs::read_to_string(made.folder.join("report.txt")).unwrap();
     assert!(text.contains("You can find their replay files as attachments."));
 }
 
 #[test]
-fn test_543_the_progress_line_of_a_report_with_no_zip_file_names_files() {
+fn test_264_the_progress_line_of_a_report_with_no_zip_file_names_files() {
     assert_eq!(Step::Aggregating.working_for(Packing::Loose), "Aggregating files of replays...");
 }
 
 #[test]
-fn test_544_a_report_of_5_matches_without_compression_is_told_as_one_with_no_zip_file() {
-    let mut seen = Vec::new();
-    make(&disconnects("told", "m", 5), Violation::DisconnectAbuse, &reports("told"), &mut seen);
-    assert_eq!(seen.first(), Some(&Packing::Loose));
-}
-
-#[test]
-fn test_545_make_report_removes_the_recordings_of_an_earlier_report() {
-    let reports = reports("earlier");
-    make(&disconnects("earlier", "m", 5), Violation::DisconnectAbuse, &reports, &mut Vec::new());
-    let made = make(&disconnects("earlier", "n", 5), Violation::DisconnectAbuse, &reports, &mut Vec::new());
-    assert_eq!(ending(&names_in(&made.folder), ".aoe2record")[0], "n0.aoe2record");
-}
-
-#[test]
-fn test_546_a_recording_larger_than_50_000_000_bytes_is_put_in_a_zip_file_of_its_own() {
+fn test_265_a_recording_larger_than_50_000_000_bytes_is_put_in_a_zip_file_of_its_own() {
     assert_eq!(ending(&names_in(&large("large", |_| 0).folder), ".zip"), ["m0.aoe2record.zip"]);
 }
 
 #[test]
-fn test_547_a_recording_whose_zip_file_is_too_large_gives_a_warning() {
+fn test_266_a_recording_whose_zip_file_is_too_large_gives_a_warning() {
     let expected = concat!(
         "Warning: replay file m0.aoe2record is larger than 50mb. ",
         "It may not be possible to submit as attachment on ageofempires.com"

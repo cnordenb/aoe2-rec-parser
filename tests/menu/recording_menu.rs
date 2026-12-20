@@ -38,34 +38,14 @@ fn menu(dir: &str) -> Driver {
 }
 
 #[test]
-fn test_490_right_clicking_a_row_shows_a_menu_with_open_containing_folder() {
-    assert!(menu("folder").shows(ITEMS[0]));
-}
-
-#[test]
-fn test_491_the_menu_has_the_item_view_match_in_ageofempires_com() {
-    assert!(menu("ageofempires").shows(ITEMS[1]));
-}
-
-#[test]
-fn test_492_the_menu_has_the_item_view_match_in_aoe2insights_com() {
-    assert!(menu("insights").shows(ITEMS[2]));
-}
-
-#[test]
-fn test_493_the_menu_has_the_item_view_match_in_aoe2companion_com() {
-    assert!(menu("companion").shows(ITEMS[3]));
-}
-
-#[test]
-fn test_494_the_items_of_the_menu_stand_in_their_order() {
+fn test_237_the_items_of_the_menu_stand_in_their_order() {
     let driver = menu("order");
     let tops: Vec<f32> = ITEMS.iter().map(|item| driver.place_of(item).top()).collect();
     assert!(tops.is_sorted_by(|above, below| above < below));
 }
 
 #[test]
-fn test_495_open_containing_folder_selects_the_file_in_the_file_manager() {
+fn test_238_open_containing_folder_selects_the_file_in_the_file_manager() {
     let path = saved("selected", "a.aoe2record");
     let command = reveal(&path);
     let asked: Vec<_> = std::iter::once(command.get_program()).chain(command.get_args()).collect();
@@ -73,25 +53,19 @@ fn test_495_open_containing_folder_selects_the_file_in_the_file_manager() {
 }
 
 #[test]
-fn test_496_view_match_in_ageofempires_com_opens_the_matchs_page() {
+fn test_239_view_match_in_ageofempires_com_opens_the_matchs_page() {
     let expected = "https://www.ageofempires.com/stats/match-details/?matchId=42&game=age2&profileId=1001";
     assert_eq!(Site::AgeOfEmpires.page(&replay("page_site")).as_deref(), Some(expected));
 }
 
 #[test]
-fn test_497_view_match_in_aoe2insights_com_opens_the_matchs_page() {
+fn test_240_view_match_in_aoe2insights_com_opens_the_matchs_page() {
     let page = Site::Insights.page(&replay("page_insights"));
     assert_eq!(page.as_deref(), Some("https://www.aoe2insights.com/match/42/"));
 }
 
 #[test]
-fn test_498_view_match_in_aoe2companion_com_opens_the_matchs_page() {
+fn test_241_view_match_in_aoe2companion_com_opens_the_matchs_page() {
     let page = Site::Companion.page(&replay("page_companion"));
     assert_eq!(page.as_deref(), Some("https://www.aoe2companion.com/matches/42"));
-}
-
-#[test]
-fn test_499_a_recording_with_no_match_id_has_no_page_to_view() {
-    let held = load_held(&saved("no_id", "a.aoe2record")).unwrap();
-    assert_eq!(Site::ALL.map(|site| site.page(&held)), [None, None, None]);
 }

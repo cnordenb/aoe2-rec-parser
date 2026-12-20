@@ -18,6 +18,6 @@ fn winner(resigners: &[u8]) -> String {
 }
 
 #[test]
-fn test_520_a_team_that_lost_a_player_to_resignation_wins_when_the_other_team_resigned_whole() {
+fn test_251_a_team_that_lost_a_player_to_resignation_wins_when_the_other_team_resigned_whole() {
     assert_eq!(winner(&[1, 3, 4]), "Team 1");
 }

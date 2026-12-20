@@ -715,3 +715,80 @@ Part 7 of the development log. It follows [part 6](DEVLOG6.md). The decisions ma
 1. **Requirements 535, 537, 543 and 545.** Should they be struck or reworded, now that the raw text has no line
    for a sync or a view lock?
 2. **An unknown starting age.** Should advances then be counted from the Dark Age instead of left out?
+
+### 20:18:25: the skill `shift-left` has its instructions
+
+#### What changed
+
+- **Why.** `.claude/skills/shift-left/SKILL.md` held only its description: a correction ordered more than once is
+  to be made unnecessary by a rule, an automatic check or another device.
+- **The instructions.** Four steps: name the mistake as something that can be checked and find why it came back;
+  choose the strongest device that can catch it, from making it impossible, over a check that runs by itself, a
+  step in a procedure and a standing instruction, down to a memory; build it and see it catch the mistake made on
+  purpose; record and report. `RULES.md` is still changed only when asked: the skill proposes a rule's text.
+- **`AGENTS.md`.** The table of procedures has a row for `shift-left`.
+- **Checked.** `check-rules.sh` was run. The skill was not tried on a mistake.
+
+### 22:41:35: the tests are pruned to those that catch a fault no other test catches
+
+#### What changed
+
+- **Why.** The tests were to be cut to the smallest set that notices every fault the whole set notices, by the
+  procedure `prune-tests`.
+- **The kill matrix.** No tool at hand gives every test that notices a fault: mutator stops at the first and
+  builds the project anew for each fault. So a tool was written, outside the project, that puts every fault into
+  one copy of `src/` behind a switch: 2,852 faults, each a changed comparison, `&&` or `||`, `+` or `-`, a dropped
+  `!`, a changed number, text or truth value, a dropped statement, an emptied `format!`, a negated `matches!` or
+  condition, or one changed value of a constant table. Each test was run alone to learn which faults it reaches;
+  then each fault was run against every test that reaches it, and the kills were run a second time.
+- **What it found.** 2,594 faults are reached by some test and 1,333 are noticed in both runs. One kill differed
+  between the runs and was dropped; 439 pairs of fault and test ended in a timeout and were not counted. A test
+  failing by a panic inside `src/` was counted as noticing, to stay on the safe side.
+- **The choice.** Of the 591 tests that ran, 194 are the only one to notice at least one fault, and 47 more were
+  needed to cover the rest, cheapest first: 241. 37 notice none of these faults, as they check what the tool does
+  not change, such as web addresses, saved settings and limits; they were kept as out of scope. 313 were
+  redundant.
+- **Tests.** 284, down from 597: the 313 redundant tests were removed, with 35 helpers, one shared helper and
+  the imports that only they used. The tests left were renumbered 1 to 284, in the old order; the rule tests are
+  Tests 283 and 284. No test file lost all its tests.
+- **Checked.** Each of the 278 tests left that run was run alone and passed. Each of the 1,333 faults was run
+  again against the tests left, and each is still noticed. The constant "N/A", which the tool could not switch,
+  was emptied by hand: 3 tests failed; it was put back. The whole suite passed three times running, 280 passed
+  and 4 left out as before, in 8.5 to 8.9 seconds of test time. clippy gave no warning and `check-rules.sh`
+  passed.
+- **Before and after.** Tests that run: 591 and 278. Their time, each run alone and summed: 76.8 and 42.9
+  seconds. Faults noticed, of the same 2,852: 1,333 and 1,333.
+- **Documents.** `TESTS.md`: 284 entries, renumbered. `MAINTAINER.md`: the tests chapter says how the tests were
+  chosen. `DECISIONS.md`: the three numbers of tests it names. `AGENTS.md` was not changed.
+- **Where the rest is.** The test files, `TESTS.md` and `Cargo.toml` as they were, the list of every test kept
+  with a fault only it notices, of the tests removed, and of the faults nothing notices, and the tool with its
+  results, are in `deletion/pruned-tests-2026-12-20/`. The copy of the project the tool worked in, 26 GB, is in
+  `deletion/prune-scratch-2026-12-20/`.
+
+#### Obstacles met, and how they were solved
+
+- **The altered program opened windows.** Some faults made the program really start File Explorer, and it may
+  have opened the support page in the browser and sent requests to the real sites. The run was stopped; in the
+  copy, starting a program, a file dialog and any address but this machine's own were made impossible, and the
+  run went on at low priority.
+- **Constants of one name.** Constants in different places share names, as `COLOURS`; the tool at first left out
+  eight tables for that. It was mended before the matrix that was used.
+
+#### Not done
+
+- The cut is to under a half, not to a tenth. 194 tests are each the only one to notice some fault. The slow ones
+  among them: the tests of a recording over 50 MB and of zip files, 3.6 to 5.8 seconds each, and two tests of the
+  limit of 500 recordings, 1.7 seconds each.
+- 1,261 faults are noticed by no test, and 258 are reached by none. 772 of the first are values of tables: 380
+  map names, 104 taunts, 81 kinds of action, 59 civilisations. No test was written for them.
+- The order of the tests could not be shuffled: the test runner of stable Rust has no such choice.
+- Many requirements now have no test of their own. Rules 4, 5 and 25 are kept; whether the rules want a test for
+  each requirement is not said by them.
+- The 4 tests of real recordings and the 2 rule tests were not in the matrix and were kept.
+
+#### Questions
+
+1. **A test for each requirement.** Is it right that a requirement whose fault another test would notice has no
+   test of its own?
+2. **The faults nothing notices.** Should tests be written for the 489 that are not table values, listed in
+   `deletion/pruned-tests-2026-12-20/kill-matrix-report.md`?

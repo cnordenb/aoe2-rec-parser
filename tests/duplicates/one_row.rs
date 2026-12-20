@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use aoe2_rec_parser::gui::dialogs::options::Options;
 use aoe2_rec_parser::{Arrived, Collection, Held, Mode, Selected, load_held};
 use driver::Driver;
-use synthetic::{Game, Slot, recording, sync};
+use synthetic::{Game, recording, sync};
 
 const PLAYED: u32 = 1_700_000_000;
 
@@ -42,17 +42,7 @@ fn files(list: &Collection) -> Vec<&str> {
 }
 
 #[test]
-fn test_527_a_recording_opened_takes_the_place_of_its_duplicate() {
-    assert_eq!(files(&holding("replaced", true, &played(PLAYED))), ["second.aoe2record"]);
-}
-
-#[test]
-fn test_528_a_duplicate_is_loaded_while_duplicates_are_allowed() {
-    assert_eq!(holding("allowed", false, &played(PLAYED)).recordings.len(), 2);
-}
-
-#[test]
-fn test_529_only_one_of_two_duplicates_dropped_together_is_loaded() {
+fn test_254_only_one_of_two_duplicates_dropped_together_is_loaded() {
     let mut driver = Driver::with(Options::default());
     let game = played(PLAYED);
     driver.drop_files(&[saved("together", "first", &game), saved("together", "second", &game)]);
@@ -60,12 +50,12 @@ fn test_529_only_one_of_two_duplicates_dropped_together_is_loaded() {
 }
 
 #[test]
-fn test_530_a_duplicate_replaced_gives_no_message() {
+fn test_255_a_duplicate_replaced_gives_no_message() {
     assert!(!holding("silent", true, &played(PLAYED)).has_messages());
 }
 
 #[test]
-fn test_531_a_recording_fetched_takes_the_place_of_its_duplicate() {
+fn test_256_a_recording_fetched_takes_the_place_of_its_duplicate() {
     let mut list = Collection::default();
     list.single = true;
     list.accept(vec![Ok(held("fetched", "first", &played(PLAYED)))], Mode::Add);
@@ -76,7 +66,7 @@ fn test_531_a_recording_fetched_takes_the_place_of_its_duplicate() {
 }
 
 #[test]
-fn test_532_the_table_tab_has_the_checkbox_allow_duplicate_matches_in_the_table() {
+fn test_257_the_table_tab_has_the_checkbox_allow_duplicate_matches_in_the_table() {
     let mut driver = Driver::new();
     driver.click("Options");
     driver.click("Table");
@@ -84,18 +74,6 @@ fn test_532_the_table_tab_has_the_checkbox_allow_duplicate_matches_in_the_table(
 }
 
 #[test]
-fn test_533_duplicates_are_not_allowed_when_no_setting_was_saved() {
-    assert!(!Options::default().duplicates);
-}
-
-#[test]
-fn test_534_a_recording_played_at_another_time_is_no_duplicate() {
+fn test_258_a_recording_played_at_another_time_is_no_duplicate() {
     assert_eq!(holding("dated", true, &played(PLAYED + 1)).recordings.len(), 2);
-}
-
-#[test]
-fn test_535_a_recording_with_other_players_is_no_duplicate() {
-    let slots = vec![Slot::human(1, 2, "Alice"), Slot::human(2, 3, "Carol")];
-    let others = Game { slots, ..played(PLAYED) };
-    assert_eq!(holding("players", true, &others).recordings.len(), 2);
 }

@@ -59,7 +59,7 @@ fn global_tab() -> Driver {
 }
 
 #[test]
-fn test_564_the_recordings_played_last_are_those_loaded_at_startup() {
+fn test_273_the_recordings_played_last_are_those_loaded_at_startup() {
     let folder = savegame(&home("last"));
     let games = [("old.aoe2record", 100), ("new.aoe2record", 300), ("middle.aoe2record", 200)];
     games.iter().for_each(|(name, at)| played(&folder, name, *at));
@@ -67,56 +67,14 @@ fn test_564_the_recordings_played_last_are_those_loaded_at_startup() {
 }
 
 #[test]
-fn test_565_the_recordings_of_the_savegame_folder_are_loaded_when_the_application_starts() {
-    assert!(started(with_one("loaded"), Options::default()).shows("1 match"));
-}
-
-#[test]
-fn test_566_the_global_tab_has_the_checkbox_open_local_recs_on_app_startup() {
-    assert!(global_tab().shows("Open local recs on app startup"));
-}
-
-#[test]
-fn test_567_the_global_tab_has_the_header_startup() {
-    assert!(global_tab().shows("Startup"));
-}
-
-#[test]
-fn test_568_the_header_startup_stands_above_every_other_header_of_the_global_tab() {
-    let driver = global_tab();
-    assert!(driver.place_of("Startup").bottom() < driver.place_of("Time").top());
-}
-
-#[test]
-fn test_569_open_local_recs_on_app_startup_stands_under_the_header_startup() {
+fn test_274_open_local_recs_on_app_startup_stands_under_the_header_startup() {
     let driver = global_tab();
     let (header, checkbox) = (driver.place_of("Startup"), driver.place_of("Open local recs on app startup"));
     assert!(header.bottom() < checkbox.top() && checkbox.bottom() < driver.place_of("Time").top());
 }
 
 #[test]
-fn test_570_open_local_recs_on_app_startup_is_ticked_when_no_setting_was_saved() {
-    assert!(Options::default().startup);
-}
-
-#[test]
-fn test_571_no_recording_is_loaded_at_startup_while_the_checkbox_is_unticked() {
-    let options = Options { startup: false, ..Options::default() };
-    assert!(started(with_one("unticked"), options).shows("0 matches"));
-}
-
-#[test]
-fn test_572_no_recording_is_loaded_at_startup_when_no_savegame_folder_is_found() {
-    assert!(started(home("none"), Options::default()).shows("0 matches"));
-}
-
-#[test]
-fn test_573_no_message_is_shown_at_startup_when_no_savegame_folder_is_found() {
-    assert!(!started(home("silent"), Options::default()).mentions("cannot be found"));
-}
-
-#[test]
-fn test_574_ageofempires_com_is_not_asked_about_a_recording_loaded_at_startup() {
+fn test_275_ageofempires_com_is_not_asked_about_a_recording_loaded_at_startup() {
     let mut driver = started(with_one("unasked"), Options::default());
     driver.frames(5);
     assert_eq!(ASKED.load(Ordering::Relaxed), 0);

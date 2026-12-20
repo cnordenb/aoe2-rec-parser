@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use aoe2_rec_parser::gui::dialogs::options::Options;
 use aoe2_rec_parser::gui::window::Window;
-use aoe2_rec_parser::{Asks, Failure, account_name, savegame_of};
+use aoe2_rec_parser::{Asks, Failure};
 use driver::Driver;
 use synthetic::{Game, recording, sync};
 
@@ -51,36 +51,13 @@ fn started(name: &str) -> Driver {
 }
 
 #[test]
-fn test_575_the_first_start_with_more_than_one_savegame_folder_asks_which_account_to_use() {
+fn test_276_the_first_start_with_more_than_one_savegame_folder_asks_which_account_to_use() {
     assert!(started("asked").shows(QUESTION));
 }
 
 #[test]
-fn test_576_the_question_names_each_account_by_its_player_name() {
-    assert!(started("named").shows("Bob"));
-}
-
-#[test]
-fn test_577_the_player_name_of_an_account_is_asked_for_by_the_steam_id_of_its_folder() {
-    let mut asked = Vec::new();
-    account_name(FIRST, &mut |request| {
-        asked.push(request.url.clone());
-        Err(Failure::NotFound)
-    });
-    assert_eq!(asked, ["https://data.aoe2companion.com/api/profiles?steam_id=76561198000000001"]);
-}
-
-#[test]
-fn test_578_the_savegame_folder_is_that_of_the_account_chosen() {
+fn test_277_the_savegame_folder_is_that_of_the_account_chosen() {
     let mut driver = started("chosen");
     driver.click("Alice");
     assert!(driver.until_shown("1 match"));
-}
-
-#[test]
-fn test_579_the_account_chosen_is_kept_between_runs() {
-    let chosen = Options { account: Some(String::from(SECOND)), ..Options::default() };
-    let saved: Options = serde_json::from_str(&serde_json::to_string(&chosen).unwrap()).unwrap();
-    let home = two_accounts("kept");
-    assert_eq!(savegame_of(&home, saved.account.as_deref()), Some(account(&home, SECOND, 0)));
 }

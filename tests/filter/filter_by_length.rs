@@ -61,89 +61,41 @@ fn typed(field: usize, text: &str) -> Vec<String> {
 }
 
 #[test]
-fn test_462_the_button_filter_stands_directly_right_of_the_search_bar() {
-    let driver = Driver::new();
-    let (search, filter) = (driver.place_of("Search"), driver.place_of("Filter"));
-    assert!(filter.left() > search.right() && filter.center().y > search.top() && filter.center().y < search.bottom());
-}
-
-#[test]
-fn test_463_the_button_filter_opens_a_window_titled_filter() {
+fn test_226_the_button_filter_opens_a_window_titled_filter() {
     assert_eq!(filter_window().texts().iter().filter(|(text, _)| text == "Filter").count(), 2);
 }
 
 #[test]
-fn test_464_the_filter_window_has_the_header_game_length() {
-    assert!(filter_window().shows("Game length"));
-}
-
-#[test]
-fn test_465_the_left_knob_sets_the_minimum_game_length() {
+fn test_227_the_left_knob_sets_the_minimum_game_length() {
     assert_ne!(dragged(0.25, 0.3)[0], "00:00:00");
 }
 
 #[test]
-fn test_466_the_right_knob_sets_the_maximum_game_length() {
+fn test_228_the_right_knob_sets_the_maximum_game_length() {
     assert_ne!(dragged(0.75, 0.7)[1], "100:00:00");
 }
 
 #[test]
-fn test_467_the_left_end_of_the_slider_is_no_game_length() {
+fn test_229_the_left_end_of_the_slider_is_no_game_length() {
     assert_eq!(LengthFilter::seconds_at(0.0), 0);
 }
 
 #[test]
-fn test_468_the_right_end_of_the_slider_is_100_hours() {
-    assert_eq!(LengthFilter::seconds_at(1.0), HUNDRED_HOURS);
-}
-
-#[test]
-fn test_469_the_minimum_game_length_is_shown_left_of_the_slider() {
-    assert_eq!(dragged(0.25, 0.3).len(), 2);
-}
-
-#[test]
-fn test_470_the_maximum_game_length_is_shown_right_of_the_slider() {
-    let driver = filter_window();
-    assert_eq!(fields(&driver).last().map(|(text, _)| text.as_str()), Some("100:00:00"));
-}
-
-#[test]
-fn test_471_a_game_length_typed_left_of_the_slider_becomes_the_minimum() {
+fn test_230_a_game_length_typed_left_of_the_slider_becomes_the_minimum() {
     assert_eq!(typed(0, "00:10:00")[0], "00:10:00");
 }
 
 #[test]
-fn test_472_a_game_length_typed_right_of_the_slider_becomes_the_maximum() {
-    assert_eq!(typed(1, "02:00:00")[1], "02:00:00");
-}
-
-#[test]
-fn test_473_a_game_length_is_shown_as_hours_minutes_and_seconds() {
-    assert_eq!(between(3723, HUNDRED_HOURS).length.min_shown(), "01:02:03");
-}
-
-#[test]
-fn test_474_the_minimum_game_length_is_none_at_the_start() {
+fn test_231_the_minimum_game_length_is_none_at_the_start() {
     assert_eq!(Collection::default().length.min_shown(), "00:00:00");
 }
 
 #[test]
-fn test_475_the_maximum_game_length_is_100_hours_at_the_start() {
+fn test_232_the_maximum_game_length_is_100_hours_at_the_start() {
     assert_eq!(Collection::default().length.max_shown(), "100:00:00");
 }
 
 #[test]
-fn test_476_a_recording_shorter_than_the_minimum_is_not_shown() {
+fn test_233_a_recording_shorter_than_the_minimum_is_not_shown() {
     assert_eq!(between(600, HUNDRED_HOURS).shown(), [1, 2]);
-}
-
-#[test]
-fn test_477_a_recording_longer_than_the_maximum_is_not_shown() {
-    assert_eq!(between(0, 600).shown(), [0, 1]);
-}
-
-#[test]
-fn test_478_a_recording_that_the_filter_hides_stays_held() {
-    assert_eq!(between(600, 600).recordings.len(), 3);
 }

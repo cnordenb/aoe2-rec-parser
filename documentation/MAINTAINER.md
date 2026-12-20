@@ -186,8 +186,7 @@ An `Icon`, in `src/table/pictures.rs`, is a picture built into the program. Thos
 one there, as `Icon::WINNER`. Those of `assets/ui/colours/` are the swatches of the player table: `Icon::of_colour`
 finds one by the colour's name, as `5_cyan.png` for "Cyan", and `swatch` in `src/gui/detail.rs` draws it. A player
 colour is one colour: `assets/ui/colours/player_colours.csv` lists the eight, and `COLOURS` in
-`src/names/tables.rs` holds the same values. When the file changes, change `COLOURS` to match; Test 594
-fails until they agree. Those of `assets/maps/` and `assets/civs/` are found by name: `build/resources.rs`
+`src/names/tables.rs` holds the same values. When the file changes, change `COLOURS` to match. Those of `assets/maps/` and `assets/civs/` are found by name: `build/resources.rs`
 shrinks every picture of the two folders to 64 pixels and writes a table of them, and `Icon::of_map` and
 `Icon::of_civilization` look a name up in it. A name and a picture match when they are the same once only letters
 and digits are kept, in lower case, and the picture's first word, as `rm_`, is left out: "Black Forest" matches
@@ -485,6 +484,11 @@ only if it also wins the game, as that table decides outcomes too.
 
 Run the tests with `cargo test`. GitHub runs them on every push and pull request; a green tick in the
 repository's **Actions** tab means they all passed.
+
+The tests were pruned on 2026-12-20 to those that catch a fault no other test catches: each of 2,852 small faults
+put into the code on purpose was run against every test, and a test stayed only when it was needed to notice one of
+them. So a requirement need not have a test of its own, and a test's entry in `TESTS.md` names only the requirements
+its own check shows. Before adding a test, ask what fault it would notice that no other test does.
 
 GitHub also runs `.github/scripts/check-rules.sh`, which checks what a script can check without knowing the language of
 the code: that no folder holds too many files, that no two files share a name, that no line or file of code is too long,

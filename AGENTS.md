@@ -58,6 +58,7 @@ Each procedure is a file in `.claude/skills/`. Claude Code loads them by itself;
 | Add or change a term in `TERMINOLOGY.md` | `terminology` |
 | Check the project against `RULES.md` and `REQUIREMENTS.md` | `rules-check` |
 | Turn a fresh copy of the template into a project, and later fill in the placeholders it left | `project-setup` |
+| Make a correction that was ordered more than once unnecessary, by a check, a rule or another device | `shift-left` |
 | Write or change code in a language that ub-mode's tools support, see [ub-mode](#ub-mode) | `ub-mode` |
 
 ## ub-mode

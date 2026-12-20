@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use aoe2_rec_parser::{Batch, Failure, Request, Told};
+use aoe2_rec_parser::{Failure, Request, Told};
 use miniz_oxide::deflate::compress_to_vec;
 use serde_json::{Value, json};
 
@@ -99,13 +99,6 @@ impl Server {
 
 pub fn downloads(folder: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(folder).join("downloads")
-}
-
-pub fn fetched_ids(batch: &Batch) -> Vec<u64> {
-    let names = batch.loaded.iter().flatten().map(|held| held.file.trim_end_matches(".aoe2record").to_string());
-    let mut ids: Vec<u64> = names.map(|name| name.rsplit('_').next().unwrap().parse().unwrap()).collect();
-    ids.sort_unstable();
-    ids
 }
 
 pub fn said(told: Told) -> String {
