@@ -242,6 +242,20 @@ an earlier one, the earlier one is named after it, with its own link.
   [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
 - **Of two duplicates opened together the last is kept;** unticking the option leaves duplicates held.
   [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
+- **Events of the chat are drafted in English, in the player's colour, and apart from "Has chats" and the
+  report window.** Only advances and resignations are events. Drafts 687 to 693 and 696 to 705.
+  [2026-12-20 18:13:32](DEVLOG/DEVLOG7.md#181332-the-wording-language-and-colour-of-events-drafted)
+- **Names in the chat are drafted in the exact colours of the swatches,** the name a message was sent to as
+  well. A player always has a colour. Drafts 706 and 707.
+  [2026-12-20 18:20:38](DEVLOG/DEVLOG7.md#182038-the-colour-of-names-in-the-chat-drafted-to-the-end)
+- **A player colour is one colour, that of `assets/ui/colours/player_colours.csv`.** The fifth is named Cyan.
+  [2026-12-20 18:41:10](DEVLOG/DEVLOG7.md#184110-a-player-colour-is-the-one-colour-of-player_colourscsv)
+- **The age of an advance is counted, never read from the notice,** and every notice of the game is an advance.
+  [2026-12-20 19:02:50](DEVLOG/DEVLOG7.md#190250-the-chat-shows-advances-and-resignations-in-the-players-colours-the-raw-text-has-no-sync-or-view-lock-lines)
+- **Events are kept apart from chat messages,** in `Recording::events`.
+  [2026-12-20 19:02:50](DEVLOG/DEVLOG7.md#190250-the-chat-shows-advances-and-resignations-in-the-players-colours-the-raw-text-has-no-sync-or-view-lock-lines)
+- **The raw text follows Requirements 694 and 695** where Requirements 535, 537, 543 and 545 say otherwise.
+  [2026-12-20 19:02:50](DEVLOG/DEVLOG7.md#190250-the-chat-shows-advances-and-resignations-in-the-players-colours-the-raw-text-has-no-sync-or-view-lock-lines)
 
 ## Fetching
 

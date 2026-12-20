@@ -114,12 +114,12 @@ pub const MAP_SIZES: [(u32, &str); 7] = [
 ];
 
 pub const COLOURS: [(&str, [u8; 3]); 8] = [
-    ("Blue", [0, 0, 255]),
-    ("Red", [255, 0, 0]),
-    ("Green", [0, 255, 0]),
-    ("Yellow", [255, 255, 0]),
-    ("Teal", [0, 255, 255]),
-    ("Purple", [255, 0, 255]),
-    ("Gray", [67, 67, 67]),
-    ("Orange", [255, 130, 1]),
+    ("Blue", [0x3E, 0x58, 0xF6]),
+    ("Red", [0xFB, 0x00, 0x00]),
+    ("Green", [0x00, 0xFB, 0x00]),
+    ("Yellow", [0xFD, 0xFD, 0x00]),
+    ("Cyan", [0x00, 0xFC, 0xFD]),
+    ("Purple", [0xFC, 0x56, 0xB1]),
+    ("Gray", [0x78, 0x78, 0x78]),
+    ("Orange", [0xFC, 0x95, 0x00]),
 ];

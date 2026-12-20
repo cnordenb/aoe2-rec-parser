@@ -1,7 +1,9 @@
 use serde::Deserialize;
 
 use crate::format::GameLength;
-use crate::{Audience, ChatMessage, Player, names};
+use super::body::Body;
+use crate::chat::events::AGES;
+use crate::{Audience, ChatMessage, Event, Happening, Player, names};
 
 const GAME_NOTICE: &str = "<player_id,";
 const TO_ALL: i32 = 1;
@@ -23,10 +25,43 @@ pub fn messages(chat: &[(GameLength, &[u8])], players: &[Player]) -> Vec<ChatMes
     chat.iter().filter_map(|(at, text)| message(*at, text, players)).collect()
 }
 
-fn message(at: GameLength, text: &[u8], players: &[Player]) -> Option<ChatMessage> {
+fn shown(at: GameLength, text: &[u8], notice: bool) -> Option<Line> {
     let line: Line = serde_json::from_slice(text).ok()?;
-    let sent = at.millis() > 0 && !line.shown_in_game.is_empty() && !line.message.contains(GAME_NOTICE);
-    let sender = players.iter().find(|player| player.number == line.player).filter(|_| sent)?;
+    let shown = at.millis() > 0 && !line.shown_in_game.is_empty() && line.message.contains(GAME_NOTICE) == notice;
+    shown.then_some(line)
+}
+
+fn advances(body: &Body, players: &[Player], starting_age: Option<&str>) -> Vec<Event> {
+    let Some(start) = AGES.iter().position(|age| Some(*age) == starting_age) else { return Vec::new() };
+    let mut reached = vec![start; usize::from(u8::MAX) + 1];
+    let notices = body.chat.iter().filter_map(|(at, text)| Some((*at, shown(*at, text, true)?.player)));
+    let advance = |(at, number): (GameLength, u8)| {
+        let player = players.iter().find(|player| player.number == number)?.name.clone();
+        reached[usize::from(number)] += 1;
+        let age = AGES.get(reached[usize::from(number)])?;
+        Some(Event { at, player, happening: Happening::Advanced(age) })
+    };
+    notices.filter_map(advance).collect()
+}
+
+fn resignations(body: &Body, players: &[Player]) -> Vec<Event> {
+    let event = |(at, number): &(GameLength, u8)| {
+        let player = players.iter().find(|player| player.number == *number)?.name.clone();
+        Some(Event { at: *at, player, happening: Happening::Resigned })
+    };
+    body.resigned.iter().filter_map(event).collect()
+}
+
+pub fn events(body: &Body, players: &[Player], starting_age: Option<&str>) -> Vec<Event> {
+    let mut events = advances(body, players, starting_age);
+    events.extend(resignations(body, players));
+    events.sort_by_key(|event| event.at);
+    events
+}
+
+fn message(at: GameLength, text: &[u8], players: &[Player]) -> Option<ChatMessage> {
+    let line = shown(at, text, false)?;
+    let sender = players.iter().find(|player| player.number == line.player)?;
     let number = u32::try_from(line.taunt).ok();
     let taunt = number.and_then(|number| Some(format!("{number} ({})", names::taunt(number)?)));
     let text = taunt.unwrap_or_else(|| line.message.trim().to_owned());

@@ -871,9 +871,9 @@ is not one.
 534. After the part "Header", the text file will have a part headed "Body".
 535. The part "Body" will give every operation of the recording's body, one a line, in the order of the file.
 536. Each line of an operation will start with the game time of the operation, as hours, minutes, seconds and
-     milliseconds.
+     milliseconds. This is can be overridden by REQ-694 and REQ-695.
 537. Each line of an operation will name the kind of the operation: action, sync, view lock, chat or postgame
-     block.
+     block. This is can be overridden by REQ-694 and REQ-695.
 538. The line of an action will give the name of the player who gave it.
 539. The line of an action will give the name of the action's kind when the kind is known.
 540. The line of an action will give the number of the action's kind when the kind is not known.
@@ -1122,3 +1122,36 @@ Now a team with one player who resigned can never be the winner by the recording
 
 686. When every player of every team but one has resigned, the winner that the recording holds will be the team
      of which not every player has resigned.
+
+## Events in the chat of the detail pane
+
+687. The chat of the detail pane will show an event for each time a player advanced to a new age.
+688. The event of an advance will name the player who advanced.
+689. The event of an advance will name the age the player advanced to.
+690. The chat of the detail pane will show an event for each resignation in the recording.
+691. The event of a resignation will name the player who resigned.
+692. Each event will show the in-game time at which it happened, as hh:mm:ss.
+693. The events and the chat messages will stand together in the order of their in-game times.
+
+696. The event of an advance will read as the player's name, " advanced to the ", the age and a full stop, as
+     "Bob advanced to the Castle Age."
+697. The event of a resignation will read as the player's name and " resigned.", as "Bob resigned."
+698. Each event will stand after its in-game time in square brackets, as a chat message does.
+699. The event of an advance will be written in English, whatever the language of the game that saved the
+     recording.
+700. The age named in the event of a player's advance will be the age after the one the player was in, the
+     starting age being the first.
+701. "Has chats" will be "No" for a recording whose chat holds events and no chat message.
+702. The chat messages listed in the report window will not hold events.
+703. The text of an event after its in-game time will be drawn in the colour of the event's player.
+704. The in-game time of an event will be drawn in the colour of other text.
+705. In the chat of the detail pane, the name of a chat message's sender will be drawn in the sender's colour.
+706. In the chat of the detail pane, the name of the player a chat message was sent to will be drawn in that
+     player's colour.
+707. A player's colour in the chat of the detail pane will be the colour that
+     `assets/ui/colours/player_colours.csv` gives for that player colour, as 00FCFD for cyan.
+
+## The raw text without syncs and view locks
+
+694. The part "Body" of the raw text will not give a line for a sync.
+695. The part "Body" of the raw text will not give a line for a view lock.

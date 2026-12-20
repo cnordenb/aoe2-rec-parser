@@ -1,6 +1,7 @@
 use crate::gui::dialogs::icons::Look;
-use crate::{Labels, Player, Recording, SteamId, player_card, shown, team_name};
-use eframe::egui::{self, Color32, Ui};
+use crate::{Icon, Labels, Player, Recording, SteamId, player_card, shown, team_name};
+use eframe::egui::text::LayoutJob;
+use eframe::egui::{self, Color32, TextFormat, TextStyle, Ui};
 
 const PLAYER_HEADINGS: [&str; 8] = ["", "Colour", "Name", "Civilization", "Rating", "Profile ID", "APM", "Outcome"];
 
@@ -29,18 +30,20 @@ fn cells(ui: &mut Ui, recording: &Recording, look: &mut Look) {
     });
 }
 
-fn swatch(ui: &mut Ui, player: &Player) {
-    let size = egui::vec2(14.0, 14.0);
-    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
-    let fill = player.colour.map_or(Color32::TRANSPARENT, |c| Color32::from_rgb(c.rgb[0], c.rgb[1], c.rgb[2]));
-    ui.painter().rect_filled(rect, 2.0, fill);
-    response.on_hover_text(shown(player.colour.map(|colour| colour.name)));
+fn swatch(ui: &mut Ui, look: &mut Look, player: &Player) {
+    let Some(colour) = player.colour else { return drop(ui.label("")) };
+    let picture = Icon::of_colour(colour.name).map(|icon| look.image(ui, icon));
+    let drawn = match picture {
+        Some(picture) => ui.add(picture),
+        None => ui.label(""),
+    };
+    drawn.on_hover_text(colour.name);
 }
 
 fn player_row(ui: &mut Ui, shown_as: &mut Shown, player: &Player, picked: Option<u8>) -> Option<u8> {
     let recording = shown_as.recording;
     let labels = shown_as.look.global.labels;
-    swatch(ui, player);
+    swatch(ui, &mut shown_as.look, player);
     ui.label(labels.text(&shown(player.colour.map(|colour| colour.name))));
     let name = ui.selectable_label(picked == Some(player.number), &player.name).clicked();
     shown_as.look.value(ui, player.civilization_cell());
@@ -72,11 +75,18 @@ fn players(ui: &mut Ui, shown_as: &mut Shown, picked: Option<u8>) -> Option<u8> 
 }
 
 fn chat(ui: &mut Ui, recording: &Recording) {
-    if recording.chat.is_empty() {
+    let lines = recording.chat_lines();
+    if lines.is_empty() {
         ui.label("No chat.");
     }
-    for message in &recording.chat {
-        ui.label(message.to_string());
+    let (font, plain) = (TextStyle::Body.resolve(ui.style()), ui.visuals().text_color());
+    for line in lines {
+        let mut job = LayoutJob::default();
+        for span in line {
+            let colour = span.colour.map_or(plain, |[red, green, blue]| Color32::from_rgb(red, green, blue));
+            job.append(&span.text, 0.0, TextFormat::simple(font.clone(), colour));
+        }
+        ui.label(job);
     }
 }
 

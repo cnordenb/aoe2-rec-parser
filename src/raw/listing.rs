@@ -57,22 +57,18 @@ fn action(recording: &Recording, payload: &[u8]) -> String {
     format!("{player}  {kind}  {}", hex(payload))
 }
 
-fn sync(millis: u32, checksum: &[u8]) -> String {
-    if checksum.is_empty() { format!("+{millis} ms") } else { format!("+{millis} ms  checksum  {}", hex(checksum)) }
-}
-
-fn line(recording: &Recording, millis: &mut u64, operation: &Operation) -> String {
+fn line(recording: &Recording, millis: &mut u64, operation: &Operation) -> Option<String> {
     let (kind, detail) = match operation {
         Operation::Action(payload) => ("action", action(recording, payload)),
-        Operation::Sync(passed, checksum) => {
+        Operation::Sync(passed) => {
             *millis += u64::from(*passed);
-            ("sync", sync(*passed, checksum))
+            return None;
         }
-        Operation::ViewLock(bytes) => ("view lock", hex(bytes)),
+        Operation::ViewLock => return None,
         Operation::Chat(text) => ("chat", String::from_utf8_lossy(text).into_owned()),
         Operation::Postgame(bytes) => ("postgame block", hex(bytes)),
     };
-    format!("{}  {kind:<KIND_WIDTH$}  {detail}", time(*millis))
+    Some(format!("{}  {kind:<KIND_WIDTH$}  {detail}", time(*millis)))
 }
 
 pub fn raw_text(file: &[u8]) -> Result<String, ParseError> {
@@ -80,6 +76,6 @@ pub fn raw_text(file: &[u8]) -> Result<String, ParseError> {
     let mut lines = header(&recording);
     lines.extend([String::new(), String::from("Body"), format!("Start of the body: {}", hex(start))]);
     let mut millis = 0;
-    lines.extend(operations.iter().map(|operation| line(&recording, &mut millis, operation)));
+    lines.extend(operations.iter().filter_map(|operation| line(&recording, &mut millis, operation)));
     Ok(lines.join("\r\n") + "\r\n")
 }

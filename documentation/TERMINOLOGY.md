@@ -21,6 +21,8 @@ operation - one step of the body, starting with its kind, e.g. an action, a sync
 sync - an operation that moves the game's clock on; the game length is the sum of all syncs, in in-game time
 command - an action that a player gave, one operation each
 resignation - a command by which a player gives up the game
+advance - a player's step to the next age, e.g. to the Castle Age; the game writes a notice of it into the body
+event - an advance or a resignation, as the chat of the detail pane shows it, e.g. "Bob resigned."
 winning cheat code - "black death" or "i r winner": in a match with cheats enabled, the player who typed it wins
 recorded winner - the team of the first winning cheat code, else the one team that did not resign as a whole
 site result - "Win" or "Loss", as ageofempires.com gives it for one player of a match
@@ -90,10 +92,11 @@ search bar - the text field below the player card; the recording list shows only
 time zone - the offset from UTC in which a date played is shown, e.g. "UTC +2", with a name where it has one
 standard time - the time that a time zone keeps in winter, e.g. "EET" for "UTC +2"
 summer time - the part of the year in which a time zone is one hour ahead of its standard time, e.g. "EEST"
-raw text - a text file of one recording: the fields read from its header, then every operation of the body on a line
+raw text - a text file of one recording: fields of its header, then a line for each operation but syncs and view locks
 game length filter - the least and the greatest game length of the "Filter" window; other recordings are not shown
 menu of a recording - the menu shown by right-clicking a row of the recording list, e.g. "Open containing folder"
 Chat messages - the choice of a report that takes matches with a ticked chat message of the reported player
 quote - a ticked chat message as a report's text gives it: its time, whom it was sent to and its text
 y - proposal accepted
 *y - proposal accepted on all posed questions
+player colour - one of the game's eight colours of players, each one colour, as player_colours.csv lists them

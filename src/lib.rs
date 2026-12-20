@@ -1,4 +1,7 @@
 mod averages;
+mod chat {
+    pub mod events;
+}
 mod export;
 mod fetch {
     pub mod count;
@@ -70,6 +73,7 @@ mod raw {
 
 use std::fmt;
 
+pub use chat::events::{Event, Happening, Span};
 pub use averages::{Averages, Chosen, averages, pickable};
 pub use export::{players_csv, recordings_csv};
 pub use fetch::count::{FetchCount, FetchDelay};
@@ -170,6 +174,7 @@ pub struct Recording {
     pub settings: Settings,
     pub players: Vec<Player>,
     pub chat: Vec<ChatMessage>,
+    pub events: Vec<Event>,
     pub recorded_winner: Vec<u8>,
     pub dropped: Option<bool>,
     pub match_id: Option<u64>,

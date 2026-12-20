@@ -91,19 +91,19 @@ fn test_449_the_part_body_follows_the_part_header() {
 }
 
 #[test]
-fn test_450_the_part_body_gives_every_operation_on_a_line() {
-    assert_eq!(body_lines(&[sync(1000), command(1), view_lock(), said(1, 1, "gg"), sync(5)]).len(), 5);
+fn test_450_the_part_body_gives_each_action_chat_and_postgame_block_on_a_line() {
+    assert_eq!(body_lines(&[sync(1000), command(1), said(1, 1, "gg"), postgame()]).len(), 3);
 }
 
 #[test]
 fn test_451_a_line_starts_with_the_game_time_of_its_operation() {
-    assert!(body_lines(&[sync(1500), command(1)])[1].starts_with("00:00:01.500  "));
+    assert!(body_lines(&[sync(1500), command(1)])[0].starts_with("00:00:01.500  "));
 }
 
 #[test]
 fn test_452_a_line_names_the_kind_of_its_operation() {
-    let found = kinds(&[command(1), sync(1000), view_lock(), said(1, 1, "gg"), postgame()]);
-    assert_eq!(found, ["action", "sync", "view lock", "chat", "postgame block"]);
+    let found = kinds(&[command(1), said(1, 1, "gg"), postgame()]);
+    assert_eq!(found, ["action", "chat", "postgame block"]);
 }
 
 #[test]
@@ -132,8 +132,8 @@ fn test_457_the_line_of_a_cheat_code_gives_its_text() {
 }
 
 #[test]
-fn test_458_the_line_of_a_sync_gives_its_milliseconds() {
-    assert!(only(sync(28)).ends_with("  +28 ms"));
+fn test_458_the_part_body_gives_no_line_for_a_sync() {
+    assert!(!text(&[sync(28), command(1)]).contains("sync"));
 }
 
 #[test]
@@ -142,8 +142,8 @@ fn test_459_the_line_of_a_chat_gives_its_text() {
 }
 
 #[test]
-fn test_460_the_line_of_a_view_lock_gives_its_bytes() {
-    assert!(only(view_lock()).ends_with(&format!("  {}", ["01"; 12].join(" "))));
+fn test_460_the_part_body_gives_no_line_for_a_view_lock() {
+    assert!(!text(&[view_lock(), command(1)]).contains("view lock"));
 }
 
 #[test]

@@ -17,8 +17,8 @@ const WINNING_CHEAT_CODES: [(u8, &str); 2] = [(105, "black death"), (114, "i r w
 
 pub enum Operation<'a> {
     Action(&'a [u8]),
-    Sync(u32, &'a [u8]),
-    ViewLock(&'a [u8]),
+    Sync(u32),
+    ViewLock,
     Chat(&'a [u8]),
     Postgame(&'a [u8]),
 }
@@ -27,7 +27,7 @@ pub enum Operation<'a> {
 pub struct Body<'a> {
     pub millis: u64,
     pub commands: BTreeMap<u8, u32>,
-    pub resigned: Vec<u8>,
+    pub resigned: Vec<(GameLength, u8)>,
     pub victor: Option<u8>,
     pub chat: Vec<(GameLength, &'a [u8])>,
     pub postgame: Option<&'a [u8]>,
@@ -58,7 +58,7 @@ fn operation<'a>(reader: &mut Reader<'a>) -> Result<Operation<'a>, ParseError> {
     match reader.u32()? {
         1 => action(reader),
         2 => sync(reader),
-        3 => reader.take(VIEW_LOCK_LEN).map(Operation::ViewLock),
+        3 => reader.take(VIEW_LOCK_LEN).map(|_| Operation::ViewLock),
         CHAT => chat(reader),
         POSTGAME => reader.take_rest().map(Operation::Postgame),
         kind => Err(ParseError::UnknownOperation { kind, offset }),
@@ -75,7 +75,8 @@ fn action<'a>(reader: &mut Reader<'a>) -> Result<Operation<'a>, ParseError> {
 fn sync<'a>(reader: &mut Reader<'a>) -> Result<Operation<'a>, ParseError> {
     let millis = reader.u32()?;
     let checksum = if reader.peek_u32() == Some(0) { CHECKSUM_LEN } else { 0 };
-    Ok(Operation::Sync(millis, reader.take(checksum)?))
+    reader.take(checksum)?;
+    Ok(Operation::Sync(millis))
 }
 
 fn chat<'a>(reader: &mut Reader<'a>) -> Result<Operation<'a>, ParseError> {
@@ -96,10 +97,10 @@ impl<'a> Body<'a> {
     fn take(&mut self, operation: Operation<'a>) {
         match operation {
             Operation::Action(payload) => self.act(payload),
-            Operation::Sync(millis, _) => self.millis += u64::from(millis),
+            Operation::Sync(millis) => self.millis += u64::from(millis),
             Operation::Chat(text) => self.chat.push((GameLength::from_millis(self.millis), text)),
             Operation::Postgame(block) => self.postgame = Some(block),
-            Operation::ViewLock(_) => {}
+            Operation::ViewLock => {}
         }
     }
 
@@ -107,7 +108,7 @@ impl<'a> Body<'a> {
         let [kind, player, ..] = payload else { return };
         *self.commands.entry(*player).or_default() += 1;
         if *kind == RESIGN {
-            self.resigned.push(*player);
+            self.resigned.push((GameLength::from_millis(self.millis), *player));
         }
         self.victor = self.victor.or_else(|| cheat_code(payload).map(|_| *player));
     }

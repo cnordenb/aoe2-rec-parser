@@ -36,6 +36,23 @@ impl Icon {
     icon!(REPORT_HOVER, "report_player_hover.png");
     icon!(REPORT_ACTIVE, "report_player_active.png");
 
+    icon!(BLUE, "colours/1_blue.png");
+    icon!(RED, "colours/2_red.png");
+    icon!(GREEN, "colours/3_green.png");
+    icon!(YELLOW, "colours/4_yellow.png");
+    icon!(CYAN, "colours/5_cyan.png");
+    icon!(PURPLE, "colours/6_purple.png");
+    icon!(GRAY, "colours/7_gray.png");
+    icon!(ORANGE, "colours/8_orange.png");
+
+    const COLOURS: [Icon; 8] =
+        [Self::BLUE, Self::RED, Self::GREEN, Self::YELLOW, Self::CYAN, Self::PURPLE, Self::GRAY, Self::ORANGE];
+
+    pub fn of_colour(name: &str) -> Option<Icon> {
+        let ending = format!("_{}.png", name.to_ascii_lowercase());
+        Self::COLOURS.into_iter().find(|icon| icon.file.ends_with(&ending))
+    }
+
     pub fn of_report(hovered: bool, pressed: bool) -> Icon {
         match (pressed, hovered) {
             (true, _) => Self::REPORT_ACTIVE,

@@ -7,6 +7,7 @@
    - [How a recording is laid out](#how-a-recording-is-laid-out)
    - [The columns of the recording list](#the-columns-of-the-recording-list)
    - [How recordings are fetched](#how-recordings-are-fetched)
+   - [The chat of the detail pane](#the-chat-of-the-detail-pane)
    - [What happens at startup](#what-happens-at-startup)
    - [How a report is made](#how-a-report-is-made)
    - [The raw text of a recording](#the-raw-text-of-a-recording)
@@ -49,7 +50,8 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `src/parse/older.rs` | For a recording older than save version 61.5, walks on through the header to the map, where its size is. |
 | `src/parse/players.rs` | Reads one player slot, and decides each player's outcome from the first winning cheat code, or else from who resigned. |
 | `src/parse/body.rs` | Reads the body, operation by operation: the game length, each player's commands, resignations, the first winning cheat code and chat. |
-| `src/parse/chat.rs` | Turns a chat line's JSON into a `ChatMessage`: its sender, its audience and its text or taunt. |
+| `src/parse/chat.rs` | Turns a chat line's JSON into a `ChatMessage`: its sender, its audience and its text or taunt; and makes the events: an advance from each notice of the game, a resignation from each resign action. |
+| `src/chat/events.rs` | `Event`, an advance or a resignation, and `Recording::chat_lines`: the chat of the detail pane, events and chat messages together, as spans of text with their colours. |
 | `src/parse/postgame.rs` | Reads the players' ratings from the postgame block, which is read from its end backwards. |
 | `src/parse/reader.rs` | `Reader`, which takes bytes from the front of a slice and fails if it ends too early. |
 | `src/names.rs`, `src/names/` | The tables that turn ids into names: maps, civilizations, game types, colours, taunts and settings. |
@@ -164,7 +166,8 @@ little-endian.
      follow. The game length is the sum of all syncs.
    - `3`, a view lock: 12 bytes.
    - `4`, a chat message: a number that is not used, the text's length and the text, which is JSON. Chat at in-game
-     time 0, with an empty `messageAGP`, or holding `<player_id,` (a notice the game wrote) is not shown.
+     time 0 or with an empty `messageAGP` is not shown. Chat holding `<player_id,` is a notice the game wrote when
+     a player advanced to a new age: it is no chat message but an event, see below.
    - `6`, the postgame block: the rest of the file, which ends with the bytes `ce a4 59 b1`. Not every recording has
      one. It holds the players' ratings.
 
@@ -180,7 +183,11 @@ fill. `Column::cell` gives a `Cell` for a recording: its text and, where the val
 recordings" writes the columns shown without a selected player, hidden or not, in the order of `Column`.
 
 An `Icon`, in `src/table/pictures.rs`, is a picture built into the program. Those of `assets/ui/` are named one by
-one there, as `Icon::WINNER`. Those of `assets/maps/` and `assets/civs/` are found by name: `build/resources.rs`
+one there, as `Icon::WINNER`. Those of `assets/ui/colours/` are the swatches of the player table: `Icon::of_colour`
+finds one by the colour's name, as `5_cyan.png` for "Cyan", and `swatch` in `src/gui/detail.rs` draws it. A player
+colour is one colour: `assets/ui/colours/player_colours.csv` lists the eight, and `COLOURS` in
+`src/names/tables.rs` holds the same values. When the file changes, change `COLOURS` to match; Test 594
+fails until they agree. Those of `assets/maps/` and `assets/civs/` are found by name: `build/resources.rs`
 shrinks every picture of the two folders to 64 pixels and writes a table of them, and `Icon::of_map` and
 `Icon::of_civilization` look a name up in it. A name and a picture match when they are the same once only letters
 and digits are kept, in lower case, and the picture's first word, as `rm_`, is left out: "Black Forest" matches
@@ -349,6 +356,26 @@ answers every later request with `Failure::Cancelled` without sending it. Either
 fetched; the time of a `RetryAt` is in the message. Any other answer that fails stays an error of its match, and the
 fetch goes on.
 
+### The chat of the detail pane
+
+The chat shows chat messages and events together, in the order of their in-game times. An `Event`, in
+`src/chat/events.rs`, is an advance to a new age or a resignation; `Recording::events` holds them, apart from
+`Recording::chat`, so "Has chats" and the "Chat messages" report never see them. `events` in `src/parse/chat.rs`
+makes them. A resignation is a resign action, with the time of the syncs before it. An advance is a notice of the
+game; its text is in the language of the game that saved the recording, so the text is not read: a player's first
+notice is the advance to the age after the starting age, the next to the age after that, by `AGES`. With an
+unknown starting age no advance is shown.
+
+`Recording::chat_lines` gives each line as spans, pieces of text each with a colour or none:
+
+```
+[00:14:58]   Bob advanced to the Castle Age.          the time plain, the rest in Bob's colour
+[00:15:02]   Alice   (To   Bob   ): hi                "Alice" and "Bob" each in their colour
+```
+
+`chat` in `src/gui/detail.rs` draws a line as one label of several colours. A player colour is the value of
+`COLOURS`; a player is found by name.
+
 ### What happens at startup
 
 `Window::new`, which only the program calls, makes the `Startup` of `src/gui/starting/startup.rs` pending, and
@@ -441,12 +468,12 @@ there.
 reports the click as `Choice::ExportRaw`; `Collection::raw_export` in `src/raw/listing.rs` gives the name to
 propose for the row, and its `save` reads the file again; `raw_text` writes a part
 "Header", with the rows of the detail pane's match data and one line a player, and a part "Body", with one line for
-each operation
-that `operations` of `src/parse/body.rs` gives, in the order of the file:
+each action, chat and postgame block
+that `operations` of `src/parse/body.rs` gives, in the order of the file. A sync and a view lock get no line; the
+syncs still move the game time of the lines after them:
 
 ```
 00:00:02.084  action          Alice  cheat code "i r winner"  67 01 10 00 06 00 00 00 01 00 72 00
-00:00:02.184  sync            +100 ms
 ```
 
 A line is the game time, the kind of the operation, and its detail. An action gives its player, its kind and its
@@ -483,7 +510,8 @@ arrow keys, the clicks with Shift or Ctrl and the search bar, and `tests/gui/glo
 the dates it tests written as seconds since 1970; `tests/synthetic/old_patches.rs` tests recordings of older save
 versions, for which `Game` has the field `save`; `tests/report/custom_report.rs`
 tests the "Custom" report and `tests/report/uncompressed.rs` reports made without compression, two of whose tests
-write a file of 50 MB; `tests/raw/raw_text.rs` tests the raw text and `tests/raw/raw_menu.rs` its item of the menu
+write a file of 50 MB; `tests/events/chat_events.rs` tests the events and the colours of the chat,
+`tests/raw/raw_text.rs` tests the raw text and `tests/raw/raw_menu.rs` its item of the menu
 of a recording, `tests/filter/filter_by_length.rs` the game length filter and its window, and
 `tests/outcome/site_outcome.rs` the site result and "Drop/Disconnect", `tests/menu/recording_menu.rs` the menu
 of a recording, `tests/report/chat_report.rs` the "Chat messages" report, `tests/outcome/team_winner.rs` the

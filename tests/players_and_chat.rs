@@ -1,6 +1,6 @@
 mod synthetic;
 
-use aoe2_rec_parser::{Failure, Recording, Selected, SteamId, parse, player_card, shown, steam_id};
+use aoe2_rec_parser::{Failure, Icon, Recording, Selected, SteamId, parse, player_card, shown, steam_id};
 use synthetic::{Game, Slot, cheat, command, ratings, recording, resign, said, said_to, sync, taunt};
 
 fn three_players() -> Game {
@@ -25,12 +25,27 @@ fn test_050_the_players_are_grouped_by_team() {
 
 #[test]
 fn test_051_a_players_colour_has_a_swatch() {
-    assert_eq!(one_game(&[sync(1000)]).players[0].colour.unwrap().rgb, [0, 0, 255]);
+    assert_eq!(one_game(&[sync(1000)]).players[0].colour.unwrap().rgb, [0x3E, 0x58, 0xF6]);
 }
 
 #[test]
 fn test_052_a_players_colour_is_named() {
     assert_eq!(one_game(&[sync(1000)]).players[1].colour.unwrap().name, "Red");
+}
+
+#[test]
+fn test_581_every_player_colour_has_its_picture() {
+    let colours = ["Blue", "Red", "Green", "Yellow", "Cyan", "Purple", "Gray", "Orange"];
+    let pictures: Vec<&str> = colours.iter().filter_map(|colour| Icon::of_colour(colour)).map(Icon::file).collect();
+    assert_eq!(pictures.len(), 8);
+}
+
+#[test]
+fn test_580_the_fifth_colour_is_named_cyan() {
+    let slots = vec![Slot::human(5, 2, "Alice"), Slot::human(2, 3, "Bob")];
+    let game = read(Game { slots, ..Game::default() }, &[sync(1000)]);
+    let alice = game.players.iter().find(|player| player.name == "Alice").unwrap();
+    assert_eq!(alice.colour.unwrap().name, "Cyan");
 }
 
 #[test]

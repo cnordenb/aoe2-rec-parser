@@ -147,6 +147,10 @@ name = "wrote_when_asked"
 path = "tests/asking/asked_after.rs"
 
 [[test]]
+name = "wrote_events"
+path = "tests/events/chat_events.rs"
+
+[[test]]
 name = "wrote_when_started"
 path = "tests/startup/startup_load.rs"
 

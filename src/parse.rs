@@ -21,6 +21,7 @@ pub fn parse(file: &[u8]) -> Result<Recording, ParseError> {
         settings: header.settings,
         players: players::present(header.slots),
         chat: Vec::new(),
+        events: Vec::new(),
         recorded_winner: Vec::new(),
         dropped: None,
         match_id: None,
@@ -29,9 +30,11 @@ pub fn parse(file: &[u8]) -> Result<Recording, ParseError> {
     players::count(&mut recording.players, &body.commands, &ratings);
     let teams: Vec<Vec<u8>> = recording.teams().iter().map(|team| team.iter().map(|p| p.number).collect()).collect();
     let victor = body.victor.filter(|_| recording.settings.cheats);
-    players::decide(&mut recording.players, &body.resigned, victor, &teams);
+    let resigned: Vec<u8> = body.resigned.iter().map(|(_, player)| *player).collect();
+    players::decide(&mut recording.players, &resigned, victor, &teams);
     recording.recorded_winner = players::winners_of(&recording.players);
     recording.chat = chat::messages(&body.chat, &recording.players);
+    recording.events = chat::events(&body, &recording.players, recording.settings.starting_age);
     Ok(recording)
 }
 

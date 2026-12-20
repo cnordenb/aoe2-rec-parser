@@ -478,7 +478,7 @@ Functional completeness & correctness tests:
 - [Test 447](#test-447): the part "Header" gives each player on a line
 - [Test 448](#test-448): the part "Header" says that the rest is left out
 - [Test 449](#test-449): the part "Body" follows the part "Header"
-- [Test 450](#test-450): the part "Body" gives every operation on a line
+- [Test 450](#test-450): "Body" gives each action, chat and postgame block on a line
 - [Test 451](#test-451): a line starts with the game time of its operation
 - [Test 452](#test-452): a line names the kind of its operation
 - [Test 453](#test-453): the line of an action names its player
@@ -486,9 +486,9 @@ Functional completeness & correctness tests:
 - [Test 455](#test-455): the line of an action gives the number of an unknown kind
 - [Test 456](#test-456): the line of an action gives its bytes
 - [Test 457](#test-457): the line of a cheat code gives its text
-- [Test 458](#test-458): the line of a sync gives its milliseconds
+- [Test 458](#test-458): "Body" gives no line for a sync
 - [Test 459](#test-459): the line of a chat gives its text
-- [Test 460](#test-460): the line of a view lock gives its bytes
+- [Test 460](#test-460): "Body" gives no line for a view lock
 - [Test 461](#test-461): the line of the postgame block gives its bytes
 - [Test 462](#test-462): the button "Filter" stands directly right of the search bar
 - [Test 463](#test-463): the button "Filter" opens a window titled "Filter"
@@ -608,11 +608,27 @@ Functional completeness & correctness tests:
 - [Test 577](#test-577): the name is asked for by Steam ID
 - [Test 578](#test-578): the chosen account's savegame folder is used
 - [Test 579](#test-579): the account chosen is kept
+- [Test 580](#test-580): the fifth colour is named Cyan
+- [Test 581](#test-581): every player colour has its picture
+- [Test 582](#test-582): the chat shows an advance as an event
+- [Test 583](#test-583): the chat shows a resignation as an event
+- [Test 584](#test-584): events and chat messages stand in the order of their times
+- [Test 585](#test-585): an advance in another language is written in English
+- [Test 586](#test-586): a second advance is to the age after the first
+- [Test 587](#test-587): the first advance is to the age after the starting age
+- [Test 588](#test-588): "Has chats" is "No" with events and no chat message
+- [Test 589](#test-589): the chat messages of the report window hold no events
+- [Test 590](#test-590): the text of an event is in its player's colour
+- [Test 591](#test-591): the time of an event is in the colour of other text
+- [Test 592](#test-592): the sender of a chat message is in the sender's colour
+- [Test 593](#test-593): the player a message was sent to is in that player's colour
+- [Test 594](#test-594): a player colour is the colour the file gives
+- [Test 595](#test-595): the detail pane draws an event in its chat
 
 Maintainability tests:
 
-- [Test 580](#test-580): no function is longer than 60 lines
-- [Test 581](#test-581): the code has no comments
+- [Test 596](#test-596): no function is longer than 60 lines
+- [Test 597](#test-597): the code has no comments
 
 ## Test 1
 
@@ -1170,10 +1186,10 @@ Alice and an AI on one team and Bob on another give `[[Alice, AI], [Bob]]`.
 `tests/players_and_chat.rs`, lines 26-29
 
 ### Purpose:
-Verify that a player's colour can be shown as a swatch (Req. 61).
+Verify that a player colour is the one colour `player_colours.csv` gives for it (Req. 61).
 
 ### Assertion expectation:
-Colour 0 gives the RGB value `[0, 0, 255]`.
+Colour 0, blue, gives the RGB value `[0x3E, 0x58, 0xF6]`.
 
 ## Test 52
 
@@ -1189,7 +1205,7 @@ Colour 1 is named `Red`.
 ## Test 53
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 36-39
+`tests/players_and_chat.rs`, lines 51-54
 
 ### Purpose:
 Verify that each player's name is read from the recording (Req. 63).
@@ -1200,7 +1216,7 @@ The second player is `Bob`.
 ## Test 54
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 41-46
+`tests/players_and_chat.rs`, lines 56-61
 
 ### Purpose:
 Verify that each player's civilization is shown by name (Req. 64).
@@ -1211,7 +1227,7 @@ Civilization 39 is `Bohemians`.
 ## Test 55
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 48-51
+`tests/players_and_chat.rs`, lines 63-66
 
 ### Purpose:
 Verify that each player's rating is read from the postgame block (Req. 65).
@@ -1222,7 +1238,7 @@ A leaderboard entry of 1500 for player 2 gives player 2 the rating 1500.
 ## Test 56
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 53-56
+`tests/players_and_chat.rs`, lines 68-71
 
 ### Purpose:
 Verify that each player's profile ID is read from the recording (Req. 66).
@@ -1233,7 +1249,7 @@ The second player has the profile ID 1002.
 ## Test 57
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 58-62
+`tests/players_and_chat.rs`, lines 73-77
 
 ### Purpose:
 Verify that a player's APM is the player's commands per real-time minute of the game (Req. 67, 68).
@@ -1244,7 +1260,7 @@ Verify that a player's APM is the player's commands per real-time minute of the 
 ## Test 58
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 64-67
+`tests/players_and_chat.rs`, lines 79-82
 
 ### Purpose:
 Verify that each player's outcome is read: the team that did not resign won (Req. 69).
@@ -1255,7 +1271,7 @@ When player 2 resigns, player 1 has the outcome `Won`.
 ## Test 59
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 69-72
+`tests/players_and_chat.rs`, lines 84-87
 
 ### Purpose:
 Verify that the chat messages players sent during the game are shown (Req. 70).
@@ -1266,7 +1282,7 @@ A message "gg" gives one chat message with the text `gg`.
 ## Test 60
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 74-77
+`tests/players_and_chat.rs`, lines 89-92
 
 ### Purpose:
 Verify that each chat message shows the in-game time it was sent, as hh:mm:ss (Req. 71).
@@ -1277,7 +1293,7 @@ A message after 61 s is shown at `00:01:01`.
 ## Test 61
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 79-82
+`tests/players_and_chat.rs`, lines 94-97
 
 ### Purpose:
 Verify that each chat message shows its sender (Req. 72).
@@ -1288,7 +1304,7 @@ A message from player 2 has the sender `Bob`.
 ## Test 62
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 84-88
+`tests/players_and_chat.rs`, lines 99-103
 
 ### Purpose:
 Verify that a chat message sent to all is shown as sent to all (Req. 73).
@@ -1299,7 +1315,7 @@ A message on channel 1 in a three-player game has the audience `All`.
 ## Test 63
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 90-94
+`tests/players_and_chat.rs`, lines 105-109
 
 ### Purpose:
 Verify that a chat message sent to the team is shown as sent to the team (Req. 73).
@@ -1310,7 +1326,7 @@ A message on channel 0 in a three-player game has the audience `Team`.
 ## Test 64
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 96-100
+`tests/players_and_chat.rs`, lines 111-115
 
 ### Purpose:
 Verify that a chat message sent to one player is shown as sent to that player (Req. 73).
@@ -1321,7 +1337,7 @@ A message whose destination map reaches only Bob has the audience `Player("Bob")
 ## Test 65
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 102-105
+`tests/players_and_chat.rs`, lines 117-120
 
 ### Purpose:
 Verify that a taunt is shown as its text in brackets after its number (Req. 74).
@@ -1332,7 +1348,7 @@ Taunt 14 is shown as `14 (Start the game)`.
 ## Test 66
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 107-110
+`tests/players_and_chat.rs`, lines 122-125
 
 ### Purpose:
 Verify that chat sent before the game started is not shown (Req. 75).
@@ -1343,7 +1359,7 @@ A message at in-game time 0 gives no chat messages.
 ## Test 67
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 112-115
+`tests/players_and_chat.rs`, lines 127-130
 
 ### Purpose:
 Verify that only chat that players sent is shown, not notices the game wrote (Req. 70).
@@ -1354,7 +1370,7 @@ An age-up notice holding `<player_id,` gives no chat messages.
 ## Test 68
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 122-126
+`tests/players_and_chat.rs`, lines 137-141
 
 ### Purpose:
 Verify that the selected player's name is shown, in the player card too (Req. 125, 153).
@@ -1365,7 +1381,7 @@ The first line of the player's card is `Name` and the player's name, `Alice`.
 ## Test 69
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 128-131
+`tests/players_and_chat.rs`, lines 143-146
 
 ### Purpose:
 Verify that the selected player's profile ID is shown, in the player card too (Req. 126, 154).
@@ -1376,7 +1392,7 @@ The second line of the player's card is `Profile ID` and `1001`.
 ## Test 70
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 133-137
+`tests/players_and_chat.rs`, lines 148-152
 
 ### Purpose:
 Verify that the selected player's Steam ID is shown, as aoe2companion gives it, in the player card too (Req. 127, 155).
@@ -1387,7 +1403,7 @@ With a profile whose `steamId` is 76561198016676609, the card's third line is `S
 ## Test 71
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 139-143
+`tests/players_and_chat.rs`, lines 154-158
 
 ### Purpose:
 Verify that a Steam ID that cannot be found is shown as "N/A" (Req. 128).
@@ -1398,7 +1414,7 @@ With the profile's request answered 404, the card's third line is `Steam ID` and
 ## Test 72
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 145-148
+`tests/players_and_chat.rs`, lines 160-163
 
 ### Purpose:
 Verify that the player card shows "No player selected" when there is no selected player (Req. 156).
@@ -1409,7 +1425,7 @@ The card's only row reads `No player selected`.
 ## Test 73
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 161-166
+`tests/players_and_chat.rs`, lines 176-181
 
 ### Purpose:
 Verify that the detail pane shows "Winner" after "Ranked" (Req. 161).
@@ -1420,7 +1436,7 @@ The row after `Ranked` is `Winner`.
 ## Test 74
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 168-171
+`tests/players_and_chat.rs`, lines 183-186
 
 ### Purpose:
 Verify that a recorded winner of one player is shown by the player's name (Req. 162).
@@ -1431,7 +1447,7 @@ With Bob resigned, "Winner" is `Alice`.
 ## Test 75
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 173-176
+`tests/players_and_chat.rs`, lines 188-191
 
 ### Purpose:
 Verify that a recorded winner of more than one player is shown as "Team n" (Req. 163).
@@ -1442,7 +1458,7 @@ In a 2v2 with player 3 resigned, "Winner" is `Team 1`.
 ## Test 76
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 178-181
+`tests/players_and_chat.rs`, lines 193-196
 
 ### Purpose:
 Verify that "Winner" shows "N/A" for a recording with no recorded winner (Req. 164).
@@ -5391,7 +5407,7 @@ With a recording selected, "arena" then "zzz" typed leave no recording shown: `A
 ## Test 435
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 195-198
+`tests/players_and_chat.rs`, lines 210-213
 
 ### Purpose:
 Verify that a player who typed the cheat code "i r winner" won (Draft Req. 517).
@@ -5402,7 +5418,7 @@ In a match with cheats, after player 1 typed cheat 114, the outcome of player 1 
 ## Test 436
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 200-203
+`tests/players_and_chat.rs`, lines 215-218
 
 ### Purpose:
 Verify that the opponent of a player who typed "i r winner" lost (Draft Req. 518).
@@ -5413,7 +5429,7 @@ In a match with cheats, after player 1 typed cheat 114, the outcome of player 2 
 ## Test 437
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 205-208
+`tests/players_and_chat.rs`, lines 220-223
 
 ### Purpose:
 Verify that a player who typed the cheat code "black death" won (Draft Req. 519).
@@ -5424,7 +5440,7 @@ In a match with cheats, after player 1 typed cheat 105, the outcome of player 1 
 ## Test 438
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 210-213
+`tests/players_and_chat.rs`, lines 225-228
 
 ### Purpose:
 Verify that the opponent of a player who typed "black death" lost (Draft Req. 520).
@@ -5435,7 +5451,7 @@ In a match with cheats, after player 1 typed cheat 105, the outcome of player 2 
 ## Test 439
 
 ### File residence:
-`tests/players_and_chat.rs`, lines 215-218
+`tests/players_and_chat.rs`, lines 230-233
 
 ### Purpose:
 Verify that a cheat code decides no outcome in a match without cheats enabled (Draft Req. 547).
@@ -5559,10 +5575,10 @@ The line `Body` comes after the line `The rest of the header is left out.`
 `tests/raw/raw_text.rs`, lines 93-96
 
 ### Purpose:
-Verify that the part "Body" gives every operation of the body, one a line (Req. 535).
+Verify that "Body" gives a line for each operation that is no sync and no view lock (Req. 535, 694, 695).
 
 ### Assertion expectation:
-A body of 5 operations gives 5 lines that start with a game time.
+A sync, an action, a chat and a postgame block give 3 lines with a game time.
 
 ## Test 451
 
@@ -5570,10 +5586,10 @@ A body of 5 operations gives 5 lines that start with a game time.
 `tests/raw/raw_text.rs`, lines 98-101
 
 ### Purpose:
-Verify that the line of an operation starts with its game time to the millisecond (Req. 536).
+Verify that a line starts with the game time of its operation (Req. 536).
 
 ### Assertion expectation:
-A command after a sync of 1500 ms is on a line starting `00:00:01.500`.
+The line of an action after a sync of 1500 ms starts with `00:00:01.500  `.
 
 ## Test 452
 
@@ -5581,10 +5597,10 @@ A command after a sync of 1500 ms is on a line starting `00:00:01.500`.
 `tests/raw/raw_text.rs`, lines 103-107
 
 ### Purpose:
-Verify that the line of an operation names the operation's kind (Req. 537).
+Verify that a line names the kind of its operation (Req. 537).
 
 ### Assertion expectation:
-The lines name `action`, `sync`, `view lock`, `chat` and `postgame block`, in that order.
+An action, a chat and a postgame block give the kinds `action`, `chat`, `postgame block`.
 
 ## Test 453
 
@@ -5647,10 +5663,10 @@ The line of cheat 114 holds `cheat code "i r winner"`.
 `tests/raw/raw_text.rs`, lines 134-137
 
 ### Purpose:
-Verify that the line of a sync gives the milliseconds it moves the clock on (Req. 543).
+Verify that "Body" gives no line for a sync (Req. 694).
 
 ### Assertion expectation:
-The line of a sync of 28 ms ends with `+28 ms`.
+The raw text of a sync and an action does not hold `sync`.
 
 ## Test 459
 
@@ -5669,10 +5685,10 @@ The line of the chat message "gg" holds `"message":"gg"`.
 `tests/raw/raw_text.rs`, lines 144-147
 
 ### Purpose:
-Verify that the line of a view lock gives its bytes as hexadecimal numbers (Req. 545).
+Verify that "Body" gives no line for a view lock (Req. 695).
 
 ### Assertion expectation:
-The line of a view lock of twelve bytes `01` ends with `01` twelve times.
+The raw text of a view lock and an action does not hold `view lock`.
 
 ## Test 461
 
@@ -6986,6 +7002,182 @@ Options with the second account, written as JSON and read again, give that accou
 ## Test 580
 
 ### File residence:
+`tests/players_and_chat.rs`, lines 43-49
+
+### Purpose:
+Prevent the fifth player colour from being named "Teal" again: the game names it Cyan (regression).
+
+### Assertion expectation:
+A player with the fifth colour has the colour name `Cyan`.
+
+## Test 581
+
+### File residence:
+`tests/players_and_chat.rs`, lines 36-41
+
+### Purpose:
+Verify that each of the eight player colours has a picture for its swatch (Req. 61).
+
+### Assertion expectation:
+`Icon::of_colour` gives a picture for all 8 colour names, Blue to Orange.
+
+## Test 582
+
+### File residence:
+`tests/events/chat_events.rs`, lines 47-50
+
+### Purpose:
+Verify that the chat shows an advance as an event, with time, player and age (Req. 687-689, 692, 696, 698).
+
+### Assertion expectation:
+A notice of player 1 at 1000 ms gives the line `[00:00:01] Alice advanced to the Feudal Age.`.
+
+## Test 583
+
+### File residence:
+`tests/events/chat_events.rs`, lines 52-55
+
+### Purpose:
+Verify that the chat shows a resignation as an event, with time and player (Req. 690, 691, 697).
+
+### Assertion expectation:
+A resignation of player 3 at 61 000 ms gives the line `[00:01:01] Bob resigned.`.
+
+## Test 584
+
+### File residence:
+`tests/events/chat_events.rs`, lines 57-61
+
+### Purpose:
+Verify that events and chat messages stand together in the order of their in-game times (Req. 693).
+
+### Assertion expectation:
+Of a message, an advance and a message a second apart, the second line is the advance.
+
+## Test 585
+
+### File residence:
+`tests/events/chat_events.rs`, lines 63-67
+
+### Purpose:
+Verify that an advance is written in English whatever the language of the notice (Req. 699).
+
+### Assertion expectation:
+A notice in Chinese gives the line `[00:00:01] Alice advanced to the Feudal Age.`.
+
+## Test 586
+
+### File residence:
+`tests/events/chat_events.rs`, lines 69-73
+
+### Purpose:
+Verify that a player's next advance is to the age after the one the player was in (Req. 700).
+
+### Assertion expectation:
+The second notice of player 1 gives `Castle`, though its own text says Feudal.
+
+## Test 587
+
+### File residence:
+`tests/events/chat_events.rs`, lines 75-81
+
+### Purpose:
+Verify that a player's first advance is to the age after the starting age (Req. 700).
+
+### Assertion expectation:
+With the starting age Castle, the first notice gives `advanced to the Imperial Age.`.
+
+## Test 588
+
+### File residence:
+`tests/events/chat_events.rs`, lines 83-86
+
+### Purpose:
+Verify that "Has chats" is "No" for a recording with events and no chat message (Req. 701).
+
+### Assertion expectation:
+A recording with an advance and a resignation has `No` under "Has chats".
+
+## Test 589
+
+### File residence:
+`tests/events/chat_events.rs`, lines 88-97
+
+### Purpose:
+Verify that the chat messages listed in the report window hold no events (Req. 702).
+
+### Assertion expectation:
+`chat_log` of a recording with an advance, one message and a resignation has 1 line.
+
+## Test 590
+
+### File residence:
+`tests/events/chat_events.rs`, lines 99-102
+
+### Purpose:
+Verify that the text of an event is drawn in the colour of its player (Req. 703).
+
+### Assertion expectation:
+The span `Bob resigned.` has the colour of green, `00FB00`.
+
+## Test 591
+
+### File residence:
+`tests/events/chat_events.rs`, lines 104-107
+
+### Purpose:
+Verify that the in-game time of an event is drawn in the colour of other text (Req. 704).
+
+### Assertion expectation:
+The span `[00:00:01] ` of an event has no colour of its own.
+
+## Test 592
+
+### File residence:
+`tests/events/chat_events.rs`, lines 109-112
+
+### Purpose:
+Verify that the name of a chat message's sender is drawn in the sender's colour (Req. 705).
+
+### Assertion expectation:
+The span `Bob` of a message Bob sent has the colour of green, `00FB00`.
+
+## Test 593
+
+### File residence:
+`tests/events/chat_events.rs`, lines 114-117
+
+### Purpose:
+Verify that the name of the player a chat message was sent to is in that player's colour (Req. 706).
+
+### Assertion expectation:
+The span `Carol` of a message sent to Carol has the colour of red, `FB0000`.
+
+## Test 594
+
+### File residence:
+`tests/events/chat_events.rs`, lines 119-125
+
+### Purpose:
+Verify that a player colour in the chat is the one `player_colours.csv` gives (Req. 707).
+
+### Assertion expectation:
+The event of a player with the fifth colour has the colour the file gives for `cyan`.
+
+## Test 595
+
+### File residence:
+`tests/events/chat_events.rs`, lines 127-144
+
+### Purpose:
+Verify that the detail pane draws the events in its chat (Req. 687, 690).
+
+### Assertion expectation:
+With the row clicked and the detail pane scrolled down, `[00:00:01] Bob resigned.` is shown.
+
+## Test 596
+
+### File residence:
 `tests/rules.rs`, lines 48-54
 
 ### Purpose:
@@ -6994,7 +7186,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 581
+## Test 597
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

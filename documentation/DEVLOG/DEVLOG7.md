@@ -576,3 +576,142 @@ Part 7 of the development log. It follows [part 6](DEVLOG6.md). The decisions ma
 - **Tests.** 581, unchanged. No test covers the place: the report window opens only by a click that looks up a
   Steam ID on the network.
 - **Checked.** All tests passed, clippy gave no warning and `check-rules.sh` passed. The window was not looked at.
+
+### 18:13:32: the wording, language and colour of events drafted
+
+#### What changed
+
+- **Answers.** Of the questions of 17:42:04, in
+  [events in the chat and a raw text without syncs and view locks drafted](#174204-events-in-the-chat-and-a-raw-text-without-syncs-and-view-locks-drafted):
+  the proposed wording stands (1); an advance is always written in English (2); events do not make "Has chats"
+  "Yes" (3); events are not listed in the report window (4); an event is not grey: its text after the time is in
+  the player's colour, and the name of a chat message's sender is in the sender's colour (5); no other event is
+  shown (6).
+- **Drafts 696 to 705** in `draft_REQUIREMENTS.md` hold these answers. Draft 700 names the age by counting from
+  the starting age, so that a notice in any language can be written in English. Nothing was built.
+- **Documents.** `draft_REQUIREMENTS.md`, `DECISIONS.md`.
+
+#### Questions
+
+7. **The player a chat message was sent to.** Should that name be in its player's colour too? Proposal: yes.
+8. **A player with no known colour.** Proposal: the colour of other text.
+9. **Colours that are hard to read.** The exact colours of the swatches, or lighter ones where needed? Proposal:
+   the exact colours.
+
+### 18:20:38: the colour of names in the chat drafted to the end
+
+#### What changed
+
+- **Answers.** Of the questions of 18:13:32, in
+  [the wording, language and colour of events drafted](#181332-the-wording-language-and-colour-of-events-drafted):
+  the name of the player a chat message was sent to is in that player's colour too (7); a player always has a
+  colour, so nothing is drafted for a player without one (8); the exact colours of the swatches are used (9).
+- **Drafts 706 and 707** in `draft_REQUIREMENTS.md`. No question on the drafts is open. Nothing was built.
+- **Documents.** `draft_REQUIREMENTS.md`, `DECISIONS.md`.
+
+#### Not done
+
+- `Player::colour` in `src/lib.rs` can still be without a value, for a colour number the names table does not
+  know. It was not changed.
+
+### 18:31:21: the fifth colour is named Cyan, and the swatches are the pictures of `assets/ui/colours/`
+
+#### What changed
+
+- **Why.** The fifth player colour was named "Teal"; the game names it Cyan. The swatch of the player table was
+  a square filled by the program, and pictures of the eight colours now lie in `assets/ui/colours/`.
+- **The name.** `COLOURS` in `src/names/tables.rs` has "Cyan" for "Teal". The name shows in the player table and
+  in "Export players".
+- **The swatch.** `Icon::of_colour` in `src/table/pictures.rs` finds the picture by the colour's name, as
+  `5_cyan.png` for "Cyan"; the eight pictures are built into the program. `swatch` in `src/gui/detail.rs` draws
+  the picture, as high as a line of text, with the colour's name as its tooltip.
+- **Tests.** 583, up from 581. Test 580 is new: the fifth colour is named Cyan. Test 581 is new: each of the eight
+  colours has its picture. The two rule tests are now Tests 582 and 583.
+- **Checked.** Test 580 failed with "Teal" before the name was changed. All 583 tests: 579 passed and 4, which
+  need real recordings, were left out as before. clippy gave no warning and `check-rules.sh` passed.
+- **Documents.** `TESTS.md`: Tests 580 to 583. `MAINTAINER.md`: where the pictures of the colours are found.
+
+#### Not done
+
+- The window was not looked at, so how the pictures look in the player table was not seen.
+- Test 581 was not seen to fail.
+- The colours of names and events in the chat, drafts 703 to 707, are not built. Draft 707 says the colour of
+  the swatch; a picture has no single colour, so the colour of `COLOURS` would be used there.
+
+### 18:41:10: a player colour is the one colour of `player_colours.csv`
+
+#### What changed
+
+- **Answers.** Of the question asked with 18:31:21, which colour the chat is to use now that a swatch is a
+  picture: a player colour is one colour only, and `assets/ui/colours/player_colours.csv` says which.
+- **The colours.** `COLOURS` in `src/names/tables.rs` holds the eight values of the file: 3E58F6, FB0000, 00FB00,
+  FDFD00, 00FCFD, FC56B1, 787878 and FC9500. Before, it held other values, such as 0000FF for blue. Nothing drawn
+  uses them yet; the chat of drafts 703 to 707 will.
+- **Draft 707** now names the file in place of the swatch. Nothing of the drafts was built.
+- **Tests.** 583, unchanged. Test 51 now expects blue to be 3E58F6.
+- **Checked.** All tests were run, and `check-rules.sh`.
+- **Documents.** `TESTS.md`: Test 51. `MAINTAINER.md`: where the colours are. `TERMINOLOGY.md`: "player colour".
+  `draft_REQUIREMENTS.md`. `DECISIONS.md`.
+
+#### Not done
+
+- The values stand in two places, the file and `COLOURS`; the program does not read the file.
+
+### 19:02:50: the chat shows advances and resignations, in the players' colours; the raw text has no sync or view lock lines
+
+#### What changed
+
+- **Why.** Requirements 687 to 707 were added.
+- **Events (Requirements 687 to 693, 696 to 700).** `Recording::events` is new, a list of `Event`, each an
+  advance or a resignation with its in-game time and player, in the new `src/events.rs`. `events` in
+  `src/parse/chat.rs` makes them: a resignation from each resign action, whose time `body.rs` now keeps; an
+  advance from each notice of the game, a chat operation holding `<player_id,`. The text of a notice is not
+  read: a player's first notice is the advance to the age after the starting age, and so on, so the event is in
+  English whatever the language of the notice.
+- **Apart from chat messages (Requirements 701, 702).** Events are not in `Recording::chat`, so "Has chats" and
+  the chat messages of the report window are as before.
+- **Colours (Requirements 703 to 707).** `Recording::chat_lines` gives each line of the chat as spans of text,
+  each with a player colour or none: an event's text after the time, the sender of a chat message, and the player
+  a message was sent to. `chat` in `src/gui/detail.rs` draws a line as one label of several colours.
+- **Raw text (Requirements 694, 695).** `line` in `src/raw/listing.rs` gives no line for a sync or a view lock;
+  syncs still move the game time. `Operation::Sync` and `Operation::ViewLock` no longer carry bytes nothing reads.
+- **Tests.** 597, up from 583. New: Tests 582 to 595, in `tests/events/chat_events.rs`. Changed in place: Tests
+  450, 451, 452, 458 and 460 of the raw text, of which 458 and 460 tested the lines that are gone. The two rule
+  tests are now Tests 596 and 597. Test 594 reads `player_colours.csv` and so fails when `COLOURS` differs from
+  it.
+- **Checked.** All 597 tests: 593 passed and 4, which need real recordings, were left out as before. clippy gave
+  no warning after one was mended, dryer found no duplicate, `check-rules.sh` passed. Nine pieces of the new
+  code were broken on purpose, each undone after: events left out of the lines; no colour for a name; the lines
+  not ordered (Test 584 failed); every advance counted as the first (586); the starting age not heeded (587);
+  the detail pane drawing no lines (595); the name a message was sent to not coloured (593); a line written for
+  a sync (458) and for a view lock (460). Each was noticed.
+- **Where the file lies.** `events.rs` was moved to the new folder `src/chat/`, as `src/` may hold 7 files
+  (Rule 14).
+- **Documents.** `TESTS.md`. `MAINTAINER.md`: the new chapter "The chat of the detail pane", the table of files,
+  the layout of a chat operation, the raw text, the tests. `TERMINOLOGY.md`: "advance" and "event" added, "raw
+  text" changed. `DECISIONS.md`.
+
+#### How the requirements were read
+
+- **Every notice of the game is taken as an advance.** The 13 sample recordings hold no other notice. Another
+  kind of notice, if the game writes one, would be shown as an advance.
+- **A notice counts as chat does:** not at in-game time 0 and not with an empty `messageAGP`. One sample holds
+  such a notice at 00:00:00, of an advance that the same recording gives again later.
+- **With an unknown starting age no advance is shown,** and none past the Imperial Age.
+- **A player is found by name** for the colour, so two players of one name get the colour of the first.
+- **Of an event and a chat message of one in-game time** the chat message stands first.
+- **Requirements 535, 537, 543 and 545 still stand in `REQUIREMENTS.md`** and say that a sync and a view lock
+  have lines. Requirements 694 and 695, the newer, were followed.
+
+#### Not done
+
+- The tests were written together with the code, not before it; the breaking on purpose stands in for that.
+- crapper with coverage and mutator were not run. 59 GB were free, but mutator filled the disk once before.
+  crapper without coverage gives no function of the changed files a complexity over 6.
+- The window was not looked at, so the colours were not seen. Blue, 3E58F6, may be dim on the dark window.
+
+#### Questions
+
+1. **Requirements 535, 537, 543 and 545.** Should they be struck or reworded, now that the raw text has no line
+   for a sync or a view lock?
+2. **An unknown starting age.** Should advances then be counted from the Dark Age instead of left out?
