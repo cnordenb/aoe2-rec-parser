@@ -6,9 +6,7 @@ mod synthetic;
 use std::fs;
 use std::path::PathBuf;
 
-use aoe2_rec_parser::{
-    Column, Failure, Held, Request, load_decided, status_failure,
-};
+use aoe2_rec_parser::{Column, Failure, Held, Request, load_held, status_failure};
 use serde_json::{Value, json};
 use synthetic::{Game, recording, sync};
 
@@ -23,12 +21,13 @@ fn answered(folder: &str, operations: &[Vec<u8>], answer: impl Fn() -> Answer) -
     fs::create_dir_all(&folder).unwrap();
     let path = folder.join("AgeIIDE_Replay_7.aoe2record");
     fs::write(&path, recording(&Game::default(), operations)).unwrap();
-    let mut asked = Vec::new();
-    let held = load_decided(&path, &mut |request| {
+    let (mut held, mut asked) = (load_held(&path).unwrap(), Vec::new());
+    let verdict = held.query().unwrap().ask(&mut |request| {
         asked.push(request.clone());
         answer()
     });
-    (held.unwrap(), asked)
+    held.recording.answer(&verdict.unwrap());
+    (held, asked)
 }
 
 fn opened(folder: &str, operations: &[Vec<u8>], answer: &Value) -> (Held, Vec<Request>) {

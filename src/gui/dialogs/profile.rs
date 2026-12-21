@@ -1,15 +1,9 @@
-use std::cell::RefCell;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
 
-use crate::{
-    Ask, AutoRetry, Batch, FetchCount, FetchError, FetchKind, Pacing, Progress, Stage, Tell, Told, cancellable, fetch,
-    fetch_streak, getter, retrying,
-};
+use crate::{Ask, Batch, FetchCount, FetchError, FetchKind, Net, Progress, Stage, Tell, fetch, fetch_streak};
 use eframe::egui::{self, Context, Ui};
 
-use crate::gui::loader::{Job, Signals};
+use crate::gui::loader::{Done, Job, sending};
 
 #[derive(Default)]
 pub struct Profile {
@@ -102,40 +96,9 @@ pub fn show(ctx: &Context, profile: &mut Profile, wanted: Choices, idle: bool) -
     chosen
 }
 
-fn second_waited(left: u64, cancel: &AtomicBool, report: &mut dyn FnMut(Told)) -> bool {
-    report(Told::Progress(Progress { stage: Stage::Retrying(left), done: 0, total: 0 }));
-    std::thread::sleep(Duration::from_secs(1));
-    !cancel.load(Ordering::Relaxed)
-}
-
-fn waited(seconds: u64, cancel: &AtomicBool, report: &mut dyn FnMut(Told)) -> bool {
-    !cancel.load(Ordering::Relaxed) && (1..=seconds).rev().all(|left| second_waited(left, cancel, report))
-}
-
-fn tenth_waited(cancel: &AtomicBool) -> bool {
-    std::thread::sleep(Duration::from_millis(100));
-    !cancel.load(Ordering::Relaxed)
-}
-
-fn paused(seconds: u64, cancel: &AtomicBool) -> bool {
-    (0..seconds * 10).all(|_| tenth_waited(cancel))
-}
-
-fn paced(told: Told, pacing: &Pacing, signals: &Signals, report: &mut dyn FnMut(Told)) {
-    if let Told::Before(index) = told {
-        paused(pacing.delay(index, signals.delay.load(Ordering::Relaxed)), &signals.cancel);
-    } else {
-        report(told);
-    }
-}
-
-pub fn fetching(wanted: Wanted, folder: PathBuf, auto: AutoRetry) -> (Job, Progress) {
-    let job: Job = Box::new(move |report, signals| {
-        let (report, pacing) = (RefCell::new(report), Pacing::default());
-        let wait = |seconds| waited(seconds, &signals.cancel, &mut |told| (report.borrow_mut())(told));
-        let mut ask = cancellable(retrying(auto, getter(), pacing.noting(wait)), &signals.cancel);
-        let mut tell = |told| paced(told, &pacing, signals, &mut |told| (report.borrow_mut())(told));
-        Ok(wanted.run(&folder, &mut ask, &mut tell))
+pub fn fetching(wanted: Wanted, folder: PathBuf, net: Net) -> (Job, Progress) {
+    let job: Job = Box::new(move |report, cancel| {
+        Done::Loaded(wanted.run(&folder, &mut sending(&net, cancel), report))
     });
     (job, Progress { stage: wanted.stage(), done: 0, total: 0 })
 }

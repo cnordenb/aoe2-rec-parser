@@ -10,7 +10,7 @@ mod fetch {
     pub mod results {
         pub mod match_pages;
         pub mod match_result;
-        pub mod site_asker;
+        pub mod match_data;
     }
     pub mod sources;
     pub mod steam;
@@ -76,15 +76,15 @@ use std::fmt;
 pub use chat::events::{Event, Happening, Span};
 pub use averages::{Averages, Chosen, averages, pickable};
 pub use export::{players_csv, recordings_csv};
-pub use fetch::count::{FetchCount, FetchDelay};
+pub use fetch::count::{FetchCount, RequestDelay};
 pub use fetch::fetching::{
     Arrived, Ask, Batch, Failure, FetchError, Loaded, Request, RetryAt, Streak, Tell, Told, fetch,
 };
 pub use fetch::results::match_pages::{Site, reveal};
-pub use fetch::results::match_result::{Query, Verdict, load_decided};
-pub use fetch::results::site_asker::{Asker, Asks, Wake};
+pub use fetch::results::match_data::fetch_match_data;
+pub use fetch::results::match_result::{Query, Verdict};
 pub use fetch::sources::FetchKind;
-pub use fetch::http::{AutoRetry, Pacing, cancellable, getter, retrying, status_failure};
+pub use fetch::http::{Asks, AutoRetry, Gate, Net, cancellable, getter, status_failure};
 pub use fetch::steam::{SteamId, account_name, steam_id};
 pub use fetch::streak::fetch_streak;
 pub use format::{GameLength, PlayedAt, shown};
@@ -93,7 +93,7 @@ pub use load::{
     savegame_folder, savegame_of,
 };
 pub use names::Colour;
-pub use table::arrangement::{Arrangement, Display};
+pub use table::arrangement::{Arrange, Arrangement, Display};
 pub use table::browsing::TickBy;
 pub use table::clock::{DateForm, Hours, Time, Zone};
 pub use table::columns::{Cell, Column};

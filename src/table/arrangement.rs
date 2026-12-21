@@ -4,6 +4,12 @@ use crate::{Cell, Column};
 
 const LABELS: [&str; 3] = ["Icons & labels", "Icons", "Labels"];
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Arrange {
+    Move(Column, Column),
+    Widen(Column, f32),
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Display {
     #[default]
@@ -46,6 +52,13 @@ impl Arrangement {
     pub fn arranged(&self, mut columns: Vec<Column>) -> Vec<Column> {
         columns.sort_by_key(|column| self.place(*column));
         columns
+    }
+
+    pub fn arrange(&mut self, change: Arrange) {
+        match change {
+            Arrange::Move(column, target) => self.move_to(column, target),
+            Arrange::Widen(column, width) => self.widen(column, width),
+        }
     }
 
     pub fn move_to(&mut self, column: Column, target: Column) {

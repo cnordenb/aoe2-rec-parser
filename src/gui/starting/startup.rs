@@ -4,7 +4,8 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 
 use crate::gui::dialogs::options::Options;
-use crate::{Asks, account_name, accounts, savegame_of};
+use crate::gui::loader::woken;
+use crate::{Net, account_name, accounts, savegame_of};
 use eframe::egui::{self, Context};
 
 const QUESTION: &str = "Which account's savegame folder should be used?";
@@ -29,11 +30,11 @@ impl Startup {
         Self { pending: true, ..Self::default() }
     }
 
-    fn look_up(&mut self, accounts: &[String], make: fn() -> Asks, ctx: &Context) {
+    fn look_up(&mut self, accounts: &[String], net: &Net, ctx: &Context) {
         for account in accounts.iter().filter(|_| !self.looked_up) {
-            let (account, sender, ctx) = (account.clone(), self.sender.clone(), ctx.clone());
+            let (account, sender, ctx, net) = (account.clone(), self.sender.clone(), ctx.clone(), net.clone());
             thread::spawn(move || {
-                let name = account_name(&account, &mut make());
+                let name = account_name(&account, &mut net.sending(woken(&ctx)));
                 name.into_iter().for_each(|name| drop(sender.send((account.clone(), name))));
                 ctx.request_repaint();
             });
@@ -56,19 +57,13 @@ impl Startup {
     }
 }
 
-pub fn show(
-    ctx: &Context,
-    state: &mut Startup,
-    home: &Path,
-    options: &mut Options,
-    make: fn() -> Asks,
-) -> Option<PathBuf> {
+pub fn show(ctx: &Context, state: &mut Startup, home: &Path, options: &mut Options, net: &Net) -> Option<PathBuf> {
     if !state.pending {
         return None;
     }
     let accounts = accounts(home);
     if options.account.is_none() && accounts.len() > 1 {
-        state.look_up(&accounts, make, ctx);
+        state.look_up(&accounts, net, ctx);
         options.account = Some(state.question(ctx, &accounts)?);
     }
     state.pending = false;

@@ -73,3 +73,5 @@ Rule 28: A requirement must contain the verb "will".
 Rule 29: A requirement must be evaluable with yes or no.  
 
 Rule 30: A requirement may not be a non-functional requirement.  
+
+Rule 31: Requirements must be in order of their numbers.  

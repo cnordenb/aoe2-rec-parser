@@ -9,17 +9,22 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use aoe2_rec_parser::gui::dialogs::options::Options;
 use aoe2_rec_parser::gui::window::Window;
-use aoe2_rec_parser::{Asks, Failure, played_last};
+use aoe2_rec_parser::{Asks, Failure, Net, played_last};
 use driver::Driver;
+use eframe::egui::Rect;
 use synthetic::{Game, recording, sync};
 
-static ASKED: AtomicUsize = AtomicUsize::new(0);
+static ASKED: [AtomicUsize; 2] = [const { AtomicUsize::new(0) }; 2];
 
-fn counting() -> Asks {
+fn counting<const COUNT: usize>() -> Asks {
     Box::new(|_| {
-        ASKED.fetch_add(1, Ordering::Relaxed);
+        ASKED[COUNT].fetch_add(1, Ordering::Relaxed);
         Err(Failure::NoContent)
     })
+}
+
+fn asked(count: usize) -> usize {
+    ASKED[count].load(Ordering::Relaxed)
 }
 
 fn home(name: &str) -> PathBuf {
@@ -45,8 +50,9 @@ fn with_one(name: &str) -> PathBuf {
     home
 }
 
-fn started(home: PathBuf, options: Options) -> Driver {
-    let mut driver = Driver::of(Window::with(options).asking(counting).starting_in(home));
+fn started(home: PathBuf, options: Options, make: fn() -> Asks) -> Driver {
+    let net = Net { make, ..Net::default() };
+    let mut driver = Driver::of(Window::with(options).on(net).starting_in(home));
     driver.until_shown("1 match");
     driver
 }
@@ -74,8 +80,30 @@ fn test_274_open_local_recs_on_app_startup_stands_under_the_header_startup() {
 }
 
 #[test]
-fn test_275_ageofempires_com_is_not_asked_about_a_recording_loaded_at_startup() {
-    let mut driver = started(with_one("unasked"), Options::default());
+fn test_275_no_match_data_is_fetched_for_a_batch_loaded_while_the_checkbox_is_unticked() {
+    let mut driver = started(with_one("unasked"), Options::default(), counting::<0>);
     driver.frames(5);
-    assert_eq!(ASKED.load(Ordering::Relaxed), 0);
+    assert_eq!(asked(0), 0);
+}
+
+const AUTOMATIC: &str = "Automatically fetch outcome data on loaded recs";
+
+#[test]
+fn test_303_the_outcome_data_checkbox_stands_directly_after_open_local_recs_on_app_startup() {
+    let driver = global_tab();
+    let (above, below) = (driver.place_of("Open local recs on app startup"), driver.place_of(AUTOMATIC));
+    let between = |place: &Rect| place.left() == above.left() && above.top() < place.top() && place.top() < below.top();
+    assert!(above.top() < below.top() && !driver.texts().iter().any(|(_, place)| between(place)));
+}
+
+#[test]
+fn test_304_the_outcome_data_checkbox_is_unticked_when_no_setting_was_saved() {
+    assert!(!Options::default().match_data);
+}
+
+#[test]
+fn test_305_match_data_is_fetched_for_the_batch_loaded_at_startup_while_the_checkbox_is_ticked() {
+    let options = Options { match_data: true, ..Options::default() };
+    let mut driver = started(with_one("asked"), options, counting::<1>);
+    assert!(driver.until(|_| asked(1) == 1));
 }

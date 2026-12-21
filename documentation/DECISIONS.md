@@ -13,6 +13,16 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Rules, and how they are read
 
+- **Requirements stand in the order of their numbers, without categories and headings** (Rule 31). A new
+  requirement goes last, whatever its subject. Replaced: headings kept where the order allows it.
+  [2026-12-21 16:01:47](DEVLOG/DEVLOG8.md#160147-rule-31-requirements-in-the-order-of-their-numbers)
+  [2026-12-21 16:05:04](DEVLOG/DEVLOG8.md#160504-every-requirement-in-the-draft-file-in-order-without-headings)
+- **The draft file holds requirements only.** No title, heading, note or question; those stand in the log.
+  [2026-12-21 16:05:55](DEVLOG/DEVLOG8.md#160555-the-draft-file-holds-requirements-only-0-to-745-with-no-number-missing)
+- **A draft that only changes a standing requirement is written into that requirement.** Requirements 263 and 323
+  carry the new labels of the two checkboxes; 708 and 719, which only gave them, are rescinded.
+  [2026-12-21 17:03:15](DEVLOG/DEVLOG8.md#170315-every-requirement-of-the-draft-file-read-against-requirements-696-to-745)
+
 ## Requirements, and how they are read
 
 - **No feature without its requirements.** A feature asked for that no requirement covers is researched and its
@@ -201,10 +211,10 @@ an earlier one, the earlier one is named after it, with its own link.
 
 - **The winner is drafted to come from the recording first.** ageofempires.com would be asked only when the
   recording holds no winner; this would replace the order of 2026-12-15 once it stands in `REQUIREMENTS.md`.
-  [2026-12-20 14:19:54](DEVLOG/DEVLOG7.md#141954-duplicates-replaced-raw-text-only-by-right-click-and-the-winner-by-the-recording-first-drafted)
+  [2026-12-20 14:19:54](DEVLOG/DEVLOG8.md#141954-duplicates-replaced-raw-text-only-by-right-click-and-the-winner-by-the-recording-first-drafted)
 - **A duplicate is drafted to be replaced, silently.** A recording opened or fetched takes the place of a
   recording with the same date played and players, unless "Allow duplicate matches in the table" is ticked.
-  [2026-12-20 14:19:54](DEVLOG/DEVLOG7.md#141954-duplicates-replaced-raw-text-only-by-right-click-and-the-winner-by-the-recording-first-drafted)
+  [2026-12-20 14:19:54](DEVLOG/DEVLOG8.md#141954-duplicates-replaced-raw-text-only-by-right-click-and-the-winner-by-the-recording-first-drafted)
 - **A team that lost a player to resignation is drafted to win when every other team resigned whole.** Drafted
   as 686; ageofempires.com gives every player of such a team "Win", the one who resigned too.
   [2026-12-20 16:30:11](DEVLOG/DEVLOG7.md#163011-the-winner-of-a-team-game-drafted-a-known-disconnect-and-a-team-game-asked-about)
@@ -232,8 +242,51 @@ an earlier one, the earlier one is named after it, with its own link.
 - **A winner known from ageofempires.com alone counts everywhere:** "Winner", "Outcome" and the win rate.
   Replaced: a site result is no recorded winner.
   [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
-- **Requests after loading are not paced,** and HTTP 429 shows as "N/A".
+- **The rate limit settings hold for every request** (Requirements 709 to 724). The wait and
+  retry after HTTP 429 and the delay of 1 to 5 seconds hold for everything the application sends to ageofempires.com
+  or aoe2companion.com, not for a fetch alone, and the delay stands between every two requests, not between two
+  matches. The wait always lasts 60 seconds, whatever "Retry-After" says. The checkboxes are labelled "Automatically
+  wait and retry after HTTP 429" and "Wait between each API call". An HTTP 429 that is not retried, or that
+  answers the retry too, drops the whole batch of a match data fetch. Replaced: requests after loading are not
+  paced, and HTTP 429 shows as "N/A"; the wait as "Retry-After" says.
   [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
+  [2026-12-21 14:29:53](DEVLOG/DEVLOG8.md#142953-the-rate-limit-settings-drafted-to-hold-for-every-request)
+  [2026-12-21 14:43:31](DEVLOG/DEVLOG8.md#144331-a-wait-of-60-seconds-a-match-data-fetch-asked-for-by-a-checkbox-and-its-progress-drafted)
+  [2026-12-21 14:53:26](DEVLOG/DEVLOG8.md#145326-check-for-drops-drafted-to-ask-only-where-a-value-is-na-and-the-last-answers-on-the-drafts)
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **Match data is fetched only when asked for** (Requirements 725 to 745). A checkbox
+  "Automatically fetch outcome data on loaded recs" under "Startup" in the "Global" tab, unticked at first: ticked,
+  the match data of a batch, one loaded at startup too, is fetched once the whole batch is loaded; unticked, only
+  "Check for drops" fetches it. The button is hidden while the checkbox is ticked, with nothing in its place after
+  a stop, and disabled during a match data fetch. It asks only about recordings whose "Drop/Disconnect" or winner
+  is "N/A", and never about one whose "Drop/Disconnect" is "Yes", as such a match has no result. A match data
+  fetch shows "Fetching match data... (n/m)" and has "Cancel Fetch"; a fetch of recordings shows "Fetching recs...
+  (n/m)".
+  [2026-12-21 14:43:31](DEVLOG/DEVLOG8.md#144331-a-wait-of-60-seconds-a-match-data-fetch-asked-for-by-a-checkbox-and-its-progress-drafted)
+  [2026-12-21 14:53:26](DEVLOG/DEVLOG8.md#145326-check-for-drops-drafted-to-ask-only-where-a-value-is-na-and-the-last-answers-on-the-drafts)
+  [2026-12-21 14:57:31](DEVLOG/DEVLOG8.md#145731-a-dropped-match-drafted-not-to-be-asked-about-again)
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **The recording whose request was refused counts as not asked about** (Requirement 718). With 3 recordings and
+  an HTTP 429 for the second, the message of the match data fetch says "Recordings not asked about: 2."
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **A cancelled match data fetch shows no message** (Requirement 739); its recordings show "N/A".
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **n of "Fetching match data... (n/m)" is the number of recordings answered about** (Requirement 734), 0 during
+  the first request.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **One match data fetch asks about every batch that is waiting** (Requirement 729), and it follows a fetch of
+  recordings that an HTTP 429 stopped too; its own message is then shown under that of the fetch.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **Ticked, every recording of a batch loaded is asked about** (Requirement 728), also one that holds a winner, as
+  its "Drop/Disconnect" is "N/A" until ageofempires.com has answered. One with no match ID or profile ID is not.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **"Check for drops" is disabled while any recording is awaited** (Requirement 741), whichever job awaits it.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **"Retrying in n seconds..." is shown whichever request waits** (Requirements 270 and 736), also the lookup of
+  a Steam ID or of a player name with no fetch running. Such a wait cannot be cancelled.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **A saved match fetch delay is read as the request delay.** `fetch_delay` in a settings file is `request_delay`.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
 - **The question of which account cannot be closed without a choice,** and no setting changes the account later.
   [2026-12-20 17:27:04](DEVLOG/DEVLOG7.md#172704-the-other-six-features-built-startup-accounts-check-for-drops-asking-after-loading-the-winner)
 - **The chosen account decides every use of the savegame folder.** With none chosen, the newest decides.
@@ -465,15 +518,16 @@ an earlier one, the earlier one is named after it, with its own link.
   settings the window had; "Table" has a checkbox for each of the eleven columns, all ticked at first. A column is
   drawn only while ticked. The CSV file of "Export recordings" does not follow the checkboxes.
   [2026-12-12 16:54:40](DEVLOG/DEVLOG5.md#165440-new-columns-in-the-recording-list-and-tabs-in-the-options-window)
-- **The match fetch delay** (Requirements 323 to 339). A checkbox "Wait between each match fetch" in the
+- **The request delay** (Requirements 323 to 337 and 720 to 723). A checkbox "Wait between each API call" in the
   Options window, directly after the 429 checkbox and unticked by default, shows a slider of 1 to 5 whole seconds,
-  at first 1, its value followed by "seconds". Ticked, a fetch by "Fetch" or "Current win streak" waits that long
-  between one match and the next, showing "Fetching n/m" meanwhile, but not after a match that had a retry wait. A
-  change during a fetch holds from its next match. At 1 the slider says "1 second". Any retry wait for a match
-  leaves out the delay before the next match.
+  at first 1, its value followed by "seconds". Ticked, no request is sent before that long has passed since the
+  answer to the request before it, whatever the two requests ask for. A change holds from the next request. At 1
+  the slider says "1 second". Replaced: the match fetch delay, a wait between one match and the next of a fetch,
+  left out after a match that had a retry wait.
   [2026-12-12 11:57:25](DEVLOG/DEVLOG5.md#115725-requirements-drafted-for-the-match-fetch-delay)
   [2026-12-12 14:27:00](DEVLOG/DEVLOG5.md#142700-the-match-fetch-delay-built-and-recordings-shown-as-they-are-fetched)
   [2026-12-12 15:48:32](DEVLOG/DEVLOG5.md#154832-the-slider-says-1-second-and-assets-is-exempt-from-rule-14)
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
 - **Recordings shown as they are fetched** (Requirements 340 to 345). Each recording is shown in the
   recording list as soon as it is fetched, where the sort puts it. With "replace", the recordings held before go
   when the first arrives; a fetch that fetches none keeps them. The player of the profile ID is selected with the
@@ -593,9 +647,24 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The save folder a `SaveIn`.** `Local`, `Downloads` or `Custom` with its folder, in `src/load.rs`, so that
   "Custom" is never without a folder; `SaveIn::folder` is the one place that turns it into a folder.
   [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
-- **The retry wait wraps the download function.** `retrying` in `http.rs` waits out a 429 and asks once again, for
-  every request of a fetch; `Retry-After` is read once, where the answer comes in, into a `RetryAt`.
+- **One gate for every request.** `Gate` in `http.rs` lets one request through at a time, keeps the request
+  delay since the answer before it, and waits out a 429 and asks once again. A `Net` carries the gate, the function
+  that makes a sender and the function that sleeps; `Window::on` takes one, which is how the tests give the window
+  made-up servers. `Retry-After` is read once, where the answer comes in, into a `RetryAt`, for the message only.
+  Replaced: `retrying` wrapped the download function of a fetch alone; `Window::asking`.
   [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **A match data fetch is a job of `loader.rs`.** `fetch_match_data` in `match_data.rs` runs as a fetch does, and
+  a job ends as a `Done`: a batch loaded, or a match data fetch ended. Replaced: a thread of its own that asked
+  after every load, in `site_asker.rs`.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **Smaller code before a new test.** Where mutator's fault goes unnoticed, the code is first made to have no
+  such place; a test is added only for what is left. So a column moved or widened is one `Choice::Arrange`, the
+  CRC table is made at first use, and the notice is made in `noticed` alone.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
+- **A function that only tests called is removed when the tests can do without it:** `Step::working` and
+  `load_decided`. `Window::with`, `Window::on` and `Window::starting_in` stay, as the way tests reach the window.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
 - **The least of 5 in `make_in_steps` only.** "Make report" runs it; `make_report`, which only the tests use, keeps
   taking any number, so that the text can be tested with one or two matches.
   [2026-12-07 19:50:57](DEVLOG/DEVLOG3.md#195057-the-save-folder-too-few-matches-the-player-card-cleared-and-the-retry-wait)
@@ -669,6 +738,10 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Tests
 
+- **A fault of mutator counts as noticed only when a test failed.** mutator is given `src` alone and a test
+  command that puts `build/resources.rs` into its copy; without it the copy does not compile and every fault is
+  reported as noticed. New tests are numbered before the rule tests, which stay last.
+  [2026-12-21 19:02:39](DEVLOG/DEVLOG8.md#190239-every-request-passes-one-gate-and-match-data-is-fetched-as-a-job-of-its-own)
 - **No file times compared with the clock.** A test that asks whether a file was written writes into a folder new to
   its run and checks that the file is there, as Windows stamps files from a coarser clock than `SystemTime::now()`.
   [2026-12-07 16:52:17](DEVLOG/DEVLOG3.md#165217-the-report-text-names-each-zip-file)

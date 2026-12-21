@@ -1,16 +1,20 @@
-use std::cell::Cell;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::num::NonZeroU64;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use ureq::Agent;
 
-use super::fetching::{Failure, Request, RetryAt};
+use super::fetching::{Ask, Failure, Request, RetryAt};
 use crate::PlayedAt;
 use crate::format::unix_seconds;
 
+type Nap<'a> = &'a mut dyn FnMut(Duration) -> bool;
+
 const USER_AGENT: &str = concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_VERSION"));
 const LIMIT: u64 = 64 * 1024 * 1024;
-const WAIT_WITHOUT_HEADER: u64 = 60;
+const RETRY_WAIT: u64 = 60;
+const TICK: Duration = Duration::from_millis(100);
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -22,35 +26,89 @@ impl Default for AutoRetry {
     }
 }
 
-pub fn retrying<'a>(
-    auto: AutoRetry,
-    mut ask: impl FnMut(&Request) -> Result<Vec<u8>, Failure> + 'a,
-    mut wait: impl FnMut(u64) -> bool + 'a,
-) -> impl FnMut(&Request) -> Result<Vec<u8>, Failure> + 'a {
-    move |request| match ask(request) {
-        Err(Failure::TooMany(retry)) if auto.0 => {
-            let seconds = retry.map_or(WAIT_WITHOUT_HEADER, |retry| retry.wait);
-            if wait(seconds) { ask(request) } else { Err(Failure::Cancelled) }
-        }
-        answer => answer,
-    }
-}
-
 #[derive(Default)]
-pub struct Pacing {
-    retried: Cell<bool>,
+pub struct Gate {
+    auto: AtomicBool,
+    delay: AtomicU64,
+    retrying: AtomicU64,
+    answered: Mutex<Option<Instant>>,
 }
 
-impl Pacing {
-    pub fn noting<'a>(&'a self, mut wait: impl FnMut(u64) -> bool + 'a) -> impl FnMut(u64) -> bool + 'a {
-        move |seconds| {
-            self.retried.set(true);
-            wait(seconds)
-        }
+impl Gate {
+    pub fn set(&self, auto: AutoRetry, delay: u64) {
+        self.auto.store(auto.0, Ordering::Relaxed);
+        self.delay.store(delay, Ordering::Relaxed);
     }
 
-    pub fn delay(&self, index: usize, seconds: u64) -> u64 {
-        if self.retried.replace(false) || index == 0 { 0 } else { seconds }
+    pub fn retrying(&self) -> Option<String> {
+        let left = NonZeroU64::new(self.retrying.load(Ordering::Relaxed));
+        left.map(|left| format!("Retrying in {left} seconds..."))
+    }
+
+    fn delayed(&self, answered: Option<Instant>, nap: Nap) -> bool {
+        let delay = Duration::from_secs(self.delay.load(Ordering::Relaxed));
+        let left = answered.map_or(Duration::ZERO, |at| delay.saturating_sub(at.elapsed()));
+        (0..left.as_millis().div_ceil(TICK.as_millis())).all(|_| nap(TICK))
+    }
+
+    fn waited(&self, nap: Nap) -> bool {
+        let second = |left| {
+            self.retrying.store(left, Ordering::Relaxed);
+            nap(Duration::from_secs(1))
+        };
+        let waited = (1..=RETRY_WAIT).rev().all(second);
+        self.retrying.store(0, Ordering::Relaxed);
+        waited
+    }
+
+    fn pass(&self, request: &Request, send: Ask, nap: Nap) -> Result<Vec<u8>, Failure> {
+        let mut answered = self.answered.lock().unwrap_or_else(PoisonError::into_inner);
+        if !self.delayed(*answered, nap) {
+            return Err(Failure::Cancelled);
+        }
+        let mut answer = send(request);
+        if matches!(answer, Err(Failure::TooMany(_))) && self.auto.load(Ordering::Relaxed) {
+            answer = if self.waited(nap) { send(request) } else { Err(Failure::Cancelled) };
+        }
+        *answered = Some(Instant::now());
+        answer
+    }
+
+    pub fn gated<'a>(
+        &'a self,
+        mut send: impl FnMut(&Request) -> Result<Vec<u8>, Failure> + 'a,
+        mut nap: impl FnMut(Duration) -> bool + 'a,
+    ) -> impl FnMut(&Request) -> Result<Vec<u8>, Failure> + 'a {
+        move |request| self.pass(request, &mut send, &mut nap)
+    }
+}
+
+pub type Asks = Box<dyn FnMut(&Request) -> Result<Vec<u8>, Failure> + Send>;
+
+#[derive(Clone)]
+pub struct Net {
+    pub gate: Arc<Gate>,
+    pub make: fn() -> Asks,
+    pub nap: fn(Duration),
+}
+
+impl Default for Net {
+    fn default() -> Self {
+        Self { gate: Arc::default(), make: || Box::new(getter()), nap: std::thread::sleep }
+    }
+}
+
+impl Net {
+    pub fn sending<'a>(
+        &'a self,
+        mut proceed: impl FnMut() -> bool + 'a,
+    ) -> impl FnMut(&Request) -> Result<Vec<u8>, Failure> + 'a {
+        let nap = self.nap;
+        self.gate.gated((self.make)(), move |length| {
+            proceed();
+            nap(length);
+            proceed()
+        })
     }
 }
 
@@ -75,7 +133,7 @@ fn retry_at(header: &str, now: u32) -> Option<RetryAt> {
         Ok(seconds) => now.checked_add(seconds)?,
         Err(_) => u32::try_from(http_date(header)?).ok()?,
     };
-    Some(RetryAt { at: PlayedAt::from_unix(at), wait: u64::from(at.saturating_sub(now)) })
+    Some(RetryAt { at: PlayedAt::from_unix(at) })
 }
 
 pub fn status_failure(status: u16, retry_after: Option<&str>, now: u32) -> Option<Failure> {

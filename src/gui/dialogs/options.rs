@@ -1,5 +1,5 @@
 use crate::{
-    Arrangement, AutoRetry, Column, DateForm, Display, FetchCount, FetchDelay, FetchKind, Global, Hours, Labels, Mode,
+    Arrangement, AutoRetry, Column, DateForm, Display, FetchCount, FetchKind, Global, Hours, Labels, Mode, RequestDelay,
     SaveIn, Time, Zone,
 };
 use eframe::egui::{self, Context};
@@ -14,13 +14,15 @@ pub struct Options {
     pub save_in: SaveIn,
     pub auto_retry: AutoRetry,
     pub delay_on: bool,
-    pub fetch_delay: FetchDelay,
+    #[serde(alias = "fetch_delay")]
+    pub request_delay: RequestDelay,
     pub hidden: Vec<Column>,
     pub display: Display,
     pub arrangement: Arrangement,
     pub global: Global,
     pub duplicates: bool,
     pub startup: bool,
+    pub match_data: bool,
     pub skip_compression: bool,
     pub account: Option<String>,
 }
@@ -34,13 +36,14 @@ impl Default for Options {
             save_in: SaveIn::default(),
             auto_retry: AutoRetry::default(),
             delay_on: false,
-            fetch_delay: FetchDelay::default(),
+            request_delay: RequestDelay::default(),
             hidden: vec![Column::MatchId, Column::GameVersion],
             display: Display::default(),
             arrangement: Arrangement::default(),
             global: Global::default(),
             duplicates: false,
             startup: true,
+            match_data: false,
             skip_compression: false,
             account: None,
         }
@@ -57,17 +60,17 @@ pub enum Tab {
 
 impl Options {
     pub fn delay(&self) -> u64 {
-        if self.delay_on { u64::from(self.fetch_delay.get()) } else { 0 }
+        if self.delay_on { u64::from(self.request_delay.get()) } else { 0 }
     }
 }
 
-fn delay(ui: &mut egui::Ui, on: &mut bool, delay: &mut FetchDelay) {
-    ui.checkbox(on, "Wait between each match fetch");
+fn delay(ui: &mut egui::Ui, on: &mut bool, delay: &mut RequestDelay) {
+    ui.checkbox(on, "Wait between each API call");
     if *on {
         let mut seconds = delay.get();
         let unit = if seconds == 1 { " second" } else { " seconds" };
-        ui.add(egui::Slider::new(&mut seconds, FetchDelay::LEAST..=FetchDelay::MOST).suffix(unit));
-        *delay = FetchDelay::new(i64::from(seconds));
+        ui.add(egui::Slider::new(&mut seconds, RequestDelay::LEAST..=RequestDelay::MOST).suffix(unit));
+        *delay = RequestDelay::new(i64::from(seconds));
     }
 }
 
@@ -93,9 +96,8 @@ fn downloads(ui: &mut egui::Ui, options: &mut Options) {
     save_in(ui, &mut options.save_in);
     ui.separator();
     ui.strong("Respecting API rate limits");
-    let label = "Automatically wait and retry fetch for remaining recordings after HTTP 429";
-    ui.checkbox(&mut options.auto_retry.0, label);
-    delay(ui, &mut options.delay_on, &mut options.fetch_delay);
+    ui.checkbox(&mut options.auto_retry.0, "Automatically wait and retry after HTTP 429");
+    delay(ui, &mut options.delay_on, &mut options.request_delay);
 }
 
 fn tick(ui: &mut egui::Ui, hidden: &mut Vec<Column>, heading: (Column, Labels)) {
@@ -139,10 +141,12 @@ fn time(ui: &mut egui::Ui, time: &mut Time) {
     ui.checkbox(&mut time.seconds, "Show seconds");
 }
 
-fn global(ui: &mut egui::Ui, startup: &mut bool, global: &mut Global) {
+fn global(ui: &mut egui::Ui, options: &mut Options) {
     ui.strong("Startup");
-    ui.checkbox(startup, "Open local recs on app startup");
+    ui.checkbox(&mut options.startup, "Open local recs on app startup");
+    ui.checkbox(&mut options.match_data, "Automatically fetch outcome data on loaded recs");
     ui.separator();
+    let global = &mut options.global;
     time(ui, &mut global.time);
     ui.separator();
     ui.strong("UI");
@@ -176,7 +180,7 @@ pub fn show(ctx: &Context, open: &mut bool, options: &mut Options, tab: &mut Tab
         });
         ui.separator();
         match tab {
-            Tab::Global => global(ui, &mut options.startup, &mut options.global),
+            Tab::Global => global(ui, options),
             Tab::Downloads => downloads(ui, options),
             Tab::Table => table(ui, options),
         }

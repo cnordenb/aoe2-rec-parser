@@ -1,6 +1,7 @@
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use super::violations::Report;
 
@@ -19,7 +20,8 @@ const RECORDING: &str = ".aoe2record";
 const OWN_ZIP: &str = ".aoe2record.zip";
 const STORED: u16 = 0;
 const DEFLATED: u16 = 8;
-const CRC_TABLE: [u32; 256] = crc_table();
+const CRC_POLYNOMIAL: u32 = 0xEDB8_8320;
+static CRC_TABLE: LazyLock<[u32; 256]> = LazyLock::new(crc_table);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Packing {
@@ -33,24 +35,14 @@ impl Packing {
     }
 }
 
-const fn crc_table() -> [u32; 256] {
-    let mut table = [0_u32; 256];
-    let mut index = 0;
-    while index < 256 {
-        let mut crc = index as u32;
-        let mut bit = 0;
-        while bit < 8 {
-            crc = if crc & 1 == 1 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
-            bit += 1;
-        }
-        table[index] = crc;
-        index += 1;
-    }
-    table
+fn crc_table() -> [u32; 256] {
+    let shifted = |crc: u32, _| (crc >> 1) ^ (CRC_POLYNOMIAL * (crc & 1));
+    std::array::from_fn(|index| (0..8).fold(index as u32, shifted))
 }
 
 fn crc32(bytes: &[u8]) -> u32 {
-    !bytes.iter().fold(!0_u32, |crc, &byte| CRC_TABLE[((crc ^ u32::from(byte)) & 0xFF) as usize] ^ (crc >> 8))
+    let table = &*CRC_TABLE;
+    !bytes.iter().fold(!0_u32, |crc, &byte| table[((crc ^ u32::from(byte)) & 0xFF) as usize] ^ (crc >> 8))
 }
 
 struct Entry<'a> {

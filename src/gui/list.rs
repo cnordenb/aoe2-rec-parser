@@ -1,6 +1,6 @@
 use crate::gui::dialogs::icons::Look;
 use crate::gui::menus::row_menu;
-use crate::{Arrangement, Cell, Collection, Column, Held, Labels, Selected, TickBy};
+use crate::{Arrange, Arrangement, Cell, Collection, Column, Held, Labels, Selected, TickBy};
 use eframe::egui::{self, Align, CursorIcon, Layout, Rect, Response, Sense, TextureHandle, Ui, UiBuilder, Vec2};
 
 pub enum Choice {
@@ -9,8 +9,7 @@ pub enum Choice {
     Select(usize),
     Toggle(usize),
     RemoveTicked,
-    Move(Column, Column),
-    Widen(Column, f32),
+    Arrange(Arrange),
     TickBy(Column, usize, TickBy),
     ExportRaw(usize),
 }
@@ -65,7 +64,7 @@ fn headings(ui: &mut Ui, held: &Collection, table: &Table) -> (Option<Choice>, V
     ui.end_row();
     let dropped = dragged.and_then(|column| {
         let onto = target(ui, table.columns, &lefts).filter(|onto| *onto != column);
-        onto.map(|onto| Choice::Move(column, onto))
+        onto.map(|onto| Choice::Arrange(Arrange::Move(column, onto)))
     });
     (dropped.or(choice), lefts)
 }
@@ -83,7 +82,7 @@ fn borders(ui: &Ui, table: &Table, lefts: &[f32], rows: Rect) -> Option<Choice> 
         }
         if border.dragged() {
             let width = table.arrangement.width(*column).unwrap_or(right - lefts[index]);
-            choice = Some(Choice::Widen(*column, width + border.drag_delta().x));
+            choice = Some(Choice::Arrange(Arrange::Widen(*column, width + border.drag_delta().x)));
         }
     }
     choice

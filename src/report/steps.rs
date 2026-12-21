@@ -29,10 +29,6 @@ impl Step {
         }
     }
 
-    pub fn working(self) -> String {
-        self.working_for(Packing::Zipped)
-    }
-
     pub fn working_for(self, packing: Packing) -> String {
         format!("{}...", self.name_for(packing))
     }

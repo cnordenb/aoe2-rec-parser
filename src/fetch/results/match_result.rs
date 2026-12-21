@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 
 use crate::fetch::fetching::{Ask, Failure, Request};
-use crate::{Collection, Held, LoadError, Outcome, Recording, load_held};
+use crate::{Collection, Held, Outcome, Recording};
 
 const DETAIL: &str = "https://api.ageofempires.com/api/GameStats/AgeII/GetMatchDetail";
 const RECORDED: (&str, &str) = ("AgeIIDE_Replay_", ".aoe2record");
@@ -65,10 +65,13 @@ pub struct Verdict {
 }
 
 impl Query {
-    pub fn ask(&self, ask: Ask) -> Verdict {
+    pub fn ask(&self, ask: Ask) -> Result<Verdict, Failure> {
         let answer = ask(&request(self.id, self.profile));
+        if let Err(stop @ (Failure::TooMany(_) | Failure::Cancelled)) = answer {
+            return Err(stop);
+        }
         let results = answer.as_ref().map_or_else(|_| Vec::new(), |json| results(json));
-        Verdict { dropped: dropped(&answer, &results), results }
+        Ok(Verdict { dropped: dropped(&answer, &results), results })
     }
 }
 
@@ -84,6 +87,10 @@ impl Held {
 }
 
 impl Recording {
+    pub fn unsettled(&self) -> bool {
+        self.dropped.is_none() || (self.dropped == Some(false) && !self.has_winner())
+    }
+
     pub fn answer(&mut self, verdict: &Verdict) {
         self.awaited = false;
         self.dropped = verdict.dropped;
@@ -105,12 +112,26 @@ impl Collection {
     }
 
     pub fn answered(&mut self, path: &Path, verdict: &Verdict) {
-        let asked = self.recordings.iter_mut().filter(|held| held.recording.awaited && held.path == path);
+        let asked = self.recordings.iter_mut().filter(|held| held.path == path);
         asked.for_each(|held| held.recording.answer(verdict));
     }
 
     pub fn check_drops(&mut self) {
-        self.recordings.iter_mut().for_each(Held::await_site);
+        let unsettled = self.recordings.iter_mut().filter(|held| held.recording.unsettled());
+        unsettled.for_each(Held::await_site);
+    }
+
+    pub fn await_batch(&mut self, paths: &[PathBuf]) {
+        let loaded = self.recordings.iter_mut().filter(|held| paths.contains(&held.path));
+        loaded.for_each(Held::await_site);
+    }
+
+    pub fn awaits(&self) -> bool {
+        self.recordings.iter().any(|held| held.recording.awaited)
+    }
+
+    pub fn release(&mut self) {
+        self.recordings.iter_mut().for_each(|held| held.recording.awaited = false);
     }
 }
 
@@ -120,12 +141,4 @@ fn dropped(answer: &Result<Vec<u8>, Failure>, results: &[(u32, Outcome)]) -> Opt
         Ok(_) if !results.is_empty() => Some(false),
         _ => None,
     }
-}
-
-pub fn load_decided(path: &Path, ask: Ask) -> Result<Held, LoadError> {
-    let mut held = load_held(path)?;
-    if let Some(query) = held.query() {
-        held.recording.answer(&query.ask(ask));
-    }
-    Ok(held)
 }

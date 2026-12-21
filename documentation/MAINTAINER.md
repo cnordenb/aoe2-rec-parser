@@ -68,13 +68,13 @@ shows comes from the library's `Collection`. As the window is part of the librar
 | `src/raw/` | The raw text of a recording: `listing.rs` writes it, and gives the file name that "Export raw text" proposes; `kinds.rs` names the kinds of action. |
 | `src/table/length_filter.rs` | `LengthFilter`, the game length filter: its two game lengths, how they are typed and shown, and where each stands on the slider. |
 | `src/fetch/results/match_result.rs` | Asks ageofempires.com about a match (`Query`), and gives the answer (`Verdict`) to a recording: whether the match is a disconnect and, where the recording holds no winner, the players' outcomes and the winner; reads the match ID from a file's name. |
-| `src/fetch/results/site_asker.rs` | `Asker`, which asks ageofempires.com about recordings on a thread of its own, one after another, while the window goes on. |
+| `src/fetch/results/match_data.rs` | `fetch_match_data`, a match data fetch: asks ageofempires.com about recordings one after another, tells each answer, and stops at a 429 that is not made again. |
 | `src/gui/starting/startup.rs` | What the window does once when the program starts: the question of which account to use, and the savegame folder to load. |
 | `src/fetch/results/match_pages.rs` | The address of a match's page on ageofempires.com, aoe2insights.com and aoe2companion.com, and the command that shows a file in its folder. |
 | `src/gui/menus/row_menu.rs` | The menu shown by right-clicking a row of the recording list, with "Export raw text" last. |
 | `src/gui/reporting/chat_list.rs` | The chat messages of the report window, with a checkbox for each message of the reported player, and which of them are ticked. |
 | `src/gui/filters/length_window.rs` | The "Filter" window: the two text fields and the slider with two knobs between them. |
-| `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch and the match fetch delay, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
+| `src/fetch/` | Fetching by profile ID: `sources.rs`, `zip.rs`, `fetching.rs`, `http.rs`, the number of matches to fetch and the request delay, `count.rs`, the current win streak, `streak.rs`, and the Steam ID of a player, `steam.rs`; see [How recordings are fetched](#how-recordings-are-fetched). |
 | `src/report/` | Reporting a player: which matches are included, `violations.rs`, the chat messages to tick and to quote, `chat_log.rs`, the body, `text.rs`, the folder with `report.txt` and the zip files, `writing.rs`, and the three steps of making it, `steps.rs`; see [How a report is made](#how-a-report-is-made). |
 | `src/gui/main.rs` | The program, and the only file of `src/gui/` outside the library. Starts the window, titled "AoE2 Rec Parser", and keeps its size and position between runs. It builds the event loop itself so as to switch raw mouse motion off: left on, a mouse that jitters while still made the window redraw some 160 times a second and slowed the whole display. |
 | `src/gui/window.rs` | The window: the menus, Ctrl+O, files dropped onto it, the messages, the player card, the search bar with the button "Filter", the footer bar, and where each part is drawn. |
@@ -196,9 +196,10 @@ name without a picture is shown alone. `Look` in `icons.rs` makes a texture of a
 `Display` in `src/table/arrangement.rs` is the choice of the "Table" tab's drop-down menu, and `Display::of` takes
 the icon or the text out of a `Cell` accordingly; `Look` applies it in the recording list, the detail pane and the
 player table. `Arrangement`, in the same file, holds the order the user dragged the columns into and the widths the
-user dragged them to. `list.rs` reports a heading dropped on another column as `Choice::Move` and a border dragged
-as `Choice::Widen`; a column with a width is drawn that wide and cut off, a column without one is as wide as its
-content. Both are kept in `Options`, and so between runs.
+user dragged them to. `list.rs` reports a heading dropped on another column as `Arrange::Move` and a border dragged
+as `Arrange::Widen`, both inside `Choice::Arrange`, which `Arrangement::arrange` carries out; a column with a width
+is drawn that wide and cut off, a column without one is as wide as its content. Both are kept in `Options`, and so
+between runs.
 
 `Global` in `src/table/global.rs` holds the choices of the "Global" tab: `Time`, in `src/table/clock.rs`, and
 `Labels`. The recording list asks `Global::cell` for each cell and the detail pane `Global::match_cells`, which
@@ -279,16 +280,23 @@ of `userId` and `winLoss`, "Win" or "Loss", and gives a `Verdict`. `Recording::a
 `dropped`, and, when `has_winner` is false, gives each player listed the result as the outcome and makes the players
 who won the `recorded_winner`, so that "Winner", "Outcome" and the win rate follow.
 
-The window never waits for that answer. A recording that is to be asked about has `Recording::awaited` set, by
-`Held::await_site`: files opened, in `loader.rs`; recordings fetched, in `keep` of `fetching.rs`; and every
-recording held when "Check for drops" is clicked, by `Collection::check_drops`. A recording loaded at startup is
-not asked about until then. A recording with no match ID or no profile ID is never awaited. On every frame
-`Window::ask_site` hands `Collection::due`, the queries of the awaited recordings, to the `Asker` of
-`site_asker.rs`, which sends each path once to its thread, and gives the answers that came back to
-`Collection::answered`. While a recording is awaited, `Column::awaits` makes `list.rs` draw a spinner under
-"Drop/Disconnect", and under "Outcome" when the recording holds no winner; `detail.rs` does the same for "Winner".
-The values themselves stay as they were, so a sort, a report and an export take an awaited value as "N/A".
-`load_decided` does the same in one go, without a thread, for the tests.
+The window never waits for that answer. A match data fetch asks, as a job of `loader.rs` like any fetch:
+`fetch_match_data` in `src/fetch/results/match_data.rs` asks about one recording after another, and after each answer
+tells it as `Told::Answered`, which `Loader::poll` gives to `Collection::answered`, and tells the progress, "Fetching
+match data... (n/m)"; `asking` in `loader.rs` gives the progress it starts with, 0 of m. A recording that is to be
+asked about has `Recording::awaited` set, by `Held::await_site`. Two things set it. While "Automatically fetch
+outcome data on loaded recs" is ticked (`Options::match_data`),
+`Window::loaded` calls `Collection::await_batch` for the recordings of each batch loaded, startup included, once the
+whole batch is held. While it is unticked, the window shows "Check for drops" instead, and `Collection::check_drops`
+awaits each recording that `Recording::unsettled` names: "Drop/Disconnect" is "N/A", or it is "No" and the recording
+holds no winner. A recording with no match ID or no profile ID is never awaited. On every frame `Window::fetch_data`
+starts a match data fetch for `Collection::due`, the queries of the awaited recordings, when no other job runs. When
+it ends, `Window::asked` calls `Collection::release`, so that a recording not answered about shows "N/A" again, and
+shows the message of a fetch that a 429 stopped, which gives the number of recordings not asked about. While a
+recording is awaited, `Column::awaits` makes `list.rs` draw a spinner under "Drop/Disconnect", and under "Outcome"
+when the recording holds no winner; `detail.rs` does the same for "Winner". The values themselves stay as they were,
+so a sort, a report and an export take an awaited value as "N/A". "Check for drops" is disabled while any recording is
+awaited.
 
 The same answer tells whether the match is a disconnect (Requirements 566 to 571), kept in `Recording::dropped`:
 
@@ -308,25 +316,28 @@ ID in the file's name; with no match ID it gives none, and the item is disabled.
 `DETAILS`, `INSIGHTS` or `COMPANION` there. `reveal` builds the command `explorer /select,` with the file's path,
 which opens the folder with the file selected.
 
-A fetch also tells what it is doing as it goes, through the function it is given as `Tell`. A `Told` in
-`fetching.rs` is one of three things: `Progress`, the text beside the spinner; `Before(index)`, said before the first
-request for each match; and `Fetched`, an `Arrived` with a recording just fetched, the profile ID's player and whether
-the limit of 500 applies. The window shows each recording at once: `Window::fetch` calls `Collection::start_fetch`,
-the thread in `loader.rs` sends each `Told` to the window, and `Loader::poll` hands each `Arrived` to
-`Collection::arrive`. The first arrival removes the recordings held before, when the option is "replace", and selects
-the player; each recording is put where the sort of the recording list puts it, by `Collection::insert`. When the
-fetch ends, `Collection::take` gets the whole `Batch` again; as the recordings have arrived already, it takes only
-the errors, the warnings and the win streak. A batch that was never started with `start_fetch`, such as dropped
-files, goes through the same steps in one go inside `take`.
+A fetch also tells what it is doing as it goes, through the function it is given as `Tell`. A `Told` in `fetching.rs`
+is one of three things: `Progress`, the text beside the spinner; `Fetched`, an `Arrived` with a recording just
+fetched, the profile ID's player and whether the limit of 500 applies; and `Answered`, an answer of a match data
+fetch. The window shows each recording at once: `Window::fetch` calls `Collection::start_fetch`, the thread in
+`loader.rs` sends each `Told` to the window, and `Loader::poll` gives each `Arrived` to `Collection::arrive`. The
+first arrival removes the recordings held before, when the option is "replace",
+and selects the player; each recording is put where the sort of the recording list puts it, by `Collection::insert`.
+When the fetch ends, `Collection::take` gets the whole `Batch` again; as the recordings have arrived already, it takes
+only the errors, the warnings and the win streak. A batch that was never started with `start_fetch`, such as dropped
+files, goes through the same steps in one go inside `take`. A job of `loader.rs` ends as a `Done`: `Loaded` with a
+batch, or `Asked` when it was a match data fetch.
 
-The match fetch delay is a `FetchDelay` in `count.rs`, 1 to 5 seconds: `Bounded` there is one number kept between
-two bounds, and `FetchCount` and `FetchDelay` are both made of it. The Options window keeps it as `fetch_delay`, and
-its checkbox as `delay_on`; `Options::delay` gives the seconds, 0 when unticked. `Window::pace` hands them to the
-running `Loader` on every frame, as `Signals::delay`, so a change holds from the next match. On `Told::Before`,
-`paced` in `src/gui/dialogs/profile.rs` sleeps that long, a tenth of a second at a time so that "Cancel Fetch" ends
-it, and does not pass the `Told` on, so "Fetching n/m" stays shown. `Pacing` in `http.rs` decides how long:
-`Pacing::delay` gives 0 before the first match and after a match for which a retry wait was waited, which
-`Pacing::noting`, wrapped round the function that waits, takes note of.
+Every request passes through the gate, `Gate` in `http.rs`: the requests of a fetch, of a match data fetch, for a
+Steam ID and for the player name of an account. The window has one, in its `Net`, which also holds the function that
+makes a sender of requests and the function that sleeps; each thread that sends requests gets a copy of the `Net`, and
+`Net::sending` gives it a sender that goes through the gate. The gate lets one request through at a time, which is
+what keeps every other request back during a wait. `Window::draw` hands it the two settings on every frame, with
+`Gate::set`, so a change holds from the next request: `Options::auto_retry`, and `Options::delay`, the seconds of the
+request delay, 0 when its checkbox `delay_on` is unticked. The request delay is a `RequestDelay` in `count.rs`, 1 to 5
+seconds: `Bounded` there is one number kept between two bounds, and `FetchCount` and `RequestDelay` are both made of
+it. Before a request, `Gate::delayed` sleeps until the request delay has passed since the answer before, a tenth of a
+second at a time so that "Cancel Fetch" ends it; the progress stays shown meanwhile.
 
 The selected player's Steam ID comes from aoe2companion too, from
 `https://data.aoe2companion.com/api/profiles/8908806`, whose `steamId` is read by `src/fetch/steam.rs`. A player who
@@ -341,19 +352,20 @@ player, with no name, as `selected`; `Wanted::run` in `src/gui/dialogs/profile.r
 
 So that a wait is never taken for a hang, a fetch first shows "Reading the match list..." or, for a win streak,
 "Reading the win streak...": `Stage::Listing` and `Stage::ReadingStreak` of `Progress` in `src/load.rs`, reported
-before the first request, then "Fetching n/m". The window shows a spinner beside the progress.
+before the first request, then "Fetching recs... (n/m)". The window shows a spinner beside the progress.
 
 When a server answers 429, too many requests, `status_failure` in `http.rs` turns it into `Failure::TooMany`, with a
-`RetryAt` when the answer has a `Retry-After` header: the time to try again at, from its seconds or its date, and the
-seconds to wait. `http.rs` reads the status and headers itself, as ureq is told not to turn a status into an error.
-`retrying` wraps the function that downloads: while `AutoRetry`, the Options window's checkbox, is ticked, a request
-answered 429 is made again after the wait, 60 seconds without `Retry-After`, and a 429 for that second try goes on as
-before. The window counts the wait down as `Stage::Retrying`, "Retrying in n seconds...". "Cancel Fetch" is shown for
-the whole fetch: it ends a wait as `Failure::Cancelled`, and `cancellable` in `http.rs`, wrapped round `retrying`,
+`RetryAt` when the answer has a `Retry-After` header: the time to try again at, from its seconds or its date, which is
+only shown in the message. `http.rs` reads the status and headers itself, as ureq is told not to turn a status into an
+error. While `AutoRetry`, the Options window's checkbox, is ticked, `Gate::pass` makes a request answered 429 again
+after the retry wait, always 60 seconds, and a 429 for that second try goes on as a failure; unticked, the first 429
+does. `Gate::waited` counts the wait down, and `Gate::retrying` gives the window its text, "Retrying in n seconds...",
+whichever request waits. "Cancel Fetch" is shown for the whole of a fetch and of a match data fetch: it ends a wait as
+`Failure::Cancelled`, and `cancellable` in `http.rs`, wrapped round the gate's sender by `sending` in `loader.rs`,
 answers every later request with `Failure::Cancelled` without sending it. Either failure makes `fetch_all` in
 `fetching.rs` stop: the recordings fetched before it are kept, and a warning says why and names the matches not
-fetched; the time of a `RetryAt` is in the message. Any other answer that fails stays an error of its match, and the
-fetch goes on.
+fetched; the time of a `RetryAt` is in the message. `fetch_match_data` stops in the same way. Any other answer that
+fails stays an error of its match, and the fetch goes on.
 
 ### The chat of the detail pane
 
@@ -447,7 +459,7 @@ enough data". `make_report` and `Report::write` do the same without steps and wi
 the text.
 
 `src/gui/dialogs/progress.rs` runs `make_in_steps` on a thread of its own and shows its progress window, an egui
-`Modal` over the report window: each step's line, `Step::working`, with a spinner, turns into its name and a green
+`Modal` over the report window: each step's line, `Step::working_for`, with a spinner, turns into its name and a green
 checkmark when done. A step that fails gets a red cross and the error under the lines, and a "Close" button;
 otherwise the progress window closes `SHOWN_FOR`, 1 second, after the last checkmark.
 
@@ -504,31 +516,34 @@ rule. A `todo` does not fail: it lists the placeholders, names in double braces,
 
 When you add, change or remove a test, update `TESTS.md`. Real recordings are kept out of Git, as they hold players'
 names, so the tests build made-up recordings with `tests/synthetic/mod.rs`; when you learn a new field of the format,
-teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` and `tests/fetch/win_streak.rs` test
-fetching against a made-up server, `tests/fetch/server.rs`, and `tests/fetch/kinds_of_matches.rs` the choice of "Any"
-or "Ranked 1v1" against it, `tests/fetch/cancelled_fetch.rs` "Cancel Fetch", `tests/fetch/arriving.rs` the
-recordings shown as they are fetched and `tests/fetch/delayed.rs` the match fetch delay; `tests/gui/table_columns.rs` tests the columns added later and the tabs of
-the Options window, `tests/gui/table_look.rs` the icons, the pictures, the headers of the Options window and
-"Civilisation", `tests/gui/table_dragged.rs` the order and widths of the columns, `tests/gui/table_browsed.rs` the
-arrow keys, the clicks with Shift or Ctrl and the search bar, and `tests/gui/global_tab.rs` the "Global" tab, with
-the dates it tests written as seconds since 1970; `tests/synthetic/old_patches.rs` tests recordings of older save
-versions, for which `Game` has the field `save`; `tests/report/custom_report.rs`
-tests the "Custom" report and `tests/report/uncompressed.rs` reports made without compression, two of whose tests
-write a file of 50 MB; `tests/events/chat_events.rs` tests the events and the colours of the chat,
-`tests/raw/raw_text.rs` tests the raw text and `tests/raw/raw_menu.rs` its item of the menu
-of a recording, `tests/filter/filter_by_length.rs` the game length filter and its window, and
-`tests/outcome/site_outcome.rs` the site result and "Drop/Disconnect", `tests/menu/recording_menu.rs` the menu
-of a recording, `tests/report/chat_report.rs` the "Chat messages" report, `tests/outcome/team_winner.rs` the
-winner of a team game, `tests/columns/match_id_column.rs` "Match ID", `tests/folders/local_only.rs` the choices of
-"Open" and of where fetched recordings are saved, and `tests/duplicates/one_row.rs` duplicates. The driver of
-`tests/gui/driver.rs` allows duplicates, as most tests drop made-up recordings of one date played; `Driver::with`
-takes other options. `tests/asking/asked_after.rs` tests what is shown while ageofempires.com has not answered and
-"Check for drops", `tests/startup/startup_load.rs` the recordings loaded at startup and the header "Startup", and
-`tests/accounts/account_choice.rs` the question of which account to use. These give the window a made-up server
-with `Window::asking`, and a made-up home folder with `Window::starting_in`. The server serves match lists, a win
-streak and zipped made-up recordings, and answers 429 as often as `too_many_left` and `list_too_many` say; no test
-uses the network. A test that drops a file on the window names it otherwise than `AgeIIDE_Replay_<number>`, as the
-window asks ageofempires.com about a file with such a name.
+teach it to that file first, then to the parser. `tests/fetch/fetch_by_profile.rs` and `tests/fetch/win_streak.rs`
+test fetching against a made-up server, `tests/fetch/server.rs`, and `tests/fetch/kinds_of_matches.rs` the choice of
+"Any" or "Ranked 1v1" against it, `tests/fetch/cancelled_fetch.rs` "Cancel Fetch", `tests/fetch/arriving.rs` the
+recordings shown as they are fetched and `tests/fetch/delayed.rs` the gate; `tests/gui/table_columns.rs` tests the
+columns added later and the tabs of the Options window, `tests/gui/table_look.rs` the icons, the pictures, the headers
+of the Options window and "Civilisation", `tests/gui/table_dragged.rs` the order and widths of the columns,
+`tests/gui/table_browsed.rs` the arrow keys, the clicks with Shift or Ctrl and the search bar, and
+`tests/gui/global_tab.rs` the "Global" tab, with the dates it tests written as seconds since 1970;
+`tests/synthetic/old_patches.rs` tests recordings of older save versions, for which `Game` has the field `save`;
+`tests/report/custom_report.rs` tests the "Custom" report and `tests/report/uncompressed.rs` reports made without
+compression, two of whose tests write a file of 50 MB; `tests/events/chat_events.rs` tests the events and the colours
+of the chat, `tests/raw/raw_text.rs` tests the raw text and `tests/raw/raw_menu.rs` its item of the menu of a
+recording, `tests/filter/filter_by_length.rs` the game length filter and its window, and
+`tests/outcome/site_outcome.rs` the site result and "Drop/Disconnect", `tests/menu/recording_menu.rs` the menu of a
+recording, `tests/report/chat_report.rs` the "Chat messages" report, `tests/outcome/team_winner.rs` the winner of a
+team game, `tests/columns/match_id_column.rs` "Match ID", `tests/folders/local_only.rs` the choices of "Open" and of
+where fetched recordings are saved, and `tests/duplicates/one_row.rs` duplicates. The driver of `tests/gui/driver.rs`
+allows duplicates, as most tests drop made-up recordings of one date played; `Driver::with` takes other options.
+`tests/asking/asked_after.rs` tests what is shown while ageofempires.com has not answered, which recordings "Check for
+drops" asks about and a match data fetch by itself; `tests/asking/data_fetch_shown.rs` a match data fetch in the
+window; `tests/startup/startup_load.rs` the recordings loaded at startup and the header "Startup", and
+`tests/accounts/account_choice.rs` the question of which account to use. These give the window a made-up `Net` with
+`Window::on`, whose sender answers as the test says and whose sleep takes no time, and a made-up home folder with
+`Window::starting_in`; `tests/asking/replays.rs` saves the made-up recordings they drop. The server of
+`tests/fetch/server.rs` serves match lists, a win streak and zipped made-up recordings, and answers 429 as often as
+`too_many_left` and `list_too_many` say; no test uses the network. A test that drops a file on a window with the real
+`Net` names it otherwise than `AgeIIDE_Replay_<number>`, as the window may ask ageofempires.com about a file with such
+a name.
 
 `tests/gui/window_drawn.rs` tests the window itself. `tests/gui/driver.rs` draws `Window::draw` with egui and no
 screen, at 1280 by 720: it drops files on the window, clicks a text that is shown, presses keys, and reads back the
@@ -565,6 +580,17 @@ git clone https://github.com/cnordenb/mutator
 
 The first run of each sets itself up. What they write in the project, `.metrics/` and `target/`, Git leaves out.
 `AGENTS.md` lists the languages they work for.
+
+Three things are needed for them to tell the truth about this project:
+
+- Give crapper and mutator `src` alone, as `../crapper/crapper -s src`. Without it they also build and score the old
+  copies of the project that lie in `deletion/`.
+- mutator tests each change in a copy of the project that it makes under `target/mutation-workers/`, and leaves the
+  folder `build/` out of that copy. The copy then does not compile, and every change is reported as "KILLED" though
+  no test ran. Give mutator a `--test-command` that copies `build/resources.rs` into the copy's `build/` before it
+  runs `cargo test`, and check that a mutant was killed by a failing test, not by `could not compile`.
+- Build with at most 6 jobs, as `CARGO_BUILD_JOBS=6`; with more, the build of every test at once can run out of
+  memory. A mutation run that names only the test files concerned, with `--test`, takes minutes instead of hours.
 
 ### Rules for changing the code
 

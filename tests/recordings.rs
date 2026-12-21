@@ -2,9 +2,12 @@ mod synthetic;
 
 use std::fs::{self};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 
+use aoe2_rec_parser::gui::loader::parsing;
 use aoe2_rec_parser::{
-    Collection, GameLength, Mode, PlayedAt, Progress, SaveIn, Selected, Stage, TITLE, parse, savegame_folder,
+    Collection, Column, GameLength, Mode, PlayedAt, Progress, SaveIn, Selected, Stage, TITLE, Told, parse,
+    savegame_folder,
 };
 use synthetic::{Game, action, chat, checksum_sync, recording, sync, view_lock};
 
@@ -25,6 +28,10 @@ fn write(dir: &str, name: &str, bytes: &[u8]) -> PathBuf {
     let path = folder.join(name);
     fs::write(&path, bytes).unwrap();
     path
+}
+
+fn at_time(timestamp: u32) -> Game {
+    Game { timestamp, ..Game::default() }
 }
 
 fn lasting(dir: &str, millis: u32) -> PathBuf {
@@ -57,6 +64,23 @@ fn test_043_new_recordings_replace_those_held_by_default() {
 #[test]
 fn test_044_loading_shows_its_progress() {
     assert_eq!(Progress { stage: Stage::Parsing, done: 2, total: 5 }.to_string(), "Parsing 2/5");
+}
+
+#[test]
+fn test_316_the_progress_of_loading_starts_with_no_recording_loaded() {
+    assert_eq!(parsing(many("progress_start", 2)).1.to_string(), "Parsing 0/2");
+}
+
+#[test]
+fn test_317_the_progress_of_loading_counts_each_recording_loaded() {
+    let mut shown = Vec::new();
+    let mut report = |told| {
+        if let Told::Progress(progress) = told {
+            shown.push(progress.to_string());
+        }
+    };
+    parsing(many("progress_counted", 2)).0(&mut report, &AtomicBool::new(false));
+    assert_eq!(shown, ["Parsing 1/2", "Parsing 2/2"]);
 }
 
 #[test]
@@ -142,4 +166,13 @@ fn test_053_fetched_recordings_are_saved_in_local_by_default() {
 fn test_054_local_with_no_savegame_folder_says_so() {
     let expected = Err(String::from("savegame folder cannot be found"));
     assert_eq!(saved_in(&SaveIn::Local, &home("save_no_savegame")), expected);
+}
+
+#[test]
+fn test_309_sorting_by_date_played_puts_the_recording_played_first_first() {
+    let played = |at: u32| write("by_date", &format!("{at}.aoe2record"), &recording(&at_time(at), &[sync(1000)]));
+    let mut held = Collection::default();
+    held.open(&[played(200), played(100)], Mode::Replace);
+    held.sort(Column::DatePlayed);
+    assert_eq!(held.recordings[0].recording.played_at, PlayedAt::from_unix(100));
 }

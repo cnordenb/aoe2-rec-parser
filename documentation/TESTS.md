@@ -98,9 +98,9 @@ Functional completeness & correctness tests:
 - [Test 67](#test-67): a failed fetch selects its player
 - [Test 68](#test-68): a fetch says it reads the match list
 - [Test 69](#test-69): waiting and retrying is on by default
-- [Test 70](#test-70): 60 seconds without Retry-After
+- [Test 70](#test-70): the wait lasts 60 seconds
 - [Test 71](#test-71): the wait shows the seconds left
-- [Test 72](#test-72): unticked, a 429 is not waited out
+- [Test 72](#test-72): unticked, a 429 is not made again
 - [Test 73](#test-73): a Retry-After date in the message
 - [Test 74](#test-74): no win streak is told
 - [Test 75](#test-75): a streak is held beyond the limit
@@ -153,10 +153,10 @@ Functional completeness & correctness tests:
 - [Test 122](#test-122): the slider stands after the delay checkbox
 - [Test 123](#test-123): "replace" removes those held when the first is shown
 - [Test 124](#test-124): an arriving recording stands where the sort puts it
-- [Test 125](#test-125): the match fetch delay is at least 1 second
-- [Test 126](#test-126): the match fetch delay is at most 5 seconds
-- [Test 127](#test-127): the match fetch delay starts at 1 second
-- [Test 128](#test-128): no delay after a match with a retry wait
+- [Test 125](#test-125): the request delay is at least 1 second
+- [Test 126](#test-126): the request delay is at most 5 seconds
+- [Test 127](#test-127): the request delay starts at 1 second
+- [Test 128](#test-128): a request waits the request delay
 - [Test 129](#test-129): save version 64.3 gives its players
 - [Test 130](#test-130): save version 37 gives its map size
 - [Test 131](#test-131): save version 37 gives its AI difficulty
@@ -297,13 +297,13 @@ Functional completeness & correctness tests:
 - [Test 266](#test-266): a zip file over 50 MB gives a warning
 - [Test 267](#test-267): "Drop/Disconnect" shows the answer when it comes
 - [Test 268](#test-268): an export writes N/A for a spinner of "Drop/Disconnect"
-- [Test 269](#test-269): a recording fetched is shown before the answer
+- [Test 269](#test-269): a fetch does not ask about the matches
 - [Test 270](#test-270): "Winner" shows a spinner meanwhile
-- [Test 271](#test-271): "Check for drops" asks about each match
+- [Test 271](#test-271): "Check for drops" asks where the drop is "N/A"
 - [Test 272](#test-272): the window has "Check for drops"
 - [Test 273](#test-273): the recordings played last are picked
 - [Test 274](#test-274): the checkbox stands under "Startup"
-- [Test 275](#test-275): no request for a recording loaded at startup
+- [Test 275](#test-275): unticked, no match data for a batch loaded
 - [Test 276](#test-276): the first start asks which account
 - [Test 277](#test-277): the chosen account's savegame folder is used
 - [Test 278](#test-278): every player colour has its picture
@@ -311,11 +311,46 @@ Functional completeness & correctness tests:
 - [Test 280](#test-280): the first advance is to the age after the starting age
 - [Test 281](#test-281): the player a message was sent to is in that player's colour
 - [Test 282](#test-282): the detail pane draws an event in its chat
+- [Test 283](#test-283): a 429 is answered by asking again
+- [Test 284](#test-284): a second 429 is not asked a third time
+- [Test 285](#test-285): no other request during the wait
+- [Test 286](#test-286): a changed request delay holds from the next request
+- [Test 287](#test-287): a changed retry checkbox holds from the next request
+- [Test 288](#test-288): the message counts the recordings not asked about
+- [Test 289](#test-289): a match data fetch shows its progress
+- [Test 290](#test-290): the progress counts the recordings asked about
+- [Test 291](#test-291): "Check for drops" asks where the winner is "N/A"
+- [Test 292](#test-292): "Check for drops" skips a recording that is known
+- [Test 293](#test-293): "Check for drops" skips a dropped match
+- [Test 294](#test-294): no spinner once the match data fetch has ended
+- [Test 295](#test-295): the fetch starts when the batch is loaded
+- [Test 296](#test-296): the wait is shown in a match data fetch
+- [Test 297](#test-297): "Cancel Fetch" is shown for a match data fetch
+- [Test 298](#test-298): "Cancel Fetch" stops a match data fetch
+- [Test 299](#test-299): a 429 not made again is shown
+- [Test 300](#test-300): a 429 not made again ends the match data fetch
+- [Test 301](#test-301): "Check for drops" is not shown while ticked
+- [Test 302](#test-302): "Check for drops" is disabled meanwhile
+- [Test 303](#test-303): the outcome data checkbox stands after it
+- [Test 304](#test-304): the outcome data checkbox starts unticked
+- [Test 305](#test-305): ticked, a batch loaded at startup is asked about
+- [Test 306](#test-306): a request for a name is made again after a 429
+- [Test 307](#test-307): a request for a name waits the request delay
+- [Test 308](#test-308): a Steam ID found is shown
+- [Test 309](#test-309): sorting by "Date played" puts the oldest first
+- [Test 310](#test-310): a zip file holds the CRC-32 of a recording
+- [Test 311](#test-311): the progress window gives the report made
+- [Test 312](#test-312): the wait is not shown when it is over
+- [Test 313](#test-313): no spinner once an answer has come
+- [Test 314](#test-314): a request of a match data fetch is made again
+- [Test 315](#test-315): unticked, a request is not delayed
+- [Test 316](#test-316): the progress of loading starts at 0
+- [Test 317](#test-317): the progress of loading counts each recording
 
 Maintainability tests:
 
-- [Test 283](#test-283): no function is longer than 60 lines
-- [Test 284](#test-284): the code has no comments
+- [Test 318](#test-318): no function is longer than 60 lines
+- [Test 319](#test-319): the code has no comments
 
 ## Test 1
 
@@ -749,7 +784,7 @@ Shown together, they are `2026-11-20 17:40:04 UTC 01:09:26`. Ignored unless run 
 ## Test 40
 
 ### File residence:
-`tests/recordings.rs`, lines 11-14
+`tests/recordings.rs`, lines 14-17
 
 ### Purpose:
 Verify that a date played is shown as YYYY-MM-DD hh:mm:ss followed by UTC (Req. 38).
@@ -760,7 +795,7 @@ The timestamp 951782400 is shown as `2000-02-29 00:00:00 UTC`.
 ## Test 41
 
 ### File residence:
-`tests/recordings.rs`, lines 16-20
+`tests/recordings.rs`, lines 19-23
 
 ### Purpose:
 Verify that the game length is the in-game time of every sync, past every other kind of operation (Req. 39).
@@ -771,7 +806,7 @@ Syncs of 104, 13 (with checksums) and 883 ms between a view lock, an action and 
 ## Test 42
 
 ### File residence:
-`tests/recordings.rs`, lines 42-47
+`tests/recordings.rs`, lines 49-54
 
 ### Purpose:
 Verify that the recordings skipped for the limit of 500 are named (Req. 8).
@@ -782,7 +817,7 @@ Opening 502 recordings names `501.aoe2record` and `502.aoe2record` as skipped.
 ## Test 43
 
 ### File residence:
-`tests/recordings.rs`, lines 49-55
+`tests/recordings.rs`, lines 56-62
 
 ### Purpose:
 Verify that new recordings replace those held when no setting has been saved (Req. 13).
@@ -793,7 +828,7 @@ Opening two recordings one after the other with the default mode holds only the 
 ## Test 44
 
 ### File residence:
-`tests/recordings.rs`, lines 57-60
+`tests/recordings.rs`, lines 64-67
 
 ### Purpose:
 Verify that the progress of loading is shown as "Parsing n/m" (Req. 14).
@@ -804,7 +839,7 @@ Progress 2 of 5 is shown as `Parsing 2/5`.
 ## Test 45
 
 ### File residence:
-`tests/recordings.rs`, lines 62-65
+`tests/recordings.rs`, lines 86-89
 
 ### Purpose:
 Verify that the window's title is "AoE2 Rec Parser" (Req. 16).
@@ -815,7 +850,7 @@ Verify that the window's title is "AoE2 Rec Parser" (Req. 16).
 ## Test 46
 
 ### File residence:
-`tests/recordings.rs`, lines 67-73
+`tests/recordings.rs`, lines 91-97
 
 ### Purpose:
 Verify that "Clear" removes every recording held (Req. 22).
@@ -826,7 +861,7 @@ After two recordings are opened and cleared, none is held.
 ## Test 47
 
 ### File residence:
-`tests/recordings.rs`, lines 75-83
+`tests/recordings.rs`, lines 99-107
 
 ### Purpose:
 Verify that "Remove selected" removes every recording whose checkbox is ticked (Req. 113).
@@ -837,7 +872,7 @@ With the first and third of lengths 1, 2, 3 ticked, only length 2 is left.
 ## Test 48
 
 ### File residence:
-`tests/recordings.rs`, lines 92-98
+`tests/recordings.rs`, lines 116-122
 
 ### Purpose:
 Verify that "Dismiss errors" removes the warning of the recordings skipped for the limit (Req. 206).
@@ -848,7 +883,7 @@ After 501 recordings opened and `dismiss`, no recording is named as skipped.
 ## Test 49
 
 ### File residence:
-`tests/recordings.rs`, lines 107-112
+`tests/recordings.rs`, lines 131-136
 
 ### Purpose:
 Verify that "Clear" clears the selected player (Req. 261).
@@ -859,7 +894,7 @@ With Alice selected, after `clear`, `player` is `None`.
 ## Test 50
 
 ### File residence:
-`tests/recordings.rs`, lines 114-119
+`tests/recordings.rs`, lines 138-143
 
 ### Purpose:
 Verify that a fetch by profile ID starting clears the selected player (Req. 262).
@@ -870,7 +905,7 @@ With Alice selected, after `start_fetch`, `player` is `None`.
 ## Test 51
 
 ### File residence:
-`tests/recordings.rs`, lines 125-128
+`tests/recordings.rs`, lines 149-152
 
 ### Purpose:
 Verify that a saved setting "Downloads" of "Save fetched recordings in" is "Local" (Req. 628).
@@ -881,7 +916,7 @@ The JSON text `"Downloads"` is read as `SaveIn::Local`.
 ## Test 52
 
 ### File residence:
-`tests/recordings.rs`, lines 130-134
+`tests/recordings.rs`, lines 154-158
 
 ### Purpose:
 Verify that "Custom" saves fetched recordings in its folder (Req. 251).
@@ -892,7 +927,7 @@ Verify that "Custom" saves fetched recordings in its folder (Req. 251).
 ## Test 53
 
 ### File residence:
-`tests/recordings.rs`, lines 136-139
+`tests/recordings.rs`, lines 160-163
 
 ### Purpose:
 Verify that fetched recordings are saved in "Local" when no setting has been saved (Req. 627).
@@ -903,7 +938,7 @@ Verify that fetched recordings are saved in "Local" when no setting has been sav
 ## Test 54
 
 ### File residence:
-`tests/recordings.rs`, lines 141-145
+`tests/recordings.rs`, lines 165-169
 
 ### Purpose:
 Verify that "Local" with no savegame folder says so (Req. 256, 257).
@@ -914,7 +949,7 @@ With a home of no account, `SaveIn::Local` gives `Err("savegame folder cannot be
 ## Test 55
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 25-32
+`tests/fetch/fetch_by_profile.rs`, lines 27-34
 
 ### Purpose:
 Verify that the match list asked for is the profile ID's ranked 1v1 Random Map matches (Req. 96).
@@ -925,7 +960,7 @@ The first address asked for is aoe2companion's, with `profile_ids=8908806`, `lea
 ## Test 56
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 34-39
+`tests/fetch/fetch_by_profile.rs`, lines 36-41
 
 ### Purpose:
 Verify that another player's recording is fetched when the player saved none (Req. 98).
@@ -936,7 +971,7 @@ With only the opponent's copy on the server, the match loads.
 ## Test 57
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 41-47
+`tests/fetch/fetch_by_profile.rs`, lines 43-49
 
 ### Purpose:
 Verify that a match with no recording to fetch is named by its match ID (Req. 99).
@@ -947,18 +982,18 @@ The error reads `match 525737328: no player's recording of it could be fetched`.
 ## Test 58
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 49-52
+`tests/fetch/fetch_by_profile.rs`, lines 51-54
 
 ### Purpose:
-Verify that fetching shows its progress as "Fetching n/m" (Req. 101).
+Verify that a fetch of recordings shows its progress as "Fetching recs... (n/m)" (Req. 731).
 
 ### Assertion expectation:
-Progress 3 of 50 while fetching is shown as `Fetching 3/50`.
+Progress 3 of 50 while fetching is shown as `Fetching recs... (3/50)`.
 
 ## Test 59
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 54-57
+`tests/fetch/fetch_by_profile.rs`, lines 56-59
 
 ### Purpose:
 Verify that the number of matches to fetch is 50 when no number has been saved (Req. 130).
@@ -969,7 +1004,7 @@ Verify that the number of matches to fetch is 50 when no number has been saved (
 ## Test 60
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 59-62
+`tests/fetch/fetch_by_profile.rs`, lines 61-64
 
 ### Purpose:
 Verify that a number typed below 1 is set to 1 (Req. 134).
@@ -980,7 +1015,7 @@ Typing 0 gives 1.
 ## Test 61
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 64-67
+`tests/fetch/fetch_by_profile.rs`, lines 66-69
 
 ### Purpose:
 Verify that a number typed above 100 is set to 100 (Req. 135).
@@ -991,7 +1026,7 @@ Typing 150 gives 100.
 ## Test 62
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 69-73
+`tests/fetch/fetch_by_profile.rs`, lines 71-75
 
 ### Purpose:
 Verify that the number of matches to fetch is read back as it was saved, so it is kept between runs (Req. 131).
@@ -1002,7 +1037,7 @@ Verify that the number of matches to fetch is read back as it was saved, so it i
 ## Test 63
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 81-85
+`tests/fetch/fetch_by_profile.rs`, lines 83-87
 
 ### Purpose:
 Verify that the message of a 429 names the match ID of each match not fetched (Req. 151).
@@ -1013,7 +1048,7 @@ A warning holds `Not fetched: 2, 3.`
 ## Test 64
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 87-93
+`tests/fetch/fetch_by_profile.rs`, lines 89-95
 
 ### Purpose:
 Verify that after a fetch by profile ID, that profile ID's player is the selected player (Req. 158).
@@ -1024,7 +1059,7 @@ After the batch is taken, the selected player's profile ID is 8908806.
 ## Test 65
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 95-100
+`tests/fetch/fetch_by_profile.rs`, lines 97-102
 
 ### Purpose:
 Verify that a player selected by a fetch has the name ageofempires.com shows (Req. 159).
@@ -1035,7 +1070,7 @@ With `userName` Hera, the selected player's name is `Hera`.
 ## Test 66
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 102-105
+`tests/fetch/fetch_by_profile.rs`, lines 104-107
 
 ### Purpose:
 Verify that an answer with HTTP status 429 is read as too many requests (Req. 148).
@@ -1046,7 +1081,7 @@ Verify that an answer with HTTP status 429 is read as too many requests (Req. 14
 ## Test 67
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 107-113
+`tests/fetch/fetch_by_profile.rs`, lines 109-115
 
 ### Purpose:
 Verify that the player of a profile ID is selected after a fetch of it that fails (Req. 228).
@@ -1057,7 +1092,7 @@ After a fetch of an empty match list fails, the selected player's profile ID is 
 ## Test 68
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 115-125
+`tests/fetch/fetch_by_profile.rs`, lines 117-127
 
 ### Purpose:
 Verify that a fetch shows a message while it reads the match list (Req. 234, 244).
@@ -1068,7 +1103,7 @@ The first progress a fetch of the latest matches shows is `Reading the match lis
 ## Test 69
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 144-147
+`tests/fetch/fetch_by_profile.rs`, lines 156-159
 
 ### Purpose:
 Verify that the retry checkbox is ticked by default (Req. 264).
@@ -1079,40 +1114,40 @@ Verify that the retry checkbox is ticked by default (Req. 264).
 ## Test 70
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 149-152
+`tests/fetch/fetch_by_profile.rs`, lines 161-164
 
 ### Purpose:
-Verify that the wait lasts 60 seconds without Retry-After (Req. 269).
+Verify that the wait after a 429 lasts 60 seconds (Req. 724).
 
 ### Assertion expectation:
-With no Retry-After header, the wait asked for is 60 seconds.
+A request answered 429 with a Retry-After date sleeps 60 seconds in all before it is made again.
 
 ## Test 71
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 154-157
+`tests/fetch/fetch_by_profile.rs`, lines 166-169
 
 ### Purpose:
 Verify that the wait shows the seconds left (Req. 270).
 
 ### Assertion expectation:
-`Stage::Retrying(12)` is shown as `Retrying in 12 seconds...`.
+During the first second of the wait, `Gate::retrying` gives `Retrying in 60 seconds...`.
 
 ## Test 72
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 159-171
+`tests/fetch/fetch_by_profile.rs`, lines 171-174
 
 ### Purpose:
-Verify that, unticked, a 429 stops as before and is not waited out (Req. 275).
+Verify that, unticked, a request answered 429 is not made again (Req. 712).
 
 ### Assertion expectation:
-With `AutoRetry(false)`, a 429 is answered `TooMany` and no wait is asked for.
+With `AutoRetry(false)`, a request answered 429 is sent 1 time.
 
 ## Test 73
 
 ### File residence:
-`tests/fetch/fetch_by_profile.rs`, lines 173-177
+`tests/fetch/fetch_by_profile.rs`, lines 181-185
 
 ### Purpose:
 Verify that a Retry-After date is shown in the message (Req. 276).
@@ -1332,7 +1367,7 @@ With 2 zip files, body line 3 ends `You can find their replay files in replay_fi
 ## Test 93
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 60-63
+`tests/report/report_steps.rs`, lines 66-69
 
 ### Purpose:
 Verify the progress window's line of finding the matches (Req. 237).
@@ -1343,7 +1378,7 @@ Verify the progress window's line of finding the matches (Req. 237).
 ## Test 94
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 65-68
+`tests/report/report_steps.rs`, lines 71-74
 
 ### Purpose:
 Verify the progress window's line of writing the zip files (Req. 238).
@@ -1354,7 +1389,7 @@ Verify the progress window's line of writing the zip files (Req. 238).
 ## Test 95
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 70-73
+`tests/report/report_steps.rs`, lines 76-79
 
 ### Purpose:
 Verify the progress window's line of writing the subject and body (Req. 239).
@@ -1365,7 +1400,7 @@ Verify the progress window's line of writing the subject and body (Req. 239).
 ## Test 96
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 75-78
+`tests/report/report_steps.rs`, lines 81-84
 
 ### Purpose:
 Verify that the progress window's lines are in the order of Requirements 237 to 239 (Req. 240).
@@ -1376,7 +1411,7 @@ Verify that the progress window's lines are in the order of Requirements 237 to 
 ## Test 97
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 80-83
+`tests/report/report_steps.rs`, lines 86-89
 
 ### Purpose:
 Verify that finding the matches is the first step reported done (Req. 241).
@@ -1387,7 +1422,7 @@ Of a report of one disconnect, the first step `make_in_steps` reports done is `S
 ## Test 98
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 85-89
+`tests/report/report_steps.rs`, lines 91-95
 
 ### Purpose:
 Verify that the zip step is reported done once the zip files are written (Req. 242).
@@ -1398,7 +1433,7 @@ When `make_in_steps` reports `Step::Aggregating` done, `replay_files.zip` is in 
 ## Test 99
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 91-95
+`tests/report/report_steps.rs`, lines 97-101
 
 ### Purpose:
 Verify that the draft step is reported done once the subject and body are made (Req. 243).
@@ -1409,7 +1444,7 @@ When `make_in_steps` reports `Step::Generating` done, `report.txt` is in a folde
 ## Test 100
 
 ### File residence:
-`tests/report/report_steps.rs`, lines 97-100
+`tests/report/report_steps.rs`, lines 103-106
 
 ### Purpose:
 Verify that fewer than 5 violating matches are not enough data (Req. 258).
@@ -1654,10 +1689,10 @@ After "0 picked" and a click of "Alice" in its list, `1 picked` is shown.
 `tests/gui/window_drawn.rs`, lines 157-160
 
 ### Purpose:
-Verify that the slider stands after the match fetch delay checkbox (Req. 328).
+Verify that the slider stands after the request delay checkbox (Req. 328).
 
 ### Assertion expectation:
-With the checkbox clicked, `Wait between each match fetch` is drawn above ` second`.
+With the checkbox clicked, `Wait between each API call` is drawn above ` second`.
 
 ## Test 123
 
@@ -1684,46 +1719,46 @@ Sorted by length and holding a 3 s game, an arriving 1 s game is first: `lasting
 ## Test 125
 
 ### File residence:
-`tests/fetch/delayed.rs`, lines 32-35
+`tests/fetch/delayed.rs`, lines 47-50
 
 ### Purpose:
-Verify that the match fetch delay is at least 1 second (Req. 329).
+Verify that the request delay is at least 1 second (Req. 329).
 
 ### Assertion expectation:
-`FetchDelay::new(0)` is 1.
+`RequestDelay::new(0)` is 1.
 
 ## Test 126
 
 ### File residence:
-`tests/fetch/delayed.rs`, lines 37-40
+`tests/fetch/delayed.rs`, lines 52-55
 
 ### Purpose:
-Verify that the match fetch delay is at most 5 seconds (Req. 330).
+Verify that the request delay is at most 5 seconds (Req. 330).
 
 ### Assertion expectation:
-`FetchDelay::new(6)` is 5.
+`RequestDelay::new(6)` is 5.
 
 ## Test 127
 
 ### File residence:
-`tests/fetch/delayed.rs`, lines 42-45
+`tests/fetch/delayed.rs`, lines 57-60
 
 ### Purpose:
-Verify that the match fetch delay is 1 second when none has been saved (Req. 332).
+Verify that the request delay is 1 second when none has been saved (Req. 332).
 
 ### Assertion expectation:
-`FetchDelay::default()` is 1.
+`RequestDelay::default()` is 1.
 
 ## Test 128
 
 ### File residence:
-`tests/fetch/delayed.rs`, lines 47-52
+`tests/fetch/delayed.rs`, lines 62-65
 
 ### Purpose:
-Verify that no match fetch delay is waited after a match that had a retry wait (Req. 336).
+Verify that no request is sent before the request delay has passed since the answer before it (Req. 720).
 
 ### Assertion expectation:
-With a delay of 2 and a 429 for match 2 of 3, the waits before the matches are 0, 2 and 0 seconds.
+With a request delay of 2, sleep and real time before the second request add up to 2.0 seconds, in tenths.
 
 ## Test 129
 
@@ -2883,7 +2918,7 @@ Of games of 1, 10 and 100 minutes, a minimum of 10 minutes shows the second and 
 ## Test 234
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 46-49
+`tests/outcome/site_outcome.rs`, lines 45-48
 
 ### Purpose:
 Verify that "Winner" shows the winner of a result of ageofempires.com (Req. 672, 676).
@@ -2894,7 +2929,7 @@ With "Win" answered for Alice and no resignation, "Winner" is `Alice`.
 ## Test 235
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 51-54
+`tests/outcome/site_outcome.rs`, lines 50-53
 
 ### Purpose:
 Verify that an answer with HTTP status 204 is told apart from every other answer (Req. 566).
@@ -2905,7 +2940,7 @@ Verify that an answer with HTTP status 204 is told apart from every other answer
 ## Test 236
 
 ### File residence:
-`tests/outcome/site_outcome.rs`, lines 56-59
+`tests/outcome/site_outcome.rs`, lines 55-58
 
 ### Purpose:
 Verify that "Drop/Disconnect" is "No" for a match answered with a result (Req. 567).
@@ -3246,18 +3281,18 @@ The warning is `Warning: replay file m0.aoe2record is larger than 50mb. It may n
 ## Test 267
 
 ### File residence:
-`tests/asking/asked_after.rs`, lines 54-61
+`tests/asking/asked_after.rs`, lines 61-68
 
 ### Purpose:
-Verify that "Drop/Disconnect" shows the answer once ageofempires.com has answered (Req. 658).
+Verify that "Drop/Disconnect" shows the answer once ageofempires.com has answered (Req. 658, 728).
 
 ### Assertion expectation:
-Once the made-up server answers HTTP 204 for a file dropped on the window, `Yes` is shown.
+With the checkbox ticked, once the made-up server answers HTTP 204 for a file dropped, `Yes` is shown.
 
 ## Test 268
 
 ### File residence:
-`tests/asking/asked_after.rs`, lines 63-67
+`tests/asking/asked_after.rs`, lines 70-74
 
 ### Purpose:
 Verify that an export writes "N/A" for a "Drop/Disconnect" that shows a spinner (Req. 670).
@@ -3268,18 +3303,18 @@ The CSV row of an awaiting recording ends with `Ranked,N/A,No`.
 ## Test 269
 
 ### File residence:
-`tests/asking/asked_after.rs`, lines 69-76
+`tests/asking/asked_after.rs`, lines 76-83
 
 ### Purpose:
 Verify that a recording fetched is shown before ageofempires.com has answered about its match (Req. 677).
 
 ### Assertion expectation:
-The recording that a fetch returns is still `awaited`: the fetch did not ask about its match.
+A fetch of one recording sends the made-up server no request to `GetMatchDetail`.
 
 ## Test 270
 
 ### File residence:
-`tests/asking/asked_after.rs`, lines 78-81
+`tests/asking/asked_after.rs`, lines 85-88
 
 ### Purpose:
 Verify that "Winner" shows a spinner while ageofempires.com has not answered (Req. 674).
@@ -3290,18 +3325,18 @@ Verify that "Winner" shows a spinner while ageofempires.com has not answered (Re
 ## Test 271
 
 ### File residence:
-`tests/asking/asked_after.rs`, lines 83-89
+`tests/asking/asked_after.rs`, lines 90-94
 
 ### Purpose:
-Verify that "Check for drops" asks ageofempires.com about the match of each recording held (Req. 680).
+Verify that "Check for drops" asks about a recording whose "Drop/Disconnect" is "N/A" (Req. 742).
 
 ### Assertion expectation:
-After `check_drops`, `due` holds one query, for match 7.
+After `check_drops`, `due` holds one query, for match 7, though the recording holds a winner.
 
 ## Test 272
 
 ### File residence:
-`tests/asking/asked_after.rs`, lines 91-94
+`tests/asking/asked_after.rs`, lines 96-99
 
 ### Purpose:
 Verify that the window has a button "Check for drops" (Req. 679).
@@ -3312,7 +3347,7 @@ Verify that the window has a button "Check for drops" (Req. 679).
 ## Test 273
 
 ### File residence:
-`tests/startup/startup_load.rs`, lines 61-67
+`tests/startup/startup_load.rs`, lines 67-73
 
 ### Purpose:
 Verify that the recordings loaded at startup are those played last (Req. 609).
@@ -3323,7 +3358,7 @@ Of three recordings played at 100, 300 and 200, `played_last` with 2 gives `new`
 ## Test 274
 
 ### File residence:
-`tests/startup/startup_load.rs`, lines 69-74
+`tests/startup/startup_load.rs`, lines 75-80
 
 ### Purpose:
 Verify that "Open local recs on app startup" stands under the header "Startup" (Req. 613).
@@ -3334,10 +3369,10 @@ The checkbox stands below `Startup` and above `Time`.
 ## Test 275
 
 ### File residence:
-`tests/startup/startup_load.rs`, lines 76-81
+`tests/startup/startup_load.rs`, lines 82-87
 
 ### Purpose:
-Verify that ageofempires.com is not asked about a recording loaded at startup (Req. 618).
+Verify that no match data is fetched for a batch loaded while the checkbox is unticked (Req. 730).
 
 ### Assertion expectation:
 After `AgeIIDE_Replay_7.aoe2record` was loaded at startup, the made-up server was asked 0 times.
@@ -3345,7 +3380,7 @@ After `AgeIIDE_Replay_7.aoe2record` was loaded at startup, the made-up server wa
 ## Test 276
 
 ### File residence:
-`tests/accounts/account_choice.rs`, lines 53-56
+`tests/accounts/account_choice.rs`, lines 78-81
 
 ### Purpose:
 Verify that the first start with more than one savegame folder asks which account to use (Req. 619).
@@ -3356,7 +3391,7 @@ A window starting in a home with two accounts shows `Which account's savegame fo
 ## Test 277
 
 ### File residence:
-`tests/accounts/account_choice.rs`, lines 58-63
+`tests/accounts/account_choice.rs`, lines 83-88
 
 ### Purpose:
 Verify that the savegame folder is that of the account the user chose (Req. 621).
@@ -3422,6 +3457,391 @@ With the row clicked and the detail pane scrolled down, `[00:00:01] Bob resigned
 ## Test 283
 
 ### File residence:
+`tests/fetch/delayed.rs`, lines 67-70
+
+### Purpose:
+Verify that a request answered 429 is made again after the wait while the checkbox is ticked (Req. 709).
+
+### Assertion expectation:
+With answers 429 and then 200, the request is sent 2 times.
+
+## Test 284
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 72-75
+
+### Purpose:
+Verify that a request answered 429 again after the wait is not made a third time (Req. 713).
+
+### Assertion expectation:
+With answers 429, 429 and 200, the request is sent 2 times.
+
+## Test 285
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 77-100
+
+### Purpose:
+Verify that no other request is sent during the wait after a 429 (Req. 711).
+
+### Assertion expectation:
+A request of another thread, made during the wait, was not sent at the end of any second of the wait.
+
+## Test 286
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 102-106
+
+### Purpose:
+Verify that a change of the request delay holds from the next request (Req. 723).
+
+### Assertion expectation:
+With the delay set from 2 to 0 after the first request, sleep and real time before the second add up to 0.0.
+
+## Test 287
+
+### File residence:
+`tests/fetch/delayed.rs`, lines 108-114
+
+### Purpose:
+Verify that a change of the retry checkbox holds from the next request (Req. 722).
+
+### Assertion expectation:
+Ticked after a request that was not made again, the next request answered 429 is sent 2 times.
+
+## Test 288
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 101-106
+
+### Purpose:
+Verify that the message gives the number of recordings whose match was not asked about (Req. 718).
+
+### Assertion expectation:
+With 3 recordings and a 429 for the second, the message ends `Recordings not asked about: 2.`
+
+## Test 289
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 108-112
+
+### Purpose:
+Verify that a match data fetch shows its progress as "Fetching match data... (n/m)" (Req. 732).
+
+### Assertion expectation:
+Progress 1 of 2 of a match data fetch is shown as `Fetching match data... (1/2)`.
+
+## Test 290
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 114-123
+
+### Purpose:
+Verify that n of the progress is the number of recordings asked about so far (Req. 734).
+
+### Assertion expectation:
+A match data fetch of 2 recordings tells progress with 1 and then 2 done.
+
+## Test 291
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 125-128
+
+### Purpose:
+Verify that "Check for drops" asks about a recording not dropped whose "Winner" is "N/A" (Req. 743).
+
+### Assertion expectation:
+After `check_drops`, `due` holds one query for a recording with `dropped` false and no winner.
+
+## Test 292
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 130-133
+
+### Purpose:
+Verify that "Check for drops" does not ask about a recording whose drop and winner are known (Req. 744).
+
+### Assertion expectation:
+After `check_drops`, `due` is empty for a recording with `dropped` false and a winner.
+
+## Test 293
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 135-138
+
+### Purpose:
+Verify that "Check for drops" does not ask about a recording whose "Drop/Disconnect" is "Yes" (Req. 745).
+
+### Assertion expectation:
+After `check_drops`, `due` is empty for a recording with `dropped` true and no winner.
+
+## Test 294
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 140-145
+
+### Purpose:
+Verify that a recording still awaited when the match data fetch ends shows "N/A" (Req. 715, 739).
+
+### Assertion expectation:
+After `release`, `Column::DropDisconnect` does not await the recording that `check_drops` awaited.
+
+## Test 295
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 82-89
+
+### Purpose:
+Verify that a match data fetch starts once every recording of the batch is loaded (Req. 729, 735).
+
+### Assertion expectation:
+With the checkbox ticked and 2 files dropped, `Fetching match data... (0/2)` is shown.
+
+## Test 296
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 91-98
+
+### Purpose:
+Verify that the wait after a 429 is shown during a match data fetch (Req. 736).
+
+### Assertion expectation:
+With every answer 429 and the sleep held, `Retrying in 60 seconds...` is shown.
+
+## Test 297
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 100-105
+
+### Purpose:
+Verify that "Cancel Fetch" is shown while match data is fetched (Req. 737).
+
+### Assertion expectation:
+While the made-up server holds its answer back, `Cancel Fetch` is shown.
+
+## Test 298
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 107-114
+
+### Purpose:
+Verify that "Cancel Fetch" stops the match data fetch (Req. 738).
+
+### Assertion expectation:
+With 2 recordings and "Cancel Fetch" clicked during the first request, the server was asked 1 time.
+
+## Test 299
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 116-119
+
+### Purpose:
+Verify that a message says that the server received too many requests (Req. 717).
+
+### Assertion expectation:
+With the retry checkbox unticked and every answer 429, the window mentions the text of HTTP 429.
+
+## Test 300
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 121-126
+
+### Purpose:
+Verify that no request is sent for the other recordings awaited after a 429 not made again (Req. 714).
+
+### Assertion expectation:
+With 2 recordings and every answer 429, the server was asked 1 time, five frames after the message.
+
+## Test 301
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 128-131
+
+### Purpose:
+Verify that the window does not show "Check for drops" while the checkbox is ticked (Req. 740).
+
+### Assertion expectation:
+With `match_data` ticked, `Check for drops` is not shown.
+
+## Test 302
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 133-142
+
+### Purpose:
+Verify that "Check for drops" is disabled while match data is fetched (Req. 741).
+
+### Assertion expectation:
+With the button clicked and `Cancel Fetch` shown, the text of `Check for drops` is drawn faded.
+
+## Test 303
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 91-97
+
+### Purpose:
+Verify that the outcome data checkbox stands directly after "Open local recs on app startup" (Req. 725, 726).
+
+### Assertion expectation:
+No text of the tab starts between the tops of the two labels, the second below the first.
+
+## Test 304
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 99-102
+
+### Purpose:
+Verify that the outcome data checkbox is unticked when no setting has been saved (Req. 727).
+
+### Assertion expectation:
+`Options::default().match_data` is false.
+
+## Test 305
+
+### File residence:
+`tests/startup/startup_load.rs`, lines 104-109
+
+### Purpose:
+Verify that match data is fetched for a batch loaded while the checkbox is ticked (Req. 728).
+
+### Assertion expectation:
+After `AgeIIDE_Replay_7.aoe2record` was loaded at startup, the made-up server was asked 1 time.
+
+## Test 306
+
+### File residence:
+`tests/accounts/account_choice.rs`, lines 90-95
+
+### Purpose:
+Verify that a request other than a fetch's is made again after a 429 (Req. 710).
+
+### Assertion expectation:
+With the first request for an account's player name answered 429, `Alice` and `Bob` are both shown.
+
+## Test 307
+
+### File residence:
+`tests/accounts/account_choice.rs`, lines 97-102
+
+### Purpose:
+Verify that the request delay holds for a request other than a fetch's (Req. 721).
+
+### Assertion expectation:
+With the delay ticked and two accounts, the made-up sleep was called at least once.
+
+## Test 308
+
+### File residence:
+`tests/players_and_chat.rs`, lines 116-120
+
+### Purpose:
+Verify that the selected player's Steam ID is shown (Req. 127).
+
+### Assertion expectation:
+With `steamId` 76561198016676609 answered, the player card's third row is that number.
+
+## Test 309
+
+### File residence:
+`tests/recordings.rs`, lines 171-178
+
+### Purpose:
+Verify that the recording list is sorted by the column whose heading is clicked (Req. 33).
+
+### Assertion expectation:
+Sorted by `Column::DatePlayed`, recordings played at 200 and 100 start with the one of 100.
+
+## Test 310
+
+### File residence:
+`tests/report/report_steps.rs`, lines 108-114
+
+### Purpose:
+Verify that a zip file holds each recording so that it can be read back (Req. 185).
+
+### Assertion expectation:
+The CRC-32 written for a recording file of `123456789` is `CBF43926`.
+
+## Test 311
+
+### File residence:
+`tests/report/report_steps.rs`, lines 116-130
+
+### Purpose:
+Verify that the progress window follows the making of a report to its end (Req. 236).
+
+### Assertion expectation:
+Drawn until the report of 5 matches is made, `progress::show` returns the report.
+
+## Test 312
+
+### File residence:
+`tests/fetch/fetch_by_profile.rs`, lines 176-179
+
+### Purpose:
+Verify that "Retrying in n seconds..." is shown only during the wait (Req. 270).
+
+### Assertion expectation:
+After a request answered 429 was made again, `Gate::retrying` gives nothing.
+
+## Test 313
+
+### File residence:
+`tests/asking/asked_after.rs`, lines 147-153
+
+### Purpose:
+Verify that "Drop/Disconnect" shows "N/A" once an answer that does not say has come (Req. 658).
+
+### Assertion expectation:
+After `answered` with the answer to HTTP 404, `Column::DropDisconnect` does not await the recording.
+
+## Test 314
+
+### File residence:
+`tests/asking/data_fetch_shown.rs`, lines 144-149
+
+### Purpose:
+Verify that a request of a match data fetch is made again after a 429 (Req. 710).
+
+### Assertion expectation:
+With the first answer 429 and the second HTTP 204, `Yes` is shown for the file dropped.
+
+## Test 315
+
+### File residence:
+`tests/accounts/account_choice.rs`, lines 104-109
+
+### Purpose:
+Verify that a request is delayed only while the delay checkbox is ticked (Req. 720).
+
+### Assertion expectation:
+With the checkbox unticked and two accounts, the made-up sleep was called 0 times.
+
+## Test 316
+
+### File residence:
+`tests/recordings.rs`, lines 69-72
+
+### Purpose:
+Verify that the progress of loading shows no recording loaded at its start (Req. 14).
+
+### Assertion expectation:
+The progress `parsing` starts with for 2 files is `Parsing 0/2`.
+
+## Test 317
+
+### File residence:
+`tests/recordings.rs`, lines 74-84
+
+### Purpose:
+Verify that the progress of loading counts each recording loaded (Req. 14).
+
+### Assertion expectation:
+The job of `parsing` for 2 files tells `Parsing 1/2` and then `Parsing 2/2`.
+
+## Test 318
+
+### File residence:
 `tests/rules.rs`, lines 48-54
 
 ### Purpose:
@@ -3430,7 +3850,7 @@ Enforce that no function is longer than 60 lines (Rule 11).
 ### Assertion expectation:
 No function in `src/` or `tests/` spans more than 60 lines; a failure lists the file and line of each.
 
-## Test 284
+## Test 319
 
 ### File residence:
 `tests/rules.rs`, lines 19-26

@@ -9,7 +9,7 @@ use eframe::egui::Rect;
 use synthetic::{Game, recording, sync};
 
 const GREAT_WALL: u32 = 197;
-const RETRY: &str = "Automatically wait and retry fetch for remaining recordings after HTTP 429";
+const RETRY: &str = "Automatically wait and retry after HTTP 429";
 const LETTER: f32 = 10.0;
 const HEADER: &str = "Respecting API rate limits";
 

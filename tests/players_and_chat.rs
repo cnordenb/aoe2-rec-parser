@@ -112,3 +112,9 @@ fn test_211_the_opponent_of_a_player_who_typed_black_death_lost() {
 fn test_212_a_cheat_code_decides_no_outcome_in_a_match_without_cheats() {
     assert_eq!(outcome_with(0, I_R_WINNER, 0), "N/A");
 }
+
+#[test]
+fn test_308_the_selected_players_steam_id_is_shown_when_it_is_found() {
+    let steam = steam_id(1001, &mut |_| Ok(br#"{"steamId":"76561198016676609"}"#.to_vec()));
+    assert_eq!(card(&steam)[2], ("Steam ID", String::from("76561198016676609")));
+}

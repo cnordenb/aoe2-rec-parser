@@ -143,7 +143,7 @@ fn test_121_a_player_picked_in_the_averages_panel_is_counted_as_picked() {
     assert!(driver.shows("1 picked"));
 }
 
-const DELAY: &str = "Wait between each match fetch";
+const DELAY: &str = "Wait between each API call";
 
 fn options_window(delayed: bool) -> Driver {
     let mut driver = Driver::new();
@@ -155,6 +155,6 @@ fn options_window(delayed: bool) -> Driver {
 }
 
 #[test]
-fn test_122_the_slider_stands_after_the_match_fetch_delay_checkbox() {
+fn test_122_the_slider_stands_after_the_request_delay_checkbox() {
     assert_eq!(first_of(&options_window(true), " second", DELAY), DELAY);
 }

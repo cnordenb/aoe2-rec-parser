@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 pub struct Bounded<const LEAST: u32, const MOST: u32, const FIRST: u32>(u32);
 
 pub type FetchCount = Bounded<1, 100, 50>;
-pub type FetchDelay = Bounded<1, 5, 1>;
+pub type RequestDelay = Bounded<1, 5, 1>;
 
 impl<const LEAST: u32, const MOST: u32, const FIRST: u32> Bounded<LEAST, MOST, FIRST> {
     pub const LEAST: u32 = LEAST;

@@ -50,7 +50,9 @@ chosen player - a player the averages panel shows averages for: one in every rec
 profile ID - the number by which Age of Empires II: Definitive Edition knows a player, e.g. 8908806
 match - one game played online, known by its match ID, e.g. 525737328; each of its players may have saved a recording
 match ID - the number of a match, read from a file name like "AgeIIDE_Replay_42.aoe2record"
-awaited - of a recording: asked about at ageofempires.com and not answered yet; a spinner is shown meanwhile
+match data - what ageofempires.com answers about a match: its Drop/Disconnect and the site results of its players
+match data fetch - the asking of ageofempires.com for the match data of each of a number of recordings, one by one
+awaited - of a recording: a match data fetch is to ask about its match and has not yet; a spinner is shown meanwhile
 match list - the matches of a profile ID, newest first, as aoe2companion lists them, matches with no result included
 fetch - to download a match's recording from the game's servers and load it, as if it had been dropped on the window
 downloads - the folder beside the program file where recordings fetched are saved unless another is chosen
@@ -60,8 +62,10 @@ current win streak - the latest wins in a row of a profile ID in ranked 1v1, as 
 win streak span - from the oldest to the newest win of the current win streak, as "Current win streak" read it
 win streak fetch - "Current win streak": every match from the oldest to the newest win of the current win streak
 batch - the recordings of one load or fetch, with its warnings and whether the limit of 500 held applies to it
-retry wait - the wait of a fetch after an HTTP 429 before asking again: as Retry-After says, or else 60 seconds
-match fetch delay - the wait of a fetch between one match and the next, 1 to 5 whole seconds, when the user sets one
+request - one question sent to a server and its answer, e.g. for a match list, a recording or match data
+retry wait - the 60 seconds waited after a request was answered with HTTP 429, before that request is made again
+request delay - the wait from the answer to one request to the next request, 1 to 5 whole seconds, when one is set
+gate - the one place every request passes through, which keeps the request delay and the retry wait
 Steam ID - the 17-digit number by which Steam knows a player, e.g. 76561198016676609; aoe2companion gives it
 selected player - the player last clicked in the detail pane; their name, profile ID and Steam ID are shown
 ticked - of a recording held: its checkbox in the recording list is ticked, so that "Remove selected" removes it

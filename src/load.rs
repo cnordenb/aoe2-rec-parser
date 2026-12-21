@@ -81,7 +81,7 @@ pub enum Stage {
     Listing,
     ReadingStreak,
     Fetching,
-    Retrying(u64),
+    MatchData,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -98,8 +98,8 @@ impl fmt::Display for Progress {
             Stage::Parsing => write!(f, "Parsing {done}/{total}"),
             Stage::Listing => f.write_str("Reading the match list..."),
             Stage::ReadingStreak => f.write_str("Reading the win streak..."),
-            Stage::Fetching => write!(f, "Fetching {done}/{total}"),
-            Stage::Retrying(left) => write!(f, "Retrying in {left} seconds..."),
+            Stage::Fetching => write!(f, "Fetching recs... ({done}/{total})"),
+            Stage::MatchData => write!(f, "Fetching match data... ({done}/{total})"),
         }
     }
 }

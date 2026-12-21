@@ -3,9 +3,11 @@ mod server;
 #[path = "../synthetic/mod.rs"]
 mod synthetic;
 
+use std::time::Duration;
+
 use aoe2_rec_parser::{
-    AutoRetry, Batch, Collection, Failure, FetchCount, FetchError, FetchKind, Mode, Progress, Request, Stage,
-    fetch, retrying, status_failure,
+    AutoRetry, Batch, Collection, Failure, FetchCount, FetchError, FetchKind, Gate, Mode, Progress, Request, Stage,
+    fetch, status_failure,
 };
 use server::{OPPONENT, PROFILE, Server, downloads, listed, said};
 
@@ -48,7 +50,7 @@ fn test_057_a_match_with_no_recording_is_named() {
 
 #[test]
 fn test_058_fetching_shows_its_progress() {
-    assert_eq!(Progress { stage: Stage::Fetching, done: 3, total: 50 }.to_string(), "Fetching 3/50");
+    assert_eq!(Progress { stage: Stage::Fetching, done: 3, total: 50 }.to_string(), "Fetching recs... (3/50)");
 }
 
 #[test]
@@ -127,18 +129,28 @@ fn test_068_a_fetch_says_while_it_reads_the_match_list() {
 const NOW: u32 = 784_111_677;
 const HTTP_DATE: &str = "Sun, 06 Nov 1994 08:49:37 GMT";
 
-fn waits_for(header: Option<&str>) -> Vec<u64> {
-    let (mut waits, mut answers) = (Vec::new(), vec![Ok(Vec::new()), Err(status_failure(429, header, NOW).unwrap())]);
-    retrying(
-        AutoRetry(true),
-        |_: &Request| answers.pop().unwrap(),
-        |seconds| {
-            waits.push(seconds);
-            true
-        },
-    )(&Request::get(String::new()))
-    .unwrap();
-    waits
+struct Passed {
+    sent: usize,
+    napped: Duration,
+    shown: Option<String>,
+    after: Option<String>,
+}
+
+fn answered_429(auto: bool) -> Passed {
+    let (gate, mut passed) = (Gate::default(), Passed { sent: 0, napped: Duration::ZERO, shown: None, after: None });
+    gate.set(AutoRetry(auto), 0);
+    let send = |_: &Request| {
+        passed.sent += 1;
+        Err(status_failure(429, Some(HTTP_DATE), NOW).unwrap())
+    };
+    let nap = |length| {
+        passed.napped += length;
+        passed.shown = passed.shown.take().or(gate.retrying());
+        true
+    };
+    gate.gated(send, nap)(&Request::get(String::new())).ok();
+    passed.after = gate.retrying();
+    passed
 }
 
 #[test]
@@ -147,27 +159,23 @@ fn test_069_the_retry_checkbox_is_ticked_by_default() {
 }
 
 #[test]
-fn test_070_the_wait_lasts_60_seconds_without_retry_after() {
-    assert_eq!(waits_for(None), vec![60]);
+fn test_070_the_wait_lasts_60_seconds() {
+    assert_eq!(answered_429(true).napped, Duration::from_secs(60));
 }
 
 #[test]
 fn test_071_the_wait_shows_the_seconds_left() {
-    assert_eq!(Progress { stage: Stage::Retrying(12), done: 0, total: 0 }.to_string(), "Retrying in 12 seconds...");
+    assert_eq!(answered_429(true).shown.unwrap(), "Retrying in 60 seconds...");
 }
 
 #[test]
-fn test_072_unticked_a_429_is_not_waited_out() {
-    let mut waits = Vec::new();
-    let answer = retrying(
-        AutoRetry(false),
-        |_: &Request| Err(Failure::TooMany(None)),
-        |seconds| {
-            waits.push(seconds);
-            true
-        },
-    )(&Request::get(String::new()));
-    assert!(matches!(answer, Err(Failure::TooMany(None))) && waits.is_empty());
+fn test_072_unticked_a_request_answered_with_429_is_not_made_again() {
+    assert_eq!(answered_429(false).sent, 1);
+}
+
+#[test]
+fn test_312_the_wait_is_no_longer_shown_when_it_is_over() {
+    assert_eq!(answered_429(true).after, None);
 }
 
 #[test]

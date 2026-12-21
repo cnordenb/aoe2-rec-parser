@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use aoe2_rec_parser::gui::dialogs::options::Options;
-use aoe2_rec_parser::Asks;
+use aoe2_rec_parser::{Asks, Net};
 use aoe2_rec_parser::gui::window::Window;
 use eframe::egui::{
     Context, DroppedFile, DroppedFileHandle, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, Shape, Vec2,
@@ -32,6 +32,14 @@ pub struct Driver {
     time: f64,
 }
 
+fn faded_in(shape: &Shape, wanted: &str) -> bool {
+    match shape {
+        Shape::Text(text) => text.galley.text() == wanted && text.fallback_color.a() < u8::MAX,
+        Shape::Vec(shapes) => shapes.iter().any(|shape| faded_in(shape, wanted)),
+        _ => false,
+    }
+}
+
 fn texts_of(shape: &Shape, found: &mut Vec<(String, Rect)>) {
     match shape {
         Shape::Text(text) => found.push((text.galley.text().to_string(), text.visual_bounding_rect())),
@@ -49,8 +57,8 @@ impl Driver {
         Self::of(Window::with(options))
     }
 
-    pub fn asking(make: fn() -> Asks) -> Self {
-        Self::of(Window::default().asking(make))
+    pub fn on(options: Options, make: fn() -> Asks, nap: fn(Duration)) -> Self {
+        Self::of(Window::with(options).on(Net { make, nap, ..Net::default() }))
     }
 
     pub fn of(window: Window) -> Self {
@@ -88,6 +96,18 @@ impl Driver {
         self.texts().iter().any(|(text, _)| text.contains(wanted))
     }
 
+    pub fn faded(&self, wanted: &str) -> bool {
+        self.shapes.iter().any(|clipped| faded_in(&clipped.shape, wanted))
+    }
+
+    pub fn until(&mut self, met: impl Fn(&Self) -> bool) -> bool {
+        (0..200).any(|_| {
+            self.frames(1);
+            std::thread::sleep(Duration::from_millis(10));
+            met(self)
+        })
+    }
+
     pub fn place_of(&self, wanted: &str) -> Rect {
         let texts = self.texts();
         let found = texts.iter().find(|(text, _)| text == wanted);
@@ -95,11 +115,7 @@ impl Driver {
     }
 
     pub fn until_shown(&mut self, wanted: &str) -> bool {
-        (0..200).any(|_| {
-            self.frames(1);
-            std::thread::sleep(Duration::from_millis(10));
-            self.shows(wanted)
-        })
+        self.until(|driver| driver.shows(wanted))
     }
 
     pub fn drop_files(&mut self, paths: &[PathBuf]) {

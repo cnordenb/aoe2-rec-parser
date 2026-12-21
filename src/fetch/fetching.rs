@@ -1,7 +1,8 @@
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::count::FetchCount;
+use super::results::match_result::Verdict;
 use super::sources::{FetchKind, Match, list_url, matches, recording_url};
 use super::streak::player_name;
 use super::zip::unzip;
@@ -21,8 +22,8 @@ pub struct Arrived {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Told {
     Progress(Progress),
-    Before(usize),
     Fetched(Box<Arrived>),
+    Answered(PathBuf, Verdict),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,6 +52,10 @@ pub struct Batch {
 }
 
 impl Batch {
+    pub fn paths(&self) -> Vec<PathBuf> {
+        self.loaded.iter().flatten().map(|held| held.path.clone()).collect()
+    }
+
     pub fn failed(profile: u32, error: &FetchError) -> Self {
         let selected = Some(Selected { name: None, profile_id: Some(profile) });
         Self { warnings: vec![error.to_string()], selected, ..Self::default() }
@@ -67,7 +72,6 @@ pub struct Streak {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RetryAt {
     pub at: crate::PlayedAt,
-    pub wait: u64,
 }
 
 #[derive(Debug)]
@@ -142,7 +146,6 @@ fn keep(game: &Match, zip: Result<Vec<u8>, Failure>, folder: &Path) -> Result<He
         .map_err(|e| failed(e.to_string()))?;
     let mut held = load_held(&path)?;
     held.recording.match_id = Some(game.id);
-    held.await_site();
     Ok(held)
 }
 
@@ -172,14 +175,12 @@ fn stopped(rest: &[Match], why: &Failure) -> String {
 
 pub(super) enum Step<'a> {
     Progress(Progress),
-    Before(usize),
     Fetched(&'a Held),
 }
 
 pub(super) fn shown(step: Step, player: &Selected, unlimited: bool) -> Told {
     match step {
         Step::Progress(progress) => Told::Progress(progress),
-        Step::Before(index) => Told::Before(index),
         Step::Fetched(held) => {
             Told::Fetched(Box::new(Arrived { held: held.clone(), player: player.clone(), unlimited }))
         }
@@ -191,7 +192,6 @@ pub(super) fn fetch_all(games: &[Match], folder: &Path, ask: Ask, tell: &mut dyn
     tell(Step::Progress(Progress { stage: Stage::Fetching, done: 0, total }));
     let mut loaded = Vec::new();
     for (index, game) in games.iter().enumerate() {
-        tell(Step::Before(index));
         let zip = download(game, ask);
         if let Err(why @ (Failure::TooMany(_) | Failure::Cancelled)) = &zip {
             return (loaded, vec![stopped(&games[index..], why)]);
